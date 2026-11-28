@@ -2,8 +2,8 @@
   "title": "FoveaFlow",
   "tagline": "Free eye training exercises for visual tracking, focus, reaction speed, and screen-heavy work.",
   "colors": {
-    "background": "#171717",
-    "foreground": "#ffffff",
+    "background": "#111111",
+    "foreground": "#edeef0",
     "accent": "#F0B100"
   },
   "logo": "./public/logo-render/logo.svg",

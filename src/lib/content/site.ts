@@ -7,7 +7,7 @@ export const siteMetadata = {
   homepageLastModified: "2026-07-10",
   imageAlt:
     "Train your eyes in the browser: the FoveaFlow trainer with its control notch open over a white tracking target",
-  imagePath: "/metadata/og-v2.jpg",
+  imagePath: "/metadata/og-v3.jpg",
   licenseUrl: "https://github.com/Jesper-N/foveaflow/blob/main/LICENSE",
   name: "FoveaFlow",
   ogDescription:

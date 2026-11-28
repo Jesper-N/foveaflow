@@ -18,7 +18,7 @@
 <br />
 
 <a href="https://foveaflow.com/">
-  <img src="public/metadata/og-v2.jpg" width="100%" alt="FoveaFlow: train your eyes in the browser" />
+  <img src="public/metadata/og-v3.jpg" width="100%" alt="FoveaFlow: train your eyes in the browser" />
 </a>
 
 ## Development
