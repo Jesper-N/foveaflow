@@ -36,8 +36,8 @@ export const letterWeightGroups = (): SelectGroup[] => [
 ];
 
 export const ballColorPresets = [
-  "#17181a",
-  "#ffffff",
+  "#1a1b1e",
+  "#edeef0",
   "#ff8a00",
   "#ff3b6b",
   "#c86bff",

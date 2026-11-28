@@ -35,7 +35,7 @@
 
 <ModeWatcher
   defaultMode="system"
-  themeColors={{ dark: "#171717", light: "#f1f1f0" }}
+  themeColors={{ dark: "#111111", light: "#f4f4f5" }}
   track={false}
 />
 <svelte:window

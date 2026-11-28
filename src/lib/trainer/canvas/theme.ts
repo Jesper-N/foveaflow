@@ -13,15 +13,15 @@ export interface CanvasTheme {
 
 const canvasThemes: Record<ColorMode, CanvasTheme> = {
   dark: {
-    canvasColor: "#171717",
+    canvasColor: "#111111",
     gridColor: "transparent",
-    targetColor: "#ffffff",
+    targetColor: "#edeef0",
     trailFadeAlpha: 0.35,
   },
   light: {
-    canvasColor: "#f1f1f0",
+    canvasColor: "#f4f4f5",
     gridColor: "transparent",
-    targetColor: "#17181a",
+    targetColor: "#1a1b1e",
     trailFadeAlpha: 0.38,
   },
 };

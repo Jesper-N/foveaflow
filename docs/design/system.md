@@ -2,7 +2,7 @@
 
 The source of truth for how FoveaFlow looks, moves, and is built. Tokens live in [`src/styles/global.css`](../../src/styles/global.css), shared class groups in [`src/lib/components/ui/styles.ts`](../../src/lib/components/ui/styles.ts) and [`button-variants.ts`](../../src/lib/components/ui/button-variants.ts). Change a value here and in code together.
 
-Values come from measuring [bencho.dev](https://bencho.dev/) in both themes (see [`inspiration.md`](./inspiration.md) for every block and its link). designbookmark.com/motion only informed component ideas, not tokens.
+Values other than color come from measuring [bencho.dev](https://bencho.dev/) in both themes (see [`inspiration.md`](./inspiration.md) for every block and its link). Colors come from a shadcn theme, listed under [Color](#color). designbookmark.com/motion only informed component ideas, not tokens.
 
 ## Principles
 
@@ -13,34 +13,34 @@ Values come from measuring [bencho.dev](https://bencho.dev/) in both themes (see
 
 ## Color
 
-Semantic tokens follow shadcn naming. `fill*` and `border` are alpha overlays of the text color, so they read the same on any surface below them (bencho mixes text into the surface at 6/10/12%).
+Semantic tokens follow shadcn naming and values. `fill*` are alpha overlays of the text color, so they read the same on any surface below them (bencho mixes text into the surface at 6/10/12%).
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| `background` | `#f1f1f0` | `#171717` | Page: bencho's stage color, the same surface the trainer fills the screen with |
-| `foreground` | `#17181a` | `#ffffff` | Text, icons |
-| `canvas` | `#f1f1f0` | `#171717` | Trainer stage and preview plates (bencho's stage), set into cards as a darker well |
-| `card` | `#ffffff` | `#262626` | Page cards, the same tier as bencho's component cards; highlights inside a card use `fill` |
-| `popover` | `#ffffff` | `#262626` | Floating surfaces: HUD, dialogs, menus (component "slab") |
-| `primary` / `primary-foreground` | `#17181a` / `#fff` | `#fff` / `#0a0a0a` | Primary buttons, selected tiles, tooltips |
-| `muted-foreground` | `#646568` | `#a1a1a1` | Secondary text |
+| `background` | `#f4f4f5` | `#111111` | Page: the same surface the trainer fills the screen with |
+| `foreground` | `#1a1b1e` | `#edeef0` | Text, icons |
+| `canvas` | `#f4f4f5` | `#111111` | Trainer stage and preview plates, set into cards as a darker well |
+| `card` | `#fdfdfe` | `#202020` | Page cards; highlights inside a card use `fill` |
+| `popover` | `#fdfdfe` | `#1a1a1a` | Floating surfaces: HUD, dialogs, menus (component "slab") |
+| `primary` / `primary-foreground` | `#1a1b1e` / `#f7f7f8` | `#f2f3f5` / `#111216` | Primary buttons, selected tiles, tooltips |
+| `muted-foreground` | `#5d6065` | `#8b8e98` | Secondary text |
 | `faint` | `#b5b5b6` | `#6b6b6b` | Decorative strokes and empty slider ticks, never text |
 | `fill` | ink 6% | white 6% | Secondary buttons, chips, tracks, rows, settings groups |
 | `fill-hover` | ink 10% | white 10% | Hover of anything on `fill` |
 | `fill-active` | ink 12% | white 12% | Sheet handle, inactive showcase dots |
-| `border` | ink 12% | white 12% | Table dividers, text-link underline |
-| `ring` | ink 50% | white 55% | Focus outline. Neutral like the rest of the theme; at least 3:1 against every surface |
-| `target` | `#17181a` | `#ffffff` | The drill target: the theme ink. Same values as `getCanvasTheme().targetColor`; distractors fade it toward `canvas`; letters default to `canvas` |
+| `border` | `#e3e3e5` | `#262626` | Table dividers, text-link underline |
+| `ring` | `#4d6cf3` | `#4d6cf3` | Focus outline, at least 3:1 against `background`, `card` and `popover` |
+| `target` | `#1a1b1e` | `#edeef0` | The drill target: the theme ink. Same values as `getCanvasTheme().targetColor` and the first two ball color presets; distractors fade it toward `canvas`; letters default to `canvas` |
 | `grid` | `rgb(16 18 22 / .075)` | `rgb(255 255 255 / .045)` | Hairlines of the fovea rings on marketing previews. The trainer canvas has no grid |
 | `dot` | `rgb(16 18 22 / .2)` | `rgb(255 255 255 / .11)` | Trainer stage texture (`stage-dots`): a 24 px dot lattice that fades out toward the edges, so the stage has a surface without lines to follow |
 | `thumb` | `#ffffff` | white 16% | Segmented and tab indicator |
 | `lilac-stage` | `#d8d8da` | `#d8d8da` | Lilac Chaser previews (the illusion needs its grey) |
 
-Contrast (WCAG): text on `background`/`popover` is 15:1 or more. `muted-foreground` is at least 4.5:1 on every surface it sits on, including `fill` nested inside `card` (light 4.54:1, dark 4.89:1). bencho's own 52% muted mix (`#868788`) is 3.6:1 on white, so it was darkened. `ring` is 5.9:1 or more.
+Contrast (WCAG): text on `background`, `card` and `popover` is 14:1 or more. `muted-foreground` is at least 5:1 on `background`, `card` and `popover` in both themes. On `fill` nested inside `card` it is 5.5:1 in light and 4.2:1 in dark, below the 4.5:1 text minimum. `ring` is 3.7:1 or more on `background`, `card` and `popover`.
 
 The closing call to action is always dark: it carries the `dark` class, which switches every token inside it (the dark token set applies to `.dark`, not only to `html.dark`). The island follows the theme like every other floating surface.
 
-The theme is bencho's: monochrome ink on light or dark surfaces, no brand accent. The only saturated colors are the ones a drill needs (Lilac Chaser's ball colors) and the colors a person picks. Color swatches show the chosen one with a check in contrasting ink, never a ring.
+The theme is monochrome ink on light or dark surfaces. The one hue in the chrome is the blue focus `ring`. The only other saturated colors are the ones a drill needs (Lilac Chaser's ball colors) and the colors a person picks. Color swatches show the chosen one with a check in contrasting ink, never a ring.
 
 ## Typography
 
