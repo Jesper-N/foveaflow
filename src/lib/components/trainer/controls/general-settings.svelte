@@ -70,13 +70,11 @@
 <SettingsSection id="trainer-defaults">
   <div class="flex" data-setting-row>
     <AlertDialog
-      onOpenChange={(open, details) => {
+      onOpenChange={(open) => {
         if (open) {
-          cue("open");
-        } else if (details.returnValue === "confirm") {
-          cue("close", { emphasis: "strong" });
+          cue("open", { emphasis: "subtle" });
         } else {
-          cue("close");
+          cue("close", { emphasis: "subtle" });
         }
       }}
     >

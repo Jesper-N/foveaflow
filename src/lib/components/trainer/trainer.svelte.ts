@@ -313,7 +313,7 @@ export class Trainer {
     if (!this.controlsOpen) {
       this.#rememberFocus();
       this.controlsOpen = true;
-      cue("open");
+      cue("open", { emphasis: "subtle" });
     }
   };
 
@@ -321,7 +321,7 @@ export class Trainer {
     if (!this.guideOpen) {
       this.#rememberFocus();
       this.guideOpen = true;
-      cue("open");
+      cue("open", { emphasis: "subtle" });
     }
   };
 

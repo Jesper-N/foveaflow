@@ -26,7 +26,7 @@
 <Dialog
   onOpenChange={(open) => {
     if (!open) {
-      cue("close");
+      cue("close", { emphasis: "subtle" });
     }
   }}
   presentation="auto"
