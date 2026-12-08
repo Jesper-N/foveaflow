@@ -55,7 +55,7 @@ const appNode = (site: URL) => ({
   featureList: [
     "Smooth Pursuit visual tracking drill",
     "Reaction Jumps quick refocus drill",
-    "Multiple Distractions distractor tracking drill",
+    "Multiple Distractions selective focus drill",
     "Lilac Chaser fixation and peripheral awareness drill",
     "Adjustable speed, target size, color, opacity, trail, shape, and path",
   ],

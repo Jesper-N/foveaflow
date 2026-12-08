@@ -24,7 +24,7 @@
         {t("This path ends here")}
       </h1>
       <p class="text-muted-foreground text-base text-pretty">
-        {t("The page you’re looking for does not exist.")}
+        {t("This page does not exist.")}
       </p>
       <div class="flex flex-wrap justify-center gap-2 pt-2">
         <a class={buttonClass("primary", "lg")} href="/"

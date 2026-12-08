@@ -6,7 +6,7 @@ interface ReferenceLink {
 
 export const guideMetadata = {
   description:
-    "Choose the right FoveaFlow drill for visual tracking, quick refocus, peripheral awareness, FPS warmups, and focus under distraction.",
+    "Pick a FoveaFlow drill for visual tracking, quick refocus, peripheral awareness, FPS warmups, or focus under distraction.",
   lastModified: "2026-09-12",
   title: "FoveaFlow Guide - Eye Trainer Drills & Visual Tracking Settings",
 } as const;
@@ -18,11 +18,11 @@ export const audiences = [
     title: "Gamers",
   },
   {
-    body: "Sharpen focus between code, logs, dashboards, terminals, tickets, and multi-monitor work.",
+    body: "Reset your focus between code, terminals, dashboards, and multi-monitor work.",
     title: "IT professionals",
   },
   {
-    body: "Give tired screen eyes a quick active break after reading, meetings, or too many tabs.",
+    body: "Take a quick active eye break after reading, meetings, or hours of tabs.",
     title: "People on screens all day",
   },
 ] as const;

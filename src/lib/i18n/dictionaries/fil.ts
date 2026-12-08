@@ -1,219 +1,201 @@
 import type { en } from "./en";
 
 export const fil = {
-  "1 minute of Lilac Chaser. Keep looking at the center cross while the gap moves around the ring.":
-    "1 minuto ng Tagahabol ng lila. Tumingin sa krus sa gitna habang umiikot ang puwang sa bilog.",
-  "1 minute of Multiple Distractions. Follow the brightest target while the dimmer targets move around it.":
-    "1 minuto ng Maraming distraksiyon. Sundan ang pinakamaliwanag na target habang gumagalaw ang mas madidilim sa paligid nito.",
-  "2 minutes of Reaction Jumps. Find the target after each jump, then settle your gaze before it moves again.":
-    "2 minuto ng Mabilis na lipat-tingin. Hanapin ang target pagkatapos ng bawat talon at ituon ang tingin bago ito gumalaw muli.",
-  "3 minutes of Smooth Pursuit. Follow one moving target with your eyes. Start with Circle or Ellipse and aim for steady tracking.":
-    "3 minuto ng Tuluy-tuloy na pagsunod. Sundan ng mga mata ang isang gumagalaw na target. Magsimula sa Bilog o Elipse at sikaping maging maayos ang pagsunod.",
+  "1 minute of Lilac Chaser. Keep your gaze on the center cross while the gap moves around the ring.":
+    "1 minuto ng Tagahabol ng lila. Panatilihin ang tingin sa krus sa gitna habang umiikot ang puwang sa bilog.",
+  "1 minute of Multiple Distractions. Hold the brightest target as dimmer ones cross its path.":
+    "1 minuto ng Maraming distraksiyon. Manatili sa pinakamaliwanag na target habang dumadaan sa landas nito ang mas madidilim.",
+  "2 minutes of Reaction Jumps. Snap to each new spot and settle your gaze before the next jump.":
+    "2 minuto ng Mabilis na lipat-tingin. Ilipat agad ang tingin sa bawat bagong puwesto at patatagin ito bago ang susunod na talon.",
+  "3 minutes of Smooth Pursuit. Start with Circle or Ellipse and follow the target smoothly.":
+    "3 minuto ng Tuluy-tuloy na pagsunod. Magsimula sa Bilog o Elipse at sundan nang maayos ang target.",
   "A 7-minute FPS eye warmup": "7 minutong visual warmup para sa FPS",
-  "A Change Routine control cycles the exercise.":
-    "Nagpapalit ng ehersisyo ang kontrol na Change Routine.",
-  "A separate mode with target count, distractor count, and brightness controls.":
-    "Hiwalay na mode na may kontrol sa dami ng target, dami ng distractor, at liwanag.",
-  "A warmup you can adjust": "Warmup na naaangkop sa iyo",
+  "A 7-minute FPS eye warmup using four free browser drills: tracking, quick refocus, distraction control, and peripheral awareness.":
+    "7 minutong visual warmup para sa FPS gamit ang apat na libreng ehersisyo sa browser: pagsunod, mabilis na lipat-tingin, kontrol sa distraksiyon, at pansin sa gilid ng paningin.",
+  "A Change Routine button cycles through exercises.":
+    "Nagpapalit ng ehersisyo ang button na Change Routine.",
+  "A repeating loop with crisp corners and sharper turns than Circle.":
+    "Paulit-ulit na loop na may malinaw na mga sulok at mas matatalas na liko kaysa Bilog.",
+  "A straight diagonal sweep from top-left to bottom-right.":
+    "Diretsong pahilis na galaw mula kaliwang itaas hanggang kanang ibaba.",
+  "A straight diagonal sweep from top-right to bottom-left.":
+    "Diretsong pahilis na galaw mula kanang itaas hanggang kaliwang ibaba.",
+  "A warmup you can adjust": "Warmup na puwede mong i-adjust",
   "About FoveaFlow": "Tungkol sa FoveaFlow",
+  "Abrupt direction changes make this one of the hardest Smooth Pursuit paths.":
+    "Dahil sa biglang pagbabago ng direksyon, isa ito sa pinakamahirap na landas ng Tuluy-tuloy na pagsunod.",
   "Acceptable use": "Tamang paggamit",
-  "Add distractors when you want to practice staying with one target through clutter.":
-    "Magdagdag ng mga distractor para masanay na manatili sa isang target kahit magulo ang nakikita.",
-  "Adjust target size and speed.": "I-adjust ang laki at bilis ng target.",
+  "Add distractors to practice holding focus through clutter.":
+    "Magdagdag ng mga distractor para sanaying panatilihin ang focus sa gitna ng kalat.",
+  "Adds a smooth up-and-down rhythm to horizontal tracking without sharp corners.":
+    "Nagdadagdag ng banayad na taas-babang ritmo sa pahalang na pagsunod nang walang matatalas na sulok.",
   "Adjust the drill, not your posture":
     "I-adjust ang ehersisyo, hindi ang postura",
+  "Advertises an upcoming Steam app and Exercise Creator.":
+    "Nag-aanunsiyo ng paparating na Steam app at Exercise Creator.",
   Agreement: "Kasunduan",
-  "Also free in the browser, with no sign-in needed to start.":
-    "Libre rin sa browser at hindi kailangang mag-sign in para magsimula.",
   "Alternating pace": "Palit-palit na bilis",
   "App actions": "Mga aksyon ng app",
   "Availability and warranty": "Availability at warranty",
-  "Ball color": "Kulay ng bola",
+  "Background reading only. These sources do not prove FoveaFlow improves eyesight or game performance.":
+    "Dagdag na babasahin lang. Hindi pinatutunayan ng mga sangguniang ito na pinapalinaw ng FoveaFlow ang paningin o pinapahusay ang laro.",
   BlinkCamp: "BlinkCamp",
   Blue: "Asul",
   Bold: "Makapal",
-  "Both are free eye trainers you can open in a browser. Choose FoveaFlow when you want to fine-tune the session: how the target moves and what it looks like.":
-    "Parehong libreng eye trainer na nabubuksan sa browser. Piliin ang FoveaFlow kung gusto mong isaayos nang mas detalyado ang galaw at hitsura ng target.",
+  "Both are free browser eye trainers. Choose FoveaFlow when you want finer control over how the target looks and moves.":
+    "Parehong libreng browser eye trainer. Piliin ang FoveaFlow kapag gusto mo ng mas detalyadong kontrol sa hitsura at galaw ng target.",
+  "Both run in the browser. FoveaFlow adds four dedicated drills and full control over target appearance and motion.":
+    "Parehong gumagana sa browser. May apat na nakahiwalay na ehersisyo ang FoveaFlow at buong kontrol sa hitsura at galaw ng target.",
   Bounce: "Talbog",
   "Bounce Smooth Pursuit drill":
     "Ehersisyong Talbog para sa Tuluy-tuloy na pagsunod",
-  "Bounce adds repeated reversals at the edges. It is useful when you want more direction changes and less continuous flow than Circle or Wave.":
-    "Nagdadagdag ang Talbog ng paulit-ulit na pagbalik sa mga gilid. Gamitin ito kung gusto mo ng mas maraming pagbabago ng direksyon at mas kaunting tuloy-tuloy na galaw kaysa Bilog o Alon.",
   Breadcrumb: "Breadcrumb",
-  "Browser exercises start without an account or install.":
+  Brightness: "Liwanag",
+  "Browser drills start without an account or install.":
     "Nagsisimula ang mga ehersisyo sa browser nang walang account o pag-install.",
-  "Build a short FPS eye training warmup with four free browser drills. Practice moving-target tracking, quick refocus, and attention under distraction.":
-    "Bumuo ng maikling visual warmup para sa FPS gamit ang apat na libreng ehersisyo sa browser. Magsanay sa pagsunod sa target, mabilis na paglipat ng tingin, at pagpapanatili ng pansin sa gitna ng distraksiyon.",
   "Build a warmup": "Bumuo ng warmup",
   "Build and reset": "Pabilisin at ibalik",
+  "Builds steady eye tracking and smooth focus across the full screen.":
+    "Pinatatatag ang maayos na pagsubaybay ng mata at tuloy-tuloy na focus sa buong screen.",
   "By using FoveaFlow, you agree to these terms. If you do not agree, do not use the site.":
     "Sa paggamit ng FoveaFlow, sumasang-ayon ka sa mga tuntuning ito. Kung hindi ka sang-ayon, huwag gamitin ang site.",
   Cancel: "Kanselahin",
-  "Change speed and target size first. They usually have the biggest effect on difficulty and control.":
-    "Unahin ang bilis at laki ng target. Karaniwan, sila ang may pinakamalaking epekto sa hirap at control.",
+  "Change one thing at a time. Raise the speed on a familiar path, add distractors at the same pace, or adjust target visibility without changing the motion.":
+    "Magbago ng isang bagay lang bawat pagkakataon. Bilisan ang pamilyar na landas, magdagdag ng mga distractor sa parehong bilis, o baguhin ang linaw ng target nang hindi binabago ang galaw.",
   "Changes to these terms": "Mga pagbabago sa mga tuntuning ito",
   "Checked against the public browser interface on":
     "Sinuri ang pampublikong interface sa browser noong",
   Children: "Mga bata",
-  "Choose Reaction Jumps when you want discrete target changes rather than continuous motion.":
-    "Piliin ang Mabilis na lipat-tingin kung gusto mo ng hiwa-hiwalay na paglipat ng target sa halip na tuloy-tuloy na galaw.",
   "Choose a drill": "Pumili ng ehersisyo",
-  "Choose a drill for visual tracking, quick refocus, or peripheral awareness, then change its settings.":
-    "Pumili ng ehersisyo para sa pagsunod sa target, mabilis na paglipat ng tingin, o pagtanaw sa gilid, at baguhin ang mga setting nito.",
-  "Choose a path and adjust supported direction and motion behaviors.":
-    "Pumili ng landas at i-adjust ang suportadong direksiyon at galaw.",
-  "Choose by the controls you need":
-    "Pumili ayon sa mga kontrol na kailangan mo",
-  "Choose shape, color, opacity, trails, and letter overlays.":
-    "Piliin ang hugis, kulay, opacity, bakas ng galaw, at mga titik na nakapatong sa target.",
   Circle: "Bilog",
   "Circle Smooth Pursuit drill":
     "Ehersisyong Bilog para sa Tuluy-tuloy na pagsunod",
-  "Circle is the easiest repeating Smooth Pursuit pattern and the best starting point for most users. The loop is predictable, which makes it useful for warmups and speed changes.":
-    "Ang Bilog ang pinakamadaling paulit-ulit na Tuluy-tuloy na pagsunod pattern at magandang panimula para sa karamihan. Predictable ang loop, kaya bagay ito sa warm-up at pagbabago ng bilis.",
+  "Clear saved settings from your browser's site data controls, and block optional analytics scripts with your browser or an extension.":
+    "I-clear ang naka-save na mga setting sa mga kontrol ng site data ng browser mo, at i-block ang mga opsyonal na analytics script gamit ang browser o extension.",
   Close: "Isara",
   "Cloudflare Web Analytics": "Cloudflare Web Analytics",
-  "Cloudflare Web Analytics may load a small beacon script. Cloudflare says Web Analytics measures page views and performance without collecting or using visitor personal data.":
-    "Maaaring mag-load ang Cloudflare Web Analytics ng maliit na beacon script. Ayon sa Cloudflare, sinusukat ng Web Analytics ang page views at performance nang hindi nangongolekta o gumagamit ng personal na data ng bisita.",
+  "Cloudflare Web Analytics may load a small beacon script to measure page views and performance. According to Cloudflare, it does not collect or use personal data.":
+    "Maaaring mag-load ang Cloudflare Web Analytics ng maliit na beacon script para sukatin ang page views at performance. Ayon sa Cloudflare, hindi ito nangongolekta o gumagamit ng personal data.",
   "Cloudflare cookie reference": "Sanggunian sa mga cookie ng Cloudflare",
   "Cloudflare data collection docs":
     "Dokumentasyon sa pangongolekta ng data ng Cloudflare",
   "Cloudflare hosting and analytics": "Cloudflare hosting at analytics",
+  "Cloudflare hosts the site and may process standard request data (IP address, user agent, requested URL, and timing) to serve pages, block abuse, and report traffic and performance.":
+    "Naka-host ang site sa Cloudflare at maaari itong magproseso ng karaniwang request data (IP address, user agent, hiniling na URL, at timing) para maghatid ng mga pahina, humarang ng pang-aabuso, at mag-ulat ng traffic at performance.",
   Clover: "Klouber",
   "Clover Smooth Pursuit drill":
     "Ehersisyong Klouber para sa Tuluy-tuloy na pagsunod",
-  "Clover creates repeated looping lobes for continuous motion with more shape variation than Circle.":
-    "Gumagawa ang Klouber ng magkakaugnay na mga kurba, kaya tuloy-tuloy ang galaw pero mas iba-iba ang hugis kaysa Bilog.",
-  "Compare FoveaFlow and BlinkCamp’s free browser eye trainers. See the differences in target appearance, motion paths, and distraction controls.":
-    "Ihambing ang libreng mga eye trainer na FoveaFlow at BlinkCamp: hitsura ng target, mga landas, at kontrol sa distraction.",
-  "Compare FoveaFlow with EyeTrainer.gg’s browser version for FPS warmups. Explore drill modes, motion controls, target customization, and local settings.":
-    "Ihambing ang FoveaFlow sa browser version ng EyeTrainer.gg para sa FPS warmup: mga mode, galaw, pag-aayos ng target, at lokal na setting.",
+  "Compare FoveaFlow and BlinkCamp across target controls, motion paths, and distraction modes.":
+    "Ihambing ang FoveaFlow at BlinkCamp sa mga kontrol ng target, landas ng galaw, at mode na may distraksiyon.",
+  "Compare FoveaFlow and EyeTrainer.gg for browser FPS warmups across drill modes, motion controls, and target settings.":
+    "Ihambing ang FoveaFlow at EyeTrainer.gg para sa browser FPS warmup sa mga mode ng ehersisyo, kontrol sa galaw, at mga setting ng target.",
   Comparison: "Paghahambing",
   Contact: "Makipag-ugnayan",
-  Controls: "Mga control",
+  Controls: "Mga kontrol",
+  "Controls tuck away while you practice, and your setup stays saved in your browser without an account.":
+    "Naitatago ang mga kontrol habang nagsasanay ka, at nananatiling naka-save ang setup mo sa browser nang walang account.",
   Cookies: "Cookies",
   "Corner Tour Smooth Pursuit drill":
     "Ehersisyong Ikot sa mga sulok para sa Tuluy-tuloy na pagsunod",
-  "Corner Tour moves the target from corner to corner of the display.":
-    "Inililipat ng Ikot sa mga sulok ang target mula sulok hanggang sulok ng display.",
   "Corner tour": "Ikot sa mga sulok",
   Cross: "Krus",
+  "Crosses the center on every pass, changing direction more often than a simple loop.":
+    "Dumadaan sa gitna sa bawat ikot at mas madalas magbago ng direksyon kaysa simpleng loop.",
+  "Custom motion paths, direction toggle, and speed or size profiles.":
+    "Mga napipiling landas ng galaw, pagbaligtad ng direksyon, at mga profile ng bilis o laki.",
+  "Customize the target, tune motion behavior, and save settings locally. Every drill and Smooth Pursuit path has a direct link.":
+    "I-customize ang target, ayusin ang galaw, at i-save ang mga setting sa device mo. May direktang link ang bawat ehersisyo at landas ng Tuluy-tuloy na pagsunod.",
   Cyan: "Cyan",
-  "Cycle through the available browser patterns.":
-    "Magpalit-palit sa mga pattern na magagamit sa browser.",
+  "Cycle through built-in browser patterns.":
+    "Magpalit-palit sa mga built-in na pattern sa browser.",
   Dark: "Madilim",
-  "Data is used to run the site, keep it secure, understand whether pages load correctly, and see which public pages people use. FoveaFlow does not sell visitor data.":
-    "Ginagamit ang data para patakbuhin ang site, panatilihin itong secure, tingnan kung maayos na naglo-load ang pages, at malaman kung aling public na pages ang ginagamit. Hindi ibinebenta ng FoveaFlow ang data ng bisita.",
   "Data we do not collect": "Data na hindi namin kinokolekta",
+  "Dedicated mode with target count, distractor count, and brightness controls.":
+    "Nakahiwalay na mode na may kontrol sa dami ng target, dami ng distractor, at liwanag.",
   "Desktop app": "Desktop app",
   Diagonal: "Pahilis",
   "Diagonal Smooth Pursuit drill":
     "Ehersisyong Pahilis para sa Tuluy-tuloy na pagsunod",
-  "Diagonal uses longer corner-to-corner motion, so it emphasizes broader screen coverage and clean tracking over distance.":
-    "Gumagamit ang Pahilis ng mas mahabang galaw mula sulok hanggang sulok, kaya mas nakatuon ito sa mas malawak na saklaw sa screen at malinis na pagsubaybay sa distansya.",
   Diamond: "Diyamante",
   "Diamond Loop Smooth Pursuit drill":
     "Ehersisyong Ikot-diyamante para sa Tuluy-tuloy na pagsunod",
-  "Diamond Loop combines a simple repeating route with clear corner transitions and sharper shifts than Circle.":
-    "Pinagsasama ng Ikot-diyamante ang simpleng paulit-ulit na ruta, malinaw na lipat sa mga sulok, at mas matatalas na shift kaysa Bilog.",
   "Diamond loop": "Ikot-diyamante",
   Direction: "Direksyon",
   Distractions: "Mga distraksiyon",
-  "Distractor color": "Kulay ng distractor",
-  "Distractor color brightness": "Liwanag ng kulay ng distractor",
-  "Distractor tracking eye training":
-    "Pagsasanay sa mata para sa pagsubaybay na may distractors",
+  "Distractor brightness": "Liwanag ng distractor",
   Distractors: "Mga distractor",
   "Do not attack, overload, scrape aggressively, or try to gain unauthorized access to the site or its infrastructure.":
-    "Huwag atakihin, i-overload, agresibong i-scrape, o subukang makakuha ng di-awtorisadong access sa site o infrastructure nito.",
-  "Do not follow the balls with your eyes.":
-    "Huwag sundan ng mata ang mga bola.",
+    "Huwag atakihin, i-overload, agresibong i-scrape, o subukang pasukin nang walang pahintulot ang site o ang imprastraktura nito.",
+  "Don't follow the ring or the moving gap.":
+    "Huwag sundan ang bilog o ang gumagalaw na puwang.",
   Done: "Tapos",
+  "Dot color": "Kulay ng tuldok",
   "Down-left Sweep Smooth Pursuit drill":
     "Ehersisyong Pababa sa kaliwa para sa Tuluy-tuloy na pagsunod",
-  "Down-left Sweep moves from the top-right corner toward the bottom-left corner on a simple diagonal line.":
-    "Gumagalaw ang Pababa sa kaliwa mula kanang itaas na sulok papunta sa kaliwang ibabang sulok sa simpleng diagonal line.",
   "Down-left sweep": "Pababa sa kaliwa",
   "Down-right Sweep Smooth Pursuit drill":
     "Ehersisyong Pababa sa kanan para sa Tuluy-tuloy na pagsunod",
-  "Down-right Sweep moves from the top-left corner toward the bottom-right corner on a simple diagonal line.":
-    "Gumagalaw ang Pababa sa kanan mula kaliwang itaas na sulok papunta sa kanang ibabang sulok sa simpleng diagonal line.",
   "Down-right sweep": "Pababa sa kanan",
   Drill: "Ehersisyo",
   "Drill selection": "Pagpili ng ehersisyo",
   Drills: "Mga ehersisyo",
   "Edge Loop Smooth Pursuit drill":
     "Ehersisyong Ikot sa gilid para sa Tuluy-tuloy na pagsunod",
-  "Edge Loop moves the target around the edges of the display.":
-    "Pinapaikot ng Ikot sa gilid ang target sa mga gilid ng display.",
   "Edge loop": "Ikot sa gilid",
   Ellipse: "Elipse",
   "Ellipse Smooth Pursuit drill":
     "Ehersisyong Elipse para sa Tuluy-tuloy na pagsunod",
-  "Ellipse keeps the calm rhythm of Circle but changes the width and height of the motion. It is a good bridge pattern when you want a familiar loop with more range.":
-    "Pinapanatili ng Elipse ang kalmadong ritmo ng Bilog pero binabago ang lapad at taas ng galaw. Magandang transisyon na pattern ito kung gusto mo ng pamilyar na loop na may mas malawak na range.",
   "Explore the drills": "Tingnan ang mga ehersisyo",
   "EyeTrainer.gg": "EyeTrainer.gg",
-  "EyeTrainer.gg offers browser patterns and promotes a forthcoming Steam app. Its announcement mentions new features and an Exercise Creator.":
-    "May mga pattern sa browser ang EyeTrainer.gg at nag-aanunsiyo ito ng paparating na Steam app. Binabanggit sa anunsiyo ang mga bagong tampok at Exercise Creator.",
-  "FPS Eye Training Warmup (HIGH FPS)": "FPS warm-up para sa mata (HIGH FPS)",
+  "EyeTrainer.gg is enough for a quick pattern with minimal setup. Choose FoveaFlow for four distinct drills and full session controls right in the browser.":
+    "Sapat na ang EyeTrainer.gg para sa mabilis na pattern na kaunti lang ang setup. Piliin ang FoveaFlow para sa apat na magkakaibang ehersisyo at buong kontrol ng sesyon direkta sa browser.",
+  "EyeTrainer.gg offers browser patterns and promotes an upcoming Steam app with an Exercise Creator.":
+    "Nag-aalok ang EyeTrainer.gg ng mga pattern sa browser at nagtatampok ng paparating na Steam app na may Exercise Creator.",
+  "FPS Eye Training Warmup (HIGH FPS)": "FPS visual warmup (HIGH FPS)",
   "FPS Eye Training Warmup: Tracking & Refocus | FoveaFlow":
     "Visual warmup sa FPS: pagsunod at lipat-tingin | FoveaFlow",
   "FPS eye training warmup": "Visual warmup para sa FPS",
-  "FPS warmup": "FPS warm-up",
-  Feature: "Tampok",
-  "Feature comparison": "Paghahambing ng features",
+  "FPS warmup": "FPS warmup",
+  Feature: "Feature",
+  "Feature comparison": "Paghahambing ng mga feature",
   "Figure Eight Smooth Pursuit drill":
     "Ehersisyong Hugis-otso para sa Tuluy-tuloy na pagsunod",
-  "Figure Eight adds a crossover point, which means the target passes through the center and changes direction more often than a simple loop.":
-    "Nagdadagdag ang Hugis-otso ng puntong tawiran, kaya dumadaan ang target sa gitna at mas madalas magbago ng direksyon kaysa sa simpleng loop.",
   "Figure eight": "Hugis-otso",
-  "Follow it like Smooth Pursuit, but do not let the darker balls pull your eyes away.":
-    "Sundan ito gaya ng Tuluy-tuloy na pagsunod, pero huwag hayaang ilayo ng mas madidilim na bola ang tingin mo.",
-  "Follow one moving target and train steady visual tracking.":
-    "Sundan ang isang gumagalaw na target at sanayin ang tuluy-tuloy na pagsubaybay ng tingin.",
-  "For a quick pattern with minimal setup, EyeTrainer.gg may be enough. Choose FoveaFlow if you want four distinct drill modes and detailed control over the session without leaving the browser.":
-    "Para sa mabilis na pattern na kaunti lang ang kailangang ayusin, maaaring sapat ang EyeTrainer.gg. Piliin ang FoveaFlow kung gusto mo ng apat na magkakaibang mode at detalyadong kontrol nang hindi umaalis sa browser.",
-  "For project questions, use the GitHub repository. Do not post private information in a public issue.":
-    "Para sa tanong tungkol sa proyekto, gamitin ang GitHub repository. Huwag mag-post ng private information sa public issue.",
+  "Flowing curves that shift and weave past the center.":
+    "Tuloy-tuloy na mga kurbang nagbabago at dumadaan sa gitna.",
+  "Follow it without letting dimmer targets pull your eyes away.":
+    "Sundan ito nang hindi nagpapaagaw ng tingin sa mas madidilim na target.",
+  "Follow one moving target smoothly.":
+    "Sundan nang maayos ang isang gumagalaw na target.",
+  "Follow the target smoothly instead of jumping ahead of it.":
+    "Sundan ang target nang maayos sa halip na mauna rito.",
   Forward: "Paharap",
+  "Forward direction": "Paharap na direksyon",
+  "Four free browser drills for smooth tracking, quick refocus, and holding focus when the screen gets busy.":
+    "Apat na libreng ehersisyo sa browser para sa maayos na pagsunod, mabilis na lipat-tingin, at pananatiling nakatutok kapag abala ang screen.",
   "Four ways to practice": "Apat na paraan ng pagsasanay",
   FoveaFlow: "FoveaFlow",
-  "FoveaFlow can be used without sending personal details. It is not built to collect personal information from children.":
-    "Magagamit ang FoveaFlow nang hindi nagpapadala ng personal details. Hindi ito ginawa para mangolekta ng personal information mula sa mga bata.",
-  "FoveaFlow does not set advertising cookies. Cloudflare may set security cookies when it needs them to keep the site available and safe.":
-    "Hindi nagse-set ang FoveaFlow ng advertising cookies. Maaaring mag-set ang Cloudflare ng security cookies kung kailangan para mapanatiling available at ligtas ang site.",
-  "FoveaFlow eye trainer animation for visual tracking practice":
-    "Animation ng FoveaFlow para sa pagsasanay sa pagsubaybay ng tingin",
-  "FoveaFlow eye trainer app": "FoveaFlow pampagsanay ng mata app",
-  "FoveaFlow gives you four free browser drills for moving-target tracking, quick refocus, and attention when the screen gets busy.":
-    "May apat na libreng ehersisyo sa browser ang FoveaFlow para sa pagsunod sa target, mabilis na paglipat ng tingin, at pagpapanatili ng pansin kapag maraming galaw sa screen.",
+  "FoveaFlow eye trainer": "FoveaFlow eye trainer",
   "FoveaFlow guide": "Gabay sa FoveaFlow",
-  "FoveaFlow is a free browser tool for visual tracking practice. It shows moving targets, reaction jumps, Lilac Chaser fixation practice, and distractor tracking patterns on a screen.":
-    "Ang FoveaFlow ay libreng browser tool para magsanay ng pagsubaybay ng tingin. Nagpapakita ito ng gumagalaw na target, mabilis na lipat-tingin, fixation practice sa Tagahabol ng lila, at mga pattern na may distractors sa screen.",
-  "FoveaFlow is a free browser tool. Use it safely, stop if it feels bad, and do not treat it as medical care.":
-    "Ang FoveaFlow ay libreng browser tool. Gamitin ito nang ligtas, huminto kung hindi maganda ang pakiramdam, at huwag itong ituring na pangangalagang medikal.",
-  "FoveaFlow is built to work without an account. The app keeps your settings in your browser and uses Cloudflare to serve the site.":
-    "Ginawa ang FoveaFlow para gumana nang walang account. Iniingatan ng app ang settings mo sa browser at gumagamit ito ng Cloudflare para i-serve ang site.",
-  "FoveaFlow is free to use. There is no account, paid plan, subscription, or in-app purchase.":
-    "Libreng gamitin ang FoveaFlow. Walang account, paid plan, subscription, o in-app purchase.",
+  "FoveaFlow has no accounts and never asks for your name, email, payment details, or health information.":
+    "Walang account ang FoveaFlow at hindi ito kailanman humihingi ng pangalan, email, detalye ng bayad, o impormasyong pangkalusugan mo.",
+  "FoveaFlow is a free browser tool for visual tracking practice, offering moving targets, reaction jumps, distractor tracking, and Lilac Chaser fixation.":
+    "Ang FoveaFlow ay libreng browser tool para sa pagsasanay sa pagsubaybay ng tingin, na may gumagalaw na target, mabilis na lipat-tingin, pagsunod na may mga distractor, at fixation sa Tagahabol ng lila.",
+  "FoveaFlow is a free browser tool. Use it safely, stop if you feel discomfort, and do not treat it as medical care.":
+    "Libreng browser tool ang FoveaFlow. Gamitin ito nang ligtas, huminto kung makaramdam ng discomfort, at huwag itong ituring na pangangalagang medikal.",
   "FoveaFlow is free. No account, no paid plan.":
     "Libre ang FoveaFlow. Walang account, walang paid plan.",
-  "FoveaFlow is not medical advice, diagnosis, treatment, vision therapy, or a medical device. It does not replace an optometrist, ophthalmologist, doctor, therapist, or other qualified professional.":
-    "Ang FoveaFlow ay hindi medical advice, diagnosis, treatment, vision therapy, o medical device. Hindi nito pinapalitan ang optometrist, ophthalmologist, doktor, therapist, o iba pang qualified professional.",
-  "FoveaFlow is the better fit if you want more say over the target and motion.":
-    "Mas angkop ang FoveaFlow kung gusto mong mas detalyadong baguhin ang target at galaw.",
-  "FoveaFlow lets you change one part of a drill at a time. Keep a familiar path and increase speed. Keep the speed and add distractors. Or make the target easier to see without changing the motion.":
-    "Sa FoveaFlow, puwedeng baguhin ang isang bahagi ng ehersisyo sa bawat pagkakataon. Panatilihin ang pamilyar na landas at bilisan ito. Panatilihin ang bilis at magdagdag ng distractor. O gawing mas madaling makita ang target nang hindi binabago ang galaw.",
-  "FoveaFlow lets you tune the drill to what you want to practice. Use a predictable path for steady tracking, jumps for quick refocus, or dimmer moving targets for distraction practice.":
-    "Iangkop ang ehersisyo sa nais mong sanayin. Gumamit ng landas na madaling hulaan para sa maayos na pagsunod, mga talon para sa mabilis na lipat-tingin, o mas madidilim na target para sa pagsasanay na may distraksiyon.",
+  "FoveaFlow is free. There are no accounts, paid plans, subscriptions, or in-app purchases.":
+    "Libre ang FoveaFlow. Walang account, paid plan, subscription, o in-app purchase.",
+  "FoveaFlow is not medical advice, diagnosis, treatment, vision therapy, or a medical device. It does not replace a doctor, optometrist, ophthalmologist, or other qualified professional.":
+    "Ang FoveaFlow ay hindi medical advice, diagnosis, treatment, vision therapy, o medical device. Hindi nito pinapalitan ang doktor, optometrist, ophthalmologist, o iba pang qualified professional.",
   "FoveaFlow on GitHub": "FoveaFlow sa GitHub",
-  "FoveaFlow runs in the browser you already have open, with no account and nothing to install. You decide how long a session lasts.":
-    "Gumagana ang FoveaFlow sa browser na bukas mo na, walang account at walang kailangang i-install. Ikaw ang bahala kung gaano katagal ang bawat sesyon.",
-  "FoveaFlow stores settings locally in your browser so the app can remember them on the current device. That can include the selected language, mode, motion pattern, speed, target size, color, opacity, trail setting, and theme.":
-    "Lokal na sine-save ng FoveaFlow ang settings sa browser mo para maalala ito ng app sa kasalukuyang device. Kasama rito ang piniling wika, mode, pattern ng galaw, bilis, laki ng target, kulay, opacity, trail setting, at tema.",
-  "FoveaFlow stores your language preference in local browser storage and in a same-site preference cookie so the correct language can be selected before the app starts. The cookie can last up to 400 days, uses SameSite=Lax, and is marked Secure on HTTPS.":
-    "Sine-save ng FoveaFlow ang pinili mong wika sa local browser storage at sa isang same-site preference cookie para mapili ang tamang wika bago magsimula ang app. Maaaring tumagal ang cookie nang hanggang 400 araw, gumagamit ito ng SameSite=Lax, at minamarkahang Secure sa HTTPS.",
+  "FoveaFlow requires no personal details and is not designed to collect personal information from children.":
+    "Hindi nangangailangan ng personal details ang FoveaFlow at hindi ito ginawa para mangolekta ng personal information mula sa mga bata.",
+  "FoveaFlow sets no advertising cookies. Cloudflare may set security cookies when needed to protect the site.":
+    "Hindi nagse-set ang FoveaFlow ng advertising cookies. Maaaring mag-set ang Cloudflare ng security cookies kapag kailangan para protektahan ang site.",
+  "FoveaFlow visual tracking canvas":
+    "Canvas ng FoveaFlow para sa pagsubaybay ng tingin",
   "FoveaFlow vs BlinkCamp": "FoveaFlow vs BlinkCamp",
   "FoveaFlow vs BlinkCamp: Free Eye Trainer Comparison":
     "FoveaFlow vs BlinkCamp: paghahambing ng libreng eye trainer",
@@ -221,330 +203,339 @@ export const fil = {
   "FoveaFlow vs EyeTrainer.gg: Browser Eye Training Compared":
     "FoveaFlow vs EyeTrainer.gg: pagsasanay ng mata sa browser",
   "Free access": "Libreng access",
-  "Free browser app. No account or install.":
-    "Libreng browser app. Walang account o pag-install.",
   "Free in the browser. No account or install.":
     "Libre sa browser. Walang account o kailangang i-install.",
-  "Free online eye trainer": "Libreng online pampagsanay ng mata",
+  "Free in the browser. No sign-in required.":
+    "Libre sa browser. Hindi kailangang mag-sign in.",
+  "Free online eye trainer": "Libreng online eye trainer",
+  "Full app runs in the browser.": "Tumatakbo sa browser ang buong app.",
   Gamers: "Mga gamer",
   General: "Pangkalahatan",
   "Getting started": "Pagsisimula",
-  "Give tired screen eyes a quick active break after reading, meetings, or too many tabs.":
-    "Bigyan ng mabilis na active break ang pagod na mata pagkatapos magbasa, mag-meeting, o magbukas ng sobrang daming tab.",
   Gold: "Ginto",
   Guide: "Gabay",
   "Hard Turns Smooth Pursuit drill":
     "Ehersisyong Biglang liko para sa Tuluy-tuloy na pagsunod",
-  "Hard Turns is one of the most demanding Smooth Pursuit patterns because the target changes direction abruptly.":
-    "Ang Biglang liko ay isa sa pinakamahirap na mga pattern ng Tuluy-tuloy na pagsunod dahil biglang nagbabago ng direksyon ang target.",
   "Hard turns": "Biglang liko",
-  "Header target size": "Laki ng target sa header",
-  "Header target speed": "Bilis ng target sa header",
   Heavy: "Mas makapal",
   Hex: "Hex",
-  "Hold steady at the center and notice change around it.":
-    "Panatilihin ang tingin sa gitna at mapansin ang pagbabago sa paligid nito.",
-  "Hold the right target even when the screen gets busy.":
-    "Manatili sa tamang target kahit maging abala ang screen.",
+  "Hold the right target when the screen gets busy.":
+    "Manatili sa tamang target kapag maraming galaw sa screen.",
+  "Hold your gaze at the center and notice movement around it.":
+    "Panatilihin ang tingin sa gitna at pansinin ang galaw sa paligid.",
   "Horizontal Sweep Smooth Pursuit drill":
     "Ehersisyong Pahalang na galaw para sa Tuluy-tuloy na pagsunod",
-  "Horizontal Sweep keeps the motion simple and broad for left-right tracking across a larger visual range.":
-    "Pinapanatili ng Pahalang na galaw ang galaw na simple at malawak para sa kaliwa-kanang pagsubaybay sa mas malaking saklaw ng paningin.",
   "Horizontal sweep": "Pahalang na galaw",
   Hourglass: "Orasang buhangin",
   "Hourglass Smooth Pursuit drill":
     "Ehersisyong Orasang buhangin para sa Tuluy-tuloy na pagsunod",
-  "Hourglass narrows through the middle and opens back out.":
-    "Kumikitid ang Orasang buhangin sa gitna at bumubuka ulit.",
-  "How FoveaFlow handles locally stored browser settings, Cloudflare hosting, and basic analytics.":
-    "Paano pinangangasiwaan ng FoveaFlow ang mga setting sa browser, Cloudflare hosting, at mga pangunahing estadistika.",
+  "How FoveaFlow handles local browser settings, Cloudflare hosting, and basic analytics.":
+    "Paano pinangangasiwaan ng FoveaFlow ang lokal na mga setting sa browser, Cloudflare hosting, at basic analytics.",
   "How data is used": "Paano ginagamit ang data",
   "How do I make it easier?": "Paano ko ito gagawing mas madali?",
   "How do I make this pattern easier?":
     "Paano ko gagawing mas madali ang pattern na ito?",
-  "How should beginners start?": "Paano dapat magsimula ang beginners?",
   "How to practice": "Paano magsanay",
   "IT professionals": "Mga IT professional",
-  "If JavaScript is turned off, the moving target app will not run. The guide and policy pages still work as normal pages.":
-    "Kung naka-off ang JavaScript, hindi tatakbo ang moving target app. Gagana pa rin ang gabay at policy pages bilang normal na pages.",
-  "If symptoms continue after you stop, get advice from a qualified professional.":
-    "Kung tuloy pa rin ang sintomas pagkatapos huminto, humingi ng payo sa qualified professional.",
-  "If you have a vision condition, recent eye injury, surgery, neurological symptoms, or any concern about using moving visual targets, ask a qualified professional before using the app.":
-    "Kung may vision condition ka, kamakailang eye injury, operasyon, neurological symptoms, o anumang alalahanin sa paggamit ng gumagalaw na visual targets, magtanong muna sa qualified professional bago gamitin ang app.",
-  "If you prefer a small set of visible controls and want to cycle through routines, BlinkCamp is a straightforward option. It is also open source.":
-    "Kung mas gusto mo ang kaunting nakikitang kontrol at simpleng pagpapalit ng rutina, madaling gamitin ang BlinkCamp. Bukas din ang source code nito.",
-  "It is the task of following the correct target while similar moving objects compete for your attention.":
-    "Dito, sinusundan mo ang tamang target habang may kahawig na gumagalaw na mga bagay na kumukuha ng atensyon mo.",
+  "If symptoms persist after you stop, consult a qualified professional.":
+    "Kung magpatuloy ang mga sintomas pagkatapos huminto, kumonsulta sa qualified professional.",
+  "If you have an eye condition, recent eye injury or surgery, neurological symptoms, or any concern about moving targets, ask a qualified professional before using FoveaFlow.":
+    "Kung may kondisyon ka sa mata, kamakailang pinsala o operasyon sa mata, neurological symptoms, o anumang alalahanin tungkol sa gumagalaw na target, magtanong muna sa qualified professional bago gamitin ang FoveaFlow.",
+  "If you want minimal controls and quick routine cycling, BlinkCamp is a straightforward, open-source option.":
+    "Kung gusto mo ng kaunting kontrol at mabilis na pagpapalit ng rutina, direkta at open-source na opsiyon ang BlinkCamp.",
+  "Keep your eyes on the black cross in the middle.":
+    "Panatilihin ang mga mata sa itim na krus sa gitna.",
+  "Keep your gaze on the center cross to train peripheral vision.":
+    "Panatilihin ang tingin sa krus sa gitna para sanayin ang peripheral vision.",
+  "Keep your head still and focus on the target.":
+    "Huwag igalaw ang ulo at tumutok sa target.",
   "Keep your head still and let your eyes do the work.":
-    "Panatilihing hindi gumagalaw ang ulo at hayaan ang mata ang gumawa.",
-  "Keep your head still and lock onto the main, brightest ball.":
-    "Panatilihing hindi gumagalaw ang ulo at tumutok sa pangunahing pinakamaliwanag na bola.",
-  "Keep your head still and sit comfortably. If you keep losing the target, lower the speed or make it larger. Add difficulty once you can follow it comfortably.":
-    "Panatilihing hindi gumagalaw ang ulo at umupo nang komportable. Kung madalas mawala sa tingin ang target, bagalan o lakihan ito. Dagdagan lang ang hirap kapag komportable mo na itong nasusundan.",
-  "Keep your head still and start with your eyes on the ball.":
-    "Panatilihing hindi gumagalaw ang ulo at magsimula na nakatingin sa bola.",
+    "Huwag igalaw ang ulo at hayaan ang mga mata ang kumilos.",
+  "Keep your head still and lock onto the brightest target.":
+    "Huwag igalaw ang ulo at tumutok sa pinakamaliwanag na target.",
   Language: "Wika",
-  "Legal pages": "Mga legal page",
-  "Let the disappearing gap move around the fixed circle. With steady focus, the colored balls may fade and the missing spot can look like a moving green afterimage.":
-    "Hayaan ang nawawalang puwang na umikot sa nakapirming bilog. Kapag steady ang focus, maaaring mag-fade ang mga kulay na bola at magmukhang gumagalaw na berdeng afterimage ang nawawalang spot.",
+  "Legal pages": "Mga legal na pahina",
   "Letter color": "Kulay ng titik",
-  "Letter text size": "Laki ng text ng titik",
+  "Letter text size": "Laki ng titik",
   "Letter weight": "Kapal ng titik",
   Light: "Maliwanag",
   "Lilac Chaser": "Tagahabol ng lila",
-  "Lilac Chaser ball color": "Kulay ng bola ng Tagahabol ng lila",
-  "Lilac Chaser fixation and peripheral awareness":
-    "Fixation at pansin sa gilid ng paningin gamit ang Tagahabol ng lila",
+  "Lilac Chaser dot color": "Kulay ng tuldok ng Tagahabol ng lila",
   "Lilac Chaser scale": "Sukat ng Tagahabol ng lila",
-  "Lilac Chaser trains fixation, peripheral awareness, visual attention, and noticing change away from the point you are looking at. For gaming, it can be a short warmup for catching movement near the edge of your vision without constantly shifting your gaze.":
-    "Sinasanay ng Tagahabol ng lila ang fixation, pansin sa gilid ng paningin, visual attention, at pagpansin ng pagbabago sa labas ng puntong tinitingnan mo. Para sa gaming, puwede itong maikling warm-up para mapansin ang galaw malapit sa gilid ng paningin nang hindi laging inililipat ang tingin.",
-  "Lilac Chaser: hold your gaze on the center while noticing change around it.":
-    "Tagahabol ng lila: ituon ang tingin sa gitna habang pinapansin ang mga pagbabago sa paligid.",
+  "Lilac Chaser: fixation and peripheral awareness":
+    "Tagahabol ng lila: fixation at pansin sa gilid ng paningin",
+  "Lilac Chaser: hold your gaze on the center cross while tracking peripheral movement.":
+    "Tagahabol ng lila: panatilihin ang tingin sa krus sa gitna habang pinapansin ang galaw sa gilid ng paningin.",
   "Lilac chaser illusion": "Ilusyon ng Tagahabol ng lila",
+  "Limits of a screen warmup": "Mga limitasyon ng screen warmup",
   Lissajous: "Lissajous",
   "Lissajous Smooth Pursuit drill":
     "Ehersisyong Lissajous para sa Tuluy-tuloy na pagsunod",
-  "Lissajous is one of the more complex flowing patterns because the target moves through a looping path that changes its relationship to the center over time.":
-    "Ang Lissajous ay isa sa mas complex na flowing pattern dahil gumagalaw ang target sa looping route na unti-unting nagbabago ang relasyon sa gitna.",
-  "Look only at the black cross in the middle.":
-    "Tumingin lang sa itim na krus sa gitna.",
-  "Lower the speed and increase target size so you have more time to settle on each jump.":
-    "Ibaba ang bilis at palakihin ang laki ng target para mas may oras kang tumutok sa bawat jump.",
-  "Lower the speed, increase target size, and keep the trail visible until you can stay on target comfortably.":
-    "Ibaba ang bilis, palakihin ang laki ng target, at panatilihing visible ang trail hanggang kumportable ka nang manatili sa target.",
+  "Long corner-to-corner passes that stretch your tracking across the full screen.":
+    "Mahabang galaw mula sulok hanggang sulok na nagpapalawak sa pagsunod mo sa buong screen.",
+  "Looping petals with tighter curves and more variety than Circle.":
+    "Paikut-ikot na mga talulot na may mas masikip na kurba at mas iba-ibang galaw kaysa Bilog.",
   Magenta: "Magenta",
+  "Match the drill to what you want to work on: predictable paths for steady tracking, jumps for quick refocus, or dimmer targets for distraction control.":
+    "Itugma ang ehersisyo sa gusto mong sanayin: mga landas na madaling hulaan para sa matatag na pagsunod, mga talon para sa mabilis na lipat-tingin, o mas madidilim na target para sa kontrol sa distraksiyon.",
   Medium: "Katamtaman",
   "More control, when you want it": "Mas maraming kontrol kapag kailangan mo",
   "More guides": "Iba pang gabay",
   Motion: "Galaw",
   "Motion feel": "Pakiramdam ng galaw",
-  "Motion path": "Ruta ng galaw",
+  "Motion path": "Landas ng galaw",
   "Motion paths": "Mga landas ng galaw",
+  "Moves between all four corners of the screen.":
+    "Gumagalaw sa lahat ng apat na sulok ng screen.",
   "Multiple Distractions": "Maraming distraksiyon",
-  "Multiple Distractions trains selective attention, visual tracking under clutter, and target identity. You follow the motion and keep choosing the right ball when similar ones compete for your attention.":
-    "Sinasanay ng Maraming distraksiyon ang piniling atensyon, pagsubaybay ng tingin sa kalat sa screen, at pagkilala sa target. Kailangan mong sundan ang galaw at paulit-ulit na piliin ang tamang bagay kapag may kahawig na mga bagay na umaagaw ng atensyon.",
-  "Multiple Distractions: keep track of the brightest target through visual clutter.":
-    "Maraming distraksiyon: sundan ang pinakamaliwanag na target sa gitna ng magulong tanawin.",
+  "Multiple Distractions: focus through clutter":
+    "Maraming distraksiyon: pagtutok sa gitna ng kalat",
+  "Multiple Distractions: hold the brightest target through moving clutter.":
+    "Maraming distraksiyon: manatili sa pinakamaliwanag na target sa gitna ng gumagalaw na kalat.",
+  "Narrows through the center, then widens back out.":
+    "Kumikitid sa gitna, pagkatapos lumalawak ulit.",
+  "No account required. Your settings stay in your browser, and Cloudflare serves the site.":
+    "Hindi kailangan ng account. Nananatili sa browser ang mga setting mo, at Cloudflare ang naghahatid ng site.",
+  "No distractor count or brightness controls shown.":
+    "Walang ipinapakitang kontrol para sa dami o liwanag ng distractor.",
+  "No repeating loop. Constant direction changes keep you reacting instead of guessing.":
+    "Walang paulit-ulit na loop. Pinapagalaw ka ng tuloy-tuloy na pagbabago ng direksyon para mag-react sa halip na manghula.",
   "Not medical care": "Hindi pangangalagang medikal",
-  "On this page": "Sa page na ito",
+  "Notice the gap moving around the ring in your peripheral vision. Hold steady and the dots fade, leaving a moving green afterimage.":
+    "Pansinin ang puwang na umiikot sa bilog sa gilid ng paningin mo. Panatilihing matatag ang tingin at lumalabo ang mga tuldok, na nag-iiwan ng gumagalaw na berdeng afterimage.",
+  "On this page": "Sa pahinang ito",
+  "Only size is shown in the public interface.":
+    "Laki lang ang ipinapakita sa pampublikong interface.",
   Opacity: "Opacity",
   "Open FoveaFlow": "Buksan ang FoveaFlow",
-  "Open controls": "Buksan ang controls",
+  "Open an issue on GitHub for project questions. Do not share private information in public issues.":
+    "Magbukas ng issue sa GitHub para sa mga tanong tungkol sa proyekto. Huwag magbahagi ng pribadong impormasyon sa mga pampublikong issue.",
+  "Open controls": "Buksan ang mga kontrol",
   "Open guide": "Buksan ang gabay",
-  "Page navigation": "Navigation ng page",
-  "Pattern routes": "Mga ruta ng ehersisyo",
+  "Page navigation": "Nabigasyon ng pahina",
+  "Pattern navigation, Show Grid, and Darkmode.":
+    "Pagpapalit ng pattern, Show Grid, at Darkmode.",
+  "Pattern routes": "Mga landas ng ehersisyo",
   "Pause motion": "I-pause ang galaw",
   "People on screens all day": "Mga taong buong araw sa screen",
-  "Practice software, not medical care. Stop if you feel eye strain, dizziness, headache, nausea, or any other discomfort.":
-    "Software para sa pagsasanay ito, hindi pangangalagang medikal. Huminto kung makaramdam ng pagod sa mata, hilo, sakit ng ulo, pagduduwal, o anumang hindi magandang pakiramdam.",
+  "Pick FoveaFlow if you want tighter control over the target and motion.":
+    "Piliin ang FoveaFlow kung gusto mo ng mas eksaktong kontrol sa target at galaw.",
+  "Pick a drill for visual tracking, quick refocus, or peripheral awareness, then tune it to your pace.":
+    "Pumili ng ehersisyo para sa pagsubaybay ng tingin, mabilis na lipat-tingin, o pansin sa gilid ng paningin, at iayon ito sa bilis mo.",
+  "Practice software, not medical care. Stop if you feel eye strain, dizziness, a headache, nausea, or any discomfort.":
+    "Software para sa pagsasanay ito, hindi pangangalagang medikal. Huminto kung makaramdam ng pagod sa mata, hilo, sakit ng ulo, pagduduwal, o anumang discomfort.",
   Predictable: "Mahuhulaan",
   Privacy: "Privacy",
-  "Privacy policy": "Patakaran sa Privacy",
+  "Privacy policy": "Patakaran sa privacy",
   "Quick answers": "Mabilis na sagot",
   Random: "Random",
   "Random Smooth Pursuit drill":
     "Ehersisyong Random para sa Tuluy-tuloy na pagsunod",
-  "Random has no repeating loop. Because the target changes direction and position less predictably, the drill adds more target-search work than a simple circle or ellipse.":
-    "Walang paulit-ulit na loop ang Random. Dahil mas mahirap hulaan ang direksyon at posisyon ng target, mas marami kang gagawing paghahanap kaysa sa simpleng bilog o elipse.",
   "Reaction Jumps": "Mabilis na lipat-tingin",
-  "Reaction Jumps eye training": "Mabilis na lipat-tingin pagsasanay sa mata",
-  "Reaction Jumps trains quick target acquisition, saccadic eye movement, peripheral detection, and fast refocusing. It is useful when you want to react to a new visual target without moving your head first.":
-    "Sinasanay ng Mabilis na lipat-tingin ang mabilis na paghahanap ng target, saccadic eye movement, peripheral detection, at mabilis na paglipat ng focus. Kapaki-pakinabang ito kung gusto mong mag-react sa bagong visual target nang hindi muna ginagalaw ang ulo.",
-  "Reaction Jumps: find the target after it moves to a new position.":
-    "Mabilis na lipat-tingin: hanapin ang target kapag lumipat ito sa bagong posisyon.",
+  "Reaction Jumps: quick refocus":
+    "Mabilis na lipat-tingin: mabilis na pag-refocus",
+  "Reaction Jumps: snap to the target each time it jumps.":
+    "Mabilis na lipat-tingin: ilipat agad ang tingin sa target sa bawat talon.",
   "Read full guide": "Basahin ang buong gabay",
   "Read the guide": "Basahin ang gabay",
-  "Ready to try a drill?": "Handa ka nang sumubok?",
+  "Ready to try a drill?": "Handa ka nang sumubok ng ehersisyo?",
   Red: "Pula",
-  References: "Mga reference",
+  References: "Mga sanggunian",
   Regular: "Karaniwan",
-  "Reset to defaults": "Ibalik sa defaults",
-  "Reset to defaults?": "Ibalik sa defaults?",
-  "Restore the selected drill to its default behavior, visuals, and saved local settings.":
-    "Ibalik ang napiling ehersisyo sa default behavior, visuals, at naka-save na local settings nito.",
+  "Request and analytics data are used to run the site, keep it secure, check that pages load, and see which public pages are visited. FoveaFlow does not sell visitor data.":
+    "Ginagamit ang request at analytics data para patakbuhin ang site, panatilihin itong ligtas, tiyaking naglo-load ang mga pahina, at makita kung aling pampublikong pahina ang binibisita. Hindi nagbebenta ng data ng bisita ang FoveaFlow.",
+  "Reset this drill's motion, visuals, and saved settings to their defaults.":
+    "Ibalik ang galaw, hitsura, at naka-save na mga setting ng ehersisyong ito sa default.",
+  "Reset to defaults": "Ibalik sa default",
+  "Reset to defaults?": "Ibalik sa default?",
+  "Reset your focus between code, terminals, dashboards, and multi-monitor work.":
+    "I-reset ang focus sa pagitan ng code, terminals, dashboards, at multi-monitor work.",
   "Resume motion": "Ipagpatuloy ang galaw",
   Reverse: "Baligtad",
-  "Reverse motion direction": "Baligtarin ang direksyon ng galaw",
+  "Reverse direction": "Baligtarin ang direksyon",
+  "Reverses at the edges for sharper direction changes than Circle or Wave.":
+    "Bumabalik sa mga gilid para sa mas matalas na pagbabago ng direksyon kaysa Bilog o Alon.",
   Ring: "Singsing",
   "Role of peripheral vision in saccade planning":
-    "Papel ng peripheral vision sa saccade planning",
-  "Saccadic reaction time factors": "Mga factor ng saccadic reaction time",
+    "Papel ng peripheral vision sa pagplano ng saccade",
+  "Runs in your browser with no account or install. Practice for as long as you want.":
+    "Gumagana sa browser nang walang account o pag-install. Magsanay hangga't gusto mo.",
+  "Saccadic reaction time factors": "Mga salik sa bilis ng reaksyon ng saccade",
+  "Same steady rhythm as Circle, stretched to fit the full screen.":
+    "Parehong pantay na ritmo ng Bilog, pero mas malawak para masakop ang buong screen.",
   Scale: "Sukat",
   Semibold: "Medyo makapal",
-  "Settings saved in your browser": "Settings na naka-save sa browser mo",
-  "Sharpen focus between code, logs, dashboards, terminals, tickets, and multi-monitor work.":
-    "Patatagin ang focus sa pagitan ng code, logs, dashboards, terminals, tickets, at multi-monitor work.",
-  "Sharpen selective focus by tracking the brightest target through moving distractions.":
-    "Patatagin ang selective focus sa pamamagitan ng pagsubaybay sa pinakamaliwanag na target habang may gumagalaw na distractions.",
-  "Short bursts": "Maiikling burst",
-  "Show target letters": "Ipakita ang target letters",
+  "Settings saved in your browser": "Naka-save sa browser mo ang mga setting",
+  "Shape, color, opacity, trails, and letter overlays.":
+    "Hugis, kulay, opacity, trail, at mga titik sa target.",
+  "Sharp, back-and-forth turns that demand quicker eye adjustments than Wave or Diagonal.":
+    "Matatalas at pabalik-balik na liko na nangangailangan ng mas mabilis na galaw ng mata kaysa Alon o Pahilis.",
+  "Short bursts": "Maiikling arangkada",
+  "Show target letters": "Ipakita ang mga titik sa target",
   "Show trail": "Ipakita ang trail",
-  Size: "Sukat",
+  "Simple, wide left-to-right passes across the screen.":
+    "Simple at malawak na galaw mula kaliwa pakanan sa screen.",
+  "Simple, wide up-and-down passes across the screen.":
+    "Simple at malawak na galaw pataas at pababa sa screen.",
+  "Sit comfortably and keep your head still. If you lose the target, slow it down or make it bigger. Raise the pace once tracking feels easy.":
+    "Umupo nang komportable at huwag igalaw ang ulo. Kung mawala sa tingin ang target, bagalan o lakihan ito. Bilisan kapag madali mo na itong nasusundan.",
+  Size: "Laki",
   "Size pulse": "Pabago-bagong laki",
   "Skip to content": "Lumaktaw sa nilalaman",
+  "Slow it down and make the target bigger so you have more time after each jump.":
+    "Bagalan ito at lakihan ang target para mas may oras ka pagkatapos ng bawat talon.",
+  "Slow it down, make the target bigger, and turn on the trail until it feels comfortable.":
+    "Bagalan ito, lakihan ang target, at buksan ang trail hanggang maging komportable.",
   "Smooth Pursuit": "Tuluy-tuloy na pagsunod",
-  "Smooth Pursuit eye training":
-    "pagsasanay sa mata para sa Tuluy-tuloy na pagsunod",
-  "Smooth Pursuit helps train steady tracking, moving-target focus, and controlled eye movement across more of your usable range.":
-    "Tumutulong ang Tuluy-tuloy na pagsunod sa matatag na tracking, focus sa gumagalaw na target, at kontroladong galaw ng mata sa mas malaking saklaw na nagagamit mo.",
   "Smooth Pursuit, Reaction Jumps, Multiple Distractions, and Lilac Chaser.":
     "Tuluy-tuloy na pagsunod, Mabilis na lipat-tingin, Maraming distraksiyon, at Tagahabol ng lila.",
   "Smooth Pursuit: follow one moving target along a chosen path.":
     "Tuluy-tuloy na pagsunod: sundan ang isang gumagalaw na target sa napiling landas.",
-  "Snap to the next target and train fast refocus.":
-    "Ilipat agad ang tingin sa susunod na target at sanayin ang mabilis na paglipat ng focus.",
+  "Smooth Pursuit: steady visual tracking":
+    "Tuluy-tuloy na pagsunod: matatag na pagsubaybay ng tingin",
+  "Snap your eyes to each new target.":
+    "Ilipat agad ang mga mata sa bawat bagong target.",
   Sound: "Tunog",
   "Source code": "Source code",
   "Spatial allocation of attention during smooth pursuit":
-    "Spatial allocation ng attention habang nasa smooth pursuit",
+    "Paglalaan ng atensyon sa espasyo habang nasa tuluy-tuloy na pagsunod",
   Speed: "Bilis",
   "Speed and size": "Bilis at laki",
   "Speed and size sliders.": "Mga slider para sa bilis at laki.",
   "Speed wave": "Alon ng bilis",
-  "Speed, size, shape, color, opacity, trails, and mode-specific motion settings.":
-    "Bilis, laki, hugis, kulay, opacity, bakas ng galaw, at mga setting na angkop sa bawat mode.",
+  "Speed, size, shape, color, opacity, trails, and motion profiles.":
+    "Bilis, laki, hugis, kulay, opacity, trail, at mga profile ng galaw.",
   "Speed, target size, and path change difficulty the most.":
-    "Bilis, laki ng target, at ruta ang pinakanagbabago sa hirap.",
+    "Bilis, laki ng target, at landas ang pinakanagbabago sa hirap.",
   Square: "Parisukat",
   "Stair Steps Smooth Pursuit drill":
     "Ehersisyong Hagdan para sa Tuluy-tuloy na pagsunod",
-  "Stair Steps creates a mechanical route with discrete directional segments that stays easier to predict than Random or Hard Turns.":
-    "Gumagawa ang Hagdan ng mekanikal na ruta na may hiwa-hiwalay na direksyon, kaya mas madaling hulaan kaysa Random o Biglang liko.",
   "Stair steps": "Hagdan",
-  "Start a visual warmup in either browser tool. FoveaFlow gives you separate tracking, refocus, distraction, and fixation drills with detailed controls.":
-    "Puwedeng mag-visual warmup sa alinman sa dalawang browser tool. May magkakahiwalay na ehersisyo sa FoveaFlow para sa pagsunod, lipat-tingin, distraksiyon, at pagtutok, kasama ang mga detalyadong kontrol.",
-  "Start the warmup": "Simulan ang warm-up",
-  "Start with a predictable path for steady tracking. Try random movement or hard turns when you want to spend more time finding the target.":
-    "Magsimula sa landas na madaling hulaan para sa maayos na pagsunod. Subukan ang random na galaw o biglang liko para mas magsanay sa paghahanap ng target.",
+  "Start slow for clean refocusing, then raise the speed for sharper reactions.":
+    "Magsimula nang mabagal para sa malinis na paglipat ng tingin, saka bilisan para sa mas mabilis na reaksyon.",
+  "Start the warmup": "Simulan ang warmup",
+  "Start with a predictable path for steady tracking. Try Random or Hard turns when you want unpredictable movement.":
+    "Magsimula sa landas na madaling hulaan para sa matatag na pagsunod. Subukan ang Random o Biglang liko kapag gusto mo ng hindi mahuhulaang galaw.",
+  "Start with a predictable path to find your rhythm. Switch to Random or Hard turns for a harder challenge.":
+    "Magsimula sa landas na madaling hulaan para makuha ang ritmo mo. Lumipat sa Random o Biglang liko para sa mas mahirap na hamon.",
+  "Start with fewer distractors and add more once you can hold the target cleanly.":
+    "Magsimula sa mas kaunting distractor at magdagdag kapag nasusundan mo na nang malinis ang target.",
   "Start with fewer distractors, a slower speed, and a larger main target.":
-    "Magsimula sa mas kaunting distractors, mas mabagal na bilis, at mas malaking main target.",
-  "Start with fewer distractors, then add more when you can keep the target cleanly.":
-    "Magsimula sa mas kaunting distractors, pagkatapos dagdagan kapag kaya mo nang panatilihin ang target nang maayos.",
+    "Magsimula sa mas kaunting distractor, mas mabagal na galaw, at mas malaking pangunahing target.",
+  "Start with speed and target size. They change difficulty the most.":
+    "Magsimula sa bilis at laki ng target. Ang mga ito ang pinakanagbabago sa hirap.",
   "Steady speed": "Pantay na bilis",
+  "Stepped segments across the screen. Easier to read than Random or Hard turns.":
+    "Mga hakbang na galaw sa buong screen. Mas madaling sundan kaysa Random o Biglang liko.",
+  "Switch to Reaction Jumps for quick refocus.":
+    "Lumipat sa Mabilis na lipat-tingin para sa mabilis na pag-refocus.",
   System: "System",
+  "Take a quick active eye break after reading, meetings, or hours of tabs.":
+    "Magpahinga sandali sa aktibong paraan pagkatapos magbasa, mag-meeting, o matagal na pagbababad sa maraming tab.",
   "Target and motion controls": "Mga kontrol sa target at galaw",
   "Target appearance": "Hitsura ng target",
-  "Target form": "Hugis",
+  "Target color": "Kulay ng target",
   "Target opacity": "Opacity ng target",
+  "Target shape": "Hugis ng target",
   "Target size": "Laki ng target",
+  "Target speed": "Bilis ng target",
   Targets: "Mga target",
   Terms: "Mga tuntunin",
-  "Terms of use": "Mga Tuntunin sa Paggamit",
+  "Terms for using FoveaFlow: safety limits, medical disclaimers, free access, and acceptable use.":
+    "Mga tuntunin sa paggamit ng FoveaFlow: limitasyon sa kaligtasan, medikal na paalala, libreng access, at tamang paggamit.",
+  "Terms of use": "Mga tuntunin sa paggamit",
   "Text size": "Laki ng text",
-  "The floating controls tuck away while you practice. Your settings stay in your browser, so you can return to your preferred setup without an account.":
-    "Nakatago ang mga lumulutang na kontrol habang nagsasanay ka. Nananatili sa browser ang mga setting para mabalikan mo ang gusto mong ayos nang walang account.",
-  "The full tool runs in the browser.": "Tumatakbo sa browser ang buong tool.",
-  "The page you’re looking for does not exist.":
-    "Wala ang pahinang hinahanap mo.",
-  "The patterns are simple screen paths and timing drills. They are not a clinical program, and results will vary from person to person.":
-    "Mga simpleng ruta sa screen at ehersisyo sa timing ang mga pattern. Hindi ito klinikal na programa, at maaaring mag-iba ang resulta sa bawat tao.",
-  "The public browser interface shows pattern navigation, Show Grid, and Darkmode controls.":
-    "Makikita sa pampublikong browser interface ang pagpapalit ng pattern, Show Grid, at Darkmode.",
-  "The public interface does not show distractor count or brightness controls.":
-    "Walang nakikitang kontrol sa dami o liwanag ng mga distractor sa pampublikong interface.",
-  "The public interface exposes size adjustment; it does not show these appearance controls.":
-    "May pagsasaayos ng laki sa pampublikong interface, pero hindi nakikita ang mga opsiyong ito para sa hitsura.",
-  "The site also advertises an upcoming Steam app and Exercise Creator.":
-    "Inaanunsiyo rin ng site ang paparating na Steam app at Exercise Creator.",
+  "The simplest repeating loop and the best place to start. Ideal for warmups and finding your speed.":
+    "Ang pinakasimpleng paulit-ulit na loop at pinakamainam na simula. Bagay para sa warmup at paghahanap ng tamang bilis mo.",
   "The site is provided as is. It may change, break, or go offline. To the fullest extent allowed by law, FoveaFlow is provided without warranties of any kind.":
-    "Ibinibigay ang site as is. Maaari itong magbago, masira, o mawala online. Hanggang sa pinapayagan ng batas, ibinibigay ang FoveaFlow nang walang anumang warranty.",
-  "The site runs on Cloudflare. Cloudflare may process request data such as IP address, user agent, requested URL, and timing data to deliver the site, protect it from abuse, and show basic traffic and performance metrics.":
-    "Tumatakbo ang site sa Cloudflare. Maaaring i-process ng Cloudflare ang request data gaya ng IP address, user agent, requested URL, at timing data para maihatid ang site, protektahan ito laban sa abuse, at magpakita ng basic traffic at performance metrics.",
+    "Iniaalok ang site nang kung ano ito. Maaari itong magbago, pumalya, o mawala online. Hanggang sa pinapayagan ng batas, walang anumang warranty ang FoveaFlow.",
   "The source code is public on GitHub under the license in the repository. These terms cover use of the hosted FoveaFlow site.":
-    "Public ang source code sa GitHub sa ilalim ng license sa repository. Sakop ng mga tuntuning ito ang paggamit ng hosted FoveaFlow site.",
-  "The terms for using FoveaFlow, including safety limits, medical disclaimers, free access, and acceptable use.":
-    "Mga tuntunin ng FoveaFlow tungkol sa kaligtasan, medikal na limitasyon, libreng paggamit, at mga pinapayagang gawain.",
+    "Pampubliko ang source code sa GitHub sa ilalim ng lisensya sa repository. Sakop ng mga tuntuning ito ang paggamit sa naka-host na site ng FoveaFlow.",
   Theme: "Tema",
-  "These drills give you a way to practice specific visual tasks. FoveaFlow does not measure your eye movements or prove that your aim, reaction time, or eyesight has improved.":
-    "Paraan ang mga ehersisyong ito para magsanay sa partikular na biswal na gawain. Hindi sinusukat ng FoveaFlow ang galaw ng mata at hindi nito pinatutunayang gumanda ang iyong pagpuntirya, oras ng reaksiyon, o paningin.",
-  "These sources do not establish that FoveaFlow improves eyesight or game performance.":
-    "Hindi pinatutunayan ng mga sangguniang ito na nagpapalinaw ng paningin o nagpapahusay sa laro ang FoveaFlow.",
-  "These terms may be updated when the app or site changes. The date at the top shows the latest version.":
-    "Maaaring i-update ang mga tuntuning ito kapag nagbago ang app o site. Ipinapakita ng petsa sa itaas ang pinakabagong bersyon.",
+  "These are screen-based motion and timing drills, not a clinical program. Results vary from person to person.":
+    "Mga ehersisyo ito ng galaw at timing sa screen, hindi klinikal na programa. Nag-iiba ang resulta sa bawat tao.",
+  "These drills let you practice specific visual tasks, nothing more. FoveaFlow does not track your eye movements or prove gains in aim, reaction time, or eyesight.":
+    "Para lang ito sa pagsasanay ng mga partikular na biswal na gawain. Hindi sinusubaybayan ng FoveaFlow ang galaw ng mata mo at hindi nito pinatutunayang gumaganda ang pagpuntirya, oras ng reaksiyon, o paningin.",
+  "These terms may change when the site changes. The date at the top reflects the latest version.":
+    "Maaaring magbago ang mga tuntuning ito kapag nagbago ang site. Ipinapakita ng petsa sa itaas ang pinakabagong bersyon.",
+  "They never leave your browser unless your browser syncs or backs up site data. Clear site data for foveaflow.com to remove them.":
+    "Hindi ito umaalis sa browser mo maliban kung nagsi-sync o nagba-back up ng site data ang browser mo. I-clear ang site data para sa foveaflow.com para alisin ang mga ito.",
+  "This page does not exist.": "Wala ang pahinang ito.",
   "This path ends here": "Dito nagtatapos ang landas na ito",
-  "Those settings stay in your browser unless your browser syncs, backs up, or exports its site data. You can remove them by clearing site data for foveaflow.com.":
-    "Mananatili ang settings na iyon sa browser mo maliban kung nagsi-sync, nagba-back up, o nag-e-export ng site data ang browser mo. Maaari mo itong alisin sa pamamagitan ng pag-clear ng site data para sa foveaflow.com.",
-  "Track the ball as smoothly as you can instead of jumping ahead of it.":
-    "I-track ang bola nang smooth hangga't kaya mo sa halip na mauna rito.",
-  "Train peripheral awareness by holding focus on the center cross.":
-    "Sanayin ang pansin sa gilid ng paningin sa pamamagitan ng pagpapanatili ng focus sa krus sa gitna.",
-  "Train quick refocus by snapping your eyes to each new target position.":
-    "Sanayin ang mabilis na paglipat ng focus sa paglilipat agad ng tingin sa bawat bagong posisyon ng target.",
-  "Train smooth visual tracking by following one moving target.":
-    "Sanayin ang maayos na pagsubaybay ng tingin habang sumusunod sa isang gumagalaw na target.",
+  "Traces the outer edges of the screen.":
+    "Sinusundan ang mga panlabas na gilid ng screen.",
+  "Track the brightest target through moving distractions.":
+    "Sundan ang pinakamaliwanag na target sa gitna ng gumagalaw na mga distraksiyon.",
+  "Tracking one target while similar moving shapes try to pull your gaze away.":
+    "Pagsunod sa isang target habang pilit inaagaw ng mga kahawig na hugis ang tingin mo.",
   "Train visual tracking, quick refocus, peripheral awareness, and focus under distraction in your browser.":
-    "Sanayin ang pagsubaybay ng tingin, mabilis na paglipat ng focus, pansin sa gilid ng paningin, at focus sa gitna ng distraction sa browser mo.",
+    "Sanayin ang pagsubaybay ng tingin, mabilis na lipat-tingin, pansin sa gilid ng paningin, at pagtutok sa gitna ng distraksiyon sa browser mo.",
   "Trainer controls": "Mga kontrol ng trainer",
-  "Treat this as a starting routine, not a target you have to finish. Choose a comfortable speed and shorten or skip any drill that does not feel right.":
-    "Gamitin ito bilang panimulang rutina. Hindi kailangang tapusin kung hindi na komportable. Pumili ng angkop na bilis at paikliin o laktawan ang anumang ehersisyong hindi maganda sa pakiramdam.",
+  "Trains quick eye jumps and peripheral awareness so you can lock onto new targets without turning your head.":
+    "Sinasanay ang mabilis na paglipat ng mata at pansin sa gilid ng paningin para matutukan agad ang bagong target nang hindi lumilingon.",
+  "Trains steady gaze and peripheral awareness. Useful for spotting movement at the edge of your vision without looking away.":
+    "Sinasanay ang matatag na tingin at pansin sa gilid ng paningin. Nakakatulong para mapansin ang galaw sa gilid ng paningin nang hindi lumilingon.",
+  "Trains you to hold focus on one target when similar ones cut across its path.":
+    "Sinasanay kang panatilihin ang focus sa isang target kapag may kahawig na dumadaan sa landas nito.",
+  "Treat this as a starting point, not a checklist. Pick a comfortable speed and shorten or skip any drill that feels off.":
+    "Ituring ito bilang panimula, hindi listahang kailangang tapusin. Pumili ng komportableng bilis at paikliin o laktawan ang anumang ehersisyong hindi komportable.",
   Triangle: "Tatsulok",
   "Try FoveaFlow": "Subukan ang FoveaFlow",
   "Try Smooth Pursuit": "Subukan ang Tuluy-tuloy na pagsunod",
-  "Try it with your own settings": "Subukan gamit ang sarili mong mga setting",
+  "Try it with your settings": "Subukan gamit ang mga setting mo",
   "Try this drill": "Subukan ang ehersisyong ito",
-  Unpredictable: "Hindi predictable",
+  Unpredictable: "Hindi mahuhulaan",
   Updated: "Na-update noong",
-  "Use Reaction Jumps when you want to practice finding a new target.":
-    "Gamitin ang Mabilis na lipat-tingin para magsanay sa paghahanap ng bagong target.",
-  "Use forward motion direction": "Gamitin ang karaniwang direksyon ng galaw",
-  "Use it when you want steady moving-target practice without the extra clutter of other drills.":
-    "Gamitin ito kung gusto mo ng steady na practice sa gumagalaw na target nang walang dagdag na clutter mula sa ibang mga ehersisyo.",
-  "Use predictable paths for steady tracking. Use random paths or hard turns when you want more target-search work.":
-    "Gumamit ng predictable na ruta para sa matatag na pagsubaybay. Gumamit ng random na ruta o biglang liko kung gusto mo ng mas maraming paghahanap ng target.",
-  "Use predictable paths to practice a steady rhythm.":
-    "Gumamit ng mga landas na madaling hulaan para magsanay ng pantay na ritmo.",
+  "Use FoveaFlow somewhere safe where you can stop at any time. Never use it while driving, walking, operating equipment, or doing anything that needs your full attention.":
+    "Gamitin ang FoveaFlow sa ligtas na lugar kung saan makakahinto ka anumang oras. Huwag kailanman gamitin ito habang nagmamaneho, naglalakad, nagpapatakbo ng kagamitan, o gumagawa ng kahit anong nangangailangan ng buong atensyon.",
+  "Use Reaction Jumps for sudden position changes instead of continuous motion.":
+    "Gamitin ang Mabilis na lipat-tingin para sa biglaang paglipat ng posisyon sa halip na tuloy-tuloy na galaw.",
+  "Use it when you want steady tracking with no distractions.":
+    "Gamitin ito kapag gusto mo ng matatag na pagsunod nang walang distraksiyon.",
+  "Use predictable paths for a steady rhythm.":
+    "Gumamit ng mga landas na madaling hulaan para sa pantay na ritmo.",
   "Use safely": "Gamitin nang ligtas",
-  "Use slower speeds for clean refocusing. Raise the speed when you want a sharper reaction drill.":
-    "Gumamit ng mas mabagal na bilis para sa malinis na paglipat ng focus. Taasan ang bilis kung gusto mo ng mas matalas na ehersisyo sa reaksyon.",
-  "Use the app in a safe place where you can stop easily. Do not use it while driving, walking around, operating equipment, or doing anything that needs your full attention.":
-    "Gamitin ang app sa ligtas na lugar kung saan madali kang makahinto. Huwag gamitin ito habang nagmamaneho, naglalakad, nagpapatakbo ng equipment, o gumagawa ng kahit anong kailangan ng buong atensyon mo.",
   "Vertical Sweep Smooth Pursuit drill":
     "Ehersisyong Patayong galaw para sa Tuluy-tuloy na pagsunod",
-  "Vertical Sweep is the up-down version of Horizontal Sweep.":
-    "Ang Patayong galaw ay ang pataas-pababang bersyon ng Pahalang na galaw.",
   "Vertical sweep": "Patayong galaw",
   "Visit BlinkCamp": "Bisitahin ang BlinkCamp",
   "Visit EyeTrainer.gg": "Bisitahin ang EyeTrainer.gg",
   "Visual guidance of smooth pursuit eye movements":
-    "Visual guidance ng smooth pursuit eye movements",
+    "Biswal na gabay sa tuluy-tuloy na paggalaw ng mata",
   "Visual learning in multiple-object tracking":
-    "Visual learning sa pagsubaybay ng maraming bagay",
+    "Biswal na pagkatuto sa pagsubaybay ng maraming bagay",
   "Warm up before FPS games with tracking, refocus, and peripheral awareness drills.":
-    "Mag-warm up bago mag-FPS games gamit ang mga ehersisyo sa tracking, paglipat ng focus, at pansin sa gilid ng paningin.",
+    "Mag-warmup bago maglaro ng FPS gamit ang mga ehersisyo sa pagsunod, mabilis na lipat-tingin, at pansin sa gilid ng paningin.",
   Wave: "Alon",
   "Wave Smooth Pursuit drill":
     "Ehersisyong Alon para sa Tuluy-tuloy na pagsunod",
-  "Wave introduces a repeating up-and-down rhythm on top of horizontal movement. It stays readable and smooth without the abrupt feel of hard corners.":
-    "Nagdadagdag ang Alon ng paulit-ulit na taas-babang ritmo sa ibabaw ng horizontal movement. Madali pa rin itong basahin at smooth, walang biglang pakiramdam ng matitigas na corner.",
   Weight: "Kapal",
-  "What is available today": "Ano ang magagamit ngayon",
-  "What is distractor tracking?": "Ano ang pagsubaybay na may distractors?",
+  "What is distractor tracking?": "Ano ang pagsubaybay na may mga distractor?",
   "What the app is": "Ano ang app na ito",
-  "What this warmup can and cannot tell you":
-    "Ano ang masasabi ng warmup na ito, at ang mga limitasyon nito",
-  "When BlinkCamp may be enough": "Kailan maaaring sapat ang BlinkCamp",
-  "When it jumps, find the new location and focus on it before the next jump.":
-    "Kapag tumalon ito, hanapin ang bagong lokasyon at tumutok dito bago ang susunod na jump.",
-  "When should I choose this over Smooth Pursuit?":
-    "Kailan ko ito pipiliin kaysa Tuluy-tuloy na pagsunod?",
+  "What's available now": "Ano ang available ngayon",
+  "When BlinkCamp is enough": "Kailan sapat na ang BlinkCamp",
+  "When it jumps, lock onto the new spot before it moves again.":
+    "Kapag tumalon ito, tumutok agad sa bagong puwesto bago ito gumalaw ulit.",
   "When should I use Smooth Pursuit?":
     "Kailan ko dapat gamitin ang Tuluy-tuloy na pagsunod?",
-  "Which settings matter most?": "Aling settings ang pinakamahalaga?",
+  "Where should beginners start?": "Saan dapat magsimula ang mga baguhan?",
+  "Which one to pick": "Alin ang pipiliin",
+  "Which settings matter most?": "Aling mga setting ang pinakamahalaga?",
   "Who FoveaFlow is for": "Para kanino ang FoveaFlow",
-  "You can change the target’s appearance, adjust motion behavior, and keep your preferred settings on this device. Each main drill and Smooth Pursuit path also has a direct link.":
-    "Maaari mong baguhin ang hitsura ng target, i-adjust ang galaw, at itabi ang gusto mong mga setting sa device na ito. May direktang link din ang bawat pangunahing ehersisyo at landas ng Tuluy-tuloy na pagsunod.",
-  "You can clear saved FoveaFlow settings from your browser's site data controls. You can also use browser or extension settings to block optional analytics scripts.":
-    "Maaari mong i-clear ang naka-save na FoveaFlow settings mula sa site data controls ng browser mo. Maaari mo ring gamitin ang browser o extension settings para i-block ang optional analytics scripts.",
-  "You choose the settings and session length. Keep sessions short if you are unsure, and take breaks.":
-    "Ikaw ang pipili ng settings at haba ng sesyon. Panatilihing maikli ang sesyon kung hindi ka sigurado, at magpahinga.",
-  "You do not need to create an account to use FoveaFlow. The app does not ask for your name, email address, payment details, or health records.":
-    "Hindi mo kailangang gumawa ng account para gamitin ang FoveaFlow. Hindi hinihingi ng app ang pangalan, email address, payment details, o health records mo.",
-  "Your choices": "Mga pinili mo",
+  "Why use this instead of Smooth Pursuit?":
+    "Bakit ito ang gagamitin sa halip na Tuluy-tuloy na pagsunod?",
+  "Without JavaScript, the interactive trainer will not run, though the guide and policy pages still work.":
+    "Kung walang JavaScript, hindi gagana ang interactive trainer, pero gumagana pa rin ang gabay at mga pahina ng patakaran.",
+  "You control the settings and session length. Start with short sessions and take breaks.":
+    "Ikaw ang may kontrol sa mga setting at haba ng sesyon. Magsimula sa maiikling sesyon at magpahinga.",
+  "Your choices": "Mga pagpipilian mo",
+  "Your language choice is saved in local storage and a same-site cookie so the right language loads before the app starts. The cookie lasts up to 400 days, uses SameSite=Lax, and is marked Secure on HTTPS.":
+    "Sine-save ang pinili mong wika sa local storage at sa same-site cookie para mag-load ang tamang wika bago magsimula ang app. Tumatagal ang cookie nang hanggang 400 araw, gumagamit ng SameSite=Lax, at minamarkahang Secure sa HTTPS.",
+  "Your settings stay in local browser storage on this device: language, drill, motion path, speed, target size, color, opacity, trail, and theme.":
+    "Nananatili sa local browser storage ng device na ito ang mga setting mo: wika, ehersisyo, landas ng galaw, bilis, laki ng target, kulay, opacity, trail, at tema.",
   Zigzag: "Zigzag",
   "Zigzag Smooth Pursuit drill":
     "Ehersisyong Zigzag para sa Tuluy-tuloy na pagsunod",
-  "Zigzag adds frequent directional switching, so it feels more aggressive than Wave or Diagonal.":
-    "Nagdadagdag ang Zigzag ng madalas na directional switching, kaya mas agresibo ang pakiramdam nito kaysa Alon o Pahilis.",
   forward: "paharap",
   paused: "naka-pause",
   playing: "tumatakbo",

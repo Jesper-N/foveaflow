@@ -46,7 +46,7 @@ export interface Article {
 export const articles = [
   {
     description:
-      "Build a short FPS eye training warmup with four free browser drills. Practice moving-target tracking, quick refocus, and attention under distraction.",
+      "A 7-minute FPS eye warmup using four free browser drills: tracking, quick refocus, distraction control, and peripheral awareness.",
     heading: "FPS eye training warmup",
     kicker: "FPS warmup",
     lastModified: "2026-09-12",
@@ -62,7 +62,7 @@ export const articles = [
     sections: [
       {
         body: [
-          "Treat this as a starting routine, not a target you have to finish. Choose a comfortable speed and shorten or skip any drill that does not feel right.",
+          "Treat this as a starting point, not a checklist. Pick a comfortable speed and shorten or skip any drill that feels off.",
         ],
         heading: "A 7-minute FPS eye warmup",
         routine: [
@@ -72,33 +72,33 @@ export const articles = [
           { drillId: "lilacChaser", minutes: 1 },
         ],
         orderedList: [
-          "3 minutes of Smooth Pursuit. Follow one moving target with your eyes. Start with Circle or Ellipse and aim for steady tracking.",
-          "2 minutes of Reaction Jumps. Find the target after each jump, then settle your gaze before it moves again.",
-          "1 minute of Multiple Distractions. Follow the brightest target while the dimmer targets move around it.",
-          "1 minute of Lilac Chaser. Keep looking at the center cross while the gap moves around the ring.",
+          "3 minutes of Smooth Pursuit. Start with Circle or Ellipse and follow the target smoothly.",
+          "2 minutes of Reaction Jumps. Snap to each new spot and settle your gaze before the next jump.",
+          "1 minute of Multiple Distractions. Hold the brightest target as dimmer ones cross its path.",
+          "1 minute of Lilac Chaser. Keep your gaze on the center cross while the gap moves around the ring.",
         ],
       },
       {
         body: [
-          "Keep your head still and sit comfortably. If you keep losing the target, lower the speed or make it larger. Add difficulty once you can follow it comfortably.",
+          "Sit comfortably and keep your head still. If you lose the target, slow it down or make it bigger. Raise the pace once tracking feels easy.",
         ],
         heading: "Adjust the drill, not your posture",
         list: [
-          "Use predictable paths to practice a steady rhythm.",
-          "Use Reaction Jumps when you want to practice finding a new target.",
-          "Add distractors when you want to practice staying with one target through clutter.",
+          "Use predictable paths for a steady rhythm.",
+          "Switch to Reaction Jumps for quick refocus.",
+          "Add distractors to practice holding focus through clutter.",
         ],
       },
       {
         body: [
-          "These drills give you a way to practice specific visual tasks. FoveaFlow does not measure your eye movements or prove that your aim, reaction time, or eyesight has improved.",
+          "These drills let you practice specific visual tasks, nothing more. FoveaFlow does not track your eye movements or prove gains in aim, reaction time, or eyesight.",
         ],
-        heading: "What this warmup can and cannot tell you",
+        heading: "Limits of a screen warmup",
       },
     ],
     slug: "fps-eye-training",
     summary:
-      "FoveaFlow gives you four free browser drills for moving-target tracking, quick refocus, and attention when the screen gets busy.",
+      "Four free browser drills for smooth tracking, quick refocus, and holding focus when the screen gets busy.",
     title: "FPS Eye Training Warmup: Tracking & Refocus | FoveaFlow",
   },
   {
@@ -106,35 +106,31 @@ export const articles = [
       alternative: "BlinkCamp",
       rows: [
         {
-          alternative:
-            "Also free in the browser, with no sign-in needed to start.",
+          alternative: "Free in the browser. No sign-in required.",
           feature: "Getting started",
           foveaflow: "Free in the browser. No account or install.",
         },
         {
           alternative: "Speed and size sliders.",
           feature: "Speed and size",
-          foveaflow: "Adjust target size and speed.",
+          foveaflow: "Speed and size sliders.",
         },
         {
-          alternative:
-            "The public interface exposes size adjustment; it does not show these appearance controls.",
+          alternative: "Only size is shown in the public interface.",
           feature: "Target appearance",
-          foveaflow:
-            "Choose shape, color, opacity, trails, and letter overlays.",
+          foveaflow: "Shape, color, opacity, trails, and letter overlays.",
         },
         {
-          alternative: "A Change Routine control cycles the exercise.",
+          alternative: "A Change Routine button cycles through exercises.",
           feature: "Motion",
           foveaflow:
-            "Choose a path and adjust supported direction and motion behaviors.",
+            "Custom motion paths, direction toggle, and speed or size profiles.",
         },
         {
-          alternative:
-            "The public interface does not show distractor count or brightness controls.",
+          alternative: "No distractor count or brightness controls shown.",
           feature: "Distractions",
           foveaflow:
-            "A separate mode with target count, distractor count, and brightness controls.",
+            "Dedicated mode with target count, distractor count, and brightness controls.",
         },
       ],
       source: {
@@ -143,7 +139,7 @@ export const articles = [
       },
     },
     description:
-      "Compare FoveaFlow and BlinkCamp’s free browser eye trainers. See the differences in target appearance, motion paths, and distraction controls.",
+      "Compare FoveaFlow and BlinkCamp across target controls, motion paths, and distraction modes.",
     heading: "FoveaFlow vs BlinkCamp",
     kicker: "Comparison",
     lastModified: "2026-09-26",
@@ -159,8 +155,8 @@ export const articles = [
     sections: [
       {
         body: [
-          "FoveaFlow lets you change one part of a drill at a time. Keep a familiar path and increase speed. Keep the speed and add distractors. Or make the target easier to see without changing the motion.",
-          "The floating controls tuck away while you practice. Your settings stay in your browser, so you can return to your preferred setup without an account.",
+          "Change one thing at a time. Raise the speed on a familiar path, add distractors at the same pace, or adjust target visibility without changing the motion.",
+          "Controls tuck away while you practice, and your setup stays saved in your browser without an account.",
         ],
         heading: "More control, when you want it",
       },
@@ -168,22 +164,22 @@ export const articles = [
         heading: "Four ways to practice",
         list: [
           "Smooth Pursuit: follow one moving target along a chosen path.",
-          "Reaction Jumps: find the target after it moves to a new position.",
-          "Multiple Distractions: keep track of the brightest target through visual clutter.",
-          "Lilac Chaser: hold your gaze on the center while noticing change around it.",
+          "Reaction Jumps: snap to the target each time it jumps.",
+          "Multiple Distractions: hold the brightest target through moving clutter.",
+          "Lilac Chaser: hold your gaze on the center cross while tracking peripheral movement.",
         ],
       },
       {
         body: [
-          "If you prefer a small set of visible controls and want to cycle through routines, BlinkCamp is a straightforward option. It is also open source.",
-          "FoveaFlow is the better fit if you want more say over the target and motion.",
+          "If you want minimal controls and quick routine cycling, BlinkCamp is a straightforward, open-source option.",
+          "Pick FoveaFlow if you want tighter control over the target and motion.",
         ],
-        heading: "When BlinkCamp may be enough",
+        heading: "When BlinkCamp is enough",
       },
     ],
     slug: "blinkcamp-alternative",
     summary:
-      "Both are free eye trainers you can open in a browser. Choose FoveaFlow when you want to fine-tune the session: how the target moves and what it looks like.",
+      "Both are free browser eye trainers. Choose FoveaFlow when you want finer control over how the target looks and moves.",
     title: "FoveaFlow vs BlinkCamp: Free Eye Trainer Comparison",
   },
   {
@@ -191,28 +187,26 @@ export const articles = [
       alternative: "EyeTrainer.gg",
       rows: [
         {
-          alternative: "Browser exercises start without an account or install.",
+          alternative: "Browser drills start without an account or install.",
           feature: "Getting started",
-          foveaflow: "Free browser app. No account or install.",
+          foveaflow: "Free in the browser. No account or install.",
         },
         {
-          alternative: "Cycle through the available browser patterns.",
+          alternative: "Cycle through built-in browser patterns.",
           feature: "Drill selection",
           foveaflow:
             "Smooth Pursuit, Reaction Jumps, Multiple Distractions, and Lilac Chaser.",
         },
         {
-          alternative:
-            "The public browser interface shows pattern navigation, Show Grid, and Darkmode controls.",
+          alternative: "Pattern navigation, Show Grid, and Darkmode.",
           feature: "Target and motion controls",
           foveaflow:
-            "Speed, size, shape, color, opacity, trails, and mode-specific motion settings.",
+            "Speed, size, shape, color, opacity, trails, and motion profiles.",
         },
         {
-          alternative:
-            "The site also advertises an upcoming Steam app and Exercise Creator.",
+          alternative: "Advertises an upcoming Steam app and Exercise Creator.",
           feature: "Desktop app",
-          foveaflow: "The full tool runs in the browser.",
+          foveaflow: "Full app runs in the browser.",
         },
       ],
       source: {
@@ -221,7 +215,7 @@ export const articles = [
       },
     },
     description:
-      "Compare FoveaFlow with EyeTrainer.gg’s browser version for FPS warmups. Explore drill modes, motion controls, target customization, and local settings.",
+      "Compare FoveaFlow and EyeTrainer.gg for browser FPS warmups across drill modes, motion controls, and target settings.",
     heading: "FoveaFlow vs EyeTrainer.gg",
     kicker: "Comparison",
     lastModified: "2026-09-26",
@@ -237,27 +231,27 @@ export const articles = [
     sections: [
       {
         body: [
-          "FoveaFlow lets you tune the drill to what you want to practice. Use a predictable path for steady tracking, jumps for quick refocus, or dimmer moving targets for distraction practice.",
-          "You can change the target’s appearance, adjust motion behavior, and keep your preferred settings on this device. Each main drill and Smooth Pursuit path also has a direct link.",
+          "Match the drill to what you want to work on: predictable paths for steady tracking, jumps for quick refocus, or dimmer targets for distraction control.",
+          "Customize the target, tune motion behavior, and save settings locally. Every drill and Smooth Pursuit path has a direct link.",
         ],
         heading: "A warmup you can adjust",
       },
       {
         body: [
-          "EyeTrainer.gg offers browser patterns and promotes a forthcoming Steam app. Its announcement mentions new features and an Exercise Creator.",
+          "EyeTrainer.gg offers browser patterns and promotes an upcoming Steam app with an Exercise Creator.",
         ],
-        heading: "What is available today",
+        heading: "What's available now",
       },
       {
         body: [
-          "For a quick pattern with minimal setup, EyeTrainer.gg may be enough. Choose FoveaFlow if you want four distinct drill modes and detailed control over the session without leaving the browser.",
+          "EyeTrainer.gg is enough for a quick pattern with minimal setup. Choose FoveaFlow for four distinct drills and full session controls right in the browser.",
         ],
-        heading: "Choose by the controls you need",
+        heading: "Which one to pick",
       },
     ],
     slug: "eyetrainer-gg-alternative",
     summary:
-      "Start a visual warmup in either browser tool. FoveaFlow gives you separate tracking, refocus, distraction, and fixation drills with detailed controls.",
+      "Both run in the browser. FoveaFlow adds four dedicated drills and full control over target appearance and motion.",
     title: "FoveaFlow vs EyeTrainer.gg: Browser Eye Training Compared",
   },
 ] as const satisfies readonly Article[];

@@ -15,11 +15,11 @@
 
 <div class="flex items-center justify-between gap-3" data-setting-row>
   <span class="text-md min-w-0 truncate font-medium" aria-hidden="true">
-    {t("Ball color")}
+    {t("Dot color")}
   </span>
   <RadioGroup
     class="flex items-center gap-1"
-    aria-label={t("Lilac Chaser ball color")}
+    aria-label={t("Lilac Chaser dot color")}
     onValueChange={(value, details) => {
       if (typeof value === "string") {
         if (isPersonChange(details)) {

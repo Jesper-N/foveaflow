@@ -105,7 +105,7 @@
     <PageCta
       href={page.primaryCta.href}
       label={t(page.primaryCta.label)}
-      title={t("Try it with your own settings")}
+      title={t("Try it with your settings")}
     />
   </div>
 </SiteShell>

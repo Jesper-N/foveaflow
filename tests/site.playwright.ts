@@ -126,9 +126,9 @@ test("a language chosen in the menu is kept after a reload", async ({
   await expect(page.locator("h1")).toHaveText("FoveaFlow guide");
   await languageSelect(page).click();
   await page.getByRole("option", { name: "Deutsch (German)" }).click();
-  await expect(page.locator("h1")).toHaveText("FoveaFlow-Guide");
+  await expect(page.locator("h1")).toHaveText("FoveaFlow-Anleitung");
   await page.reload();
-  await expect(page.locator("h1")).toHaveText("FoveaFlow-Guide");
+  await expect(page.locator("h1")).toHaveText("FoveaFlow-Anleitung");
   await expect(page.locator("html")).toHaveAttribute("lang", "de");
 });
 

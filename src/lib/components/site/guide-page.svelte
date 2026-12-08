@@ -26,7 +26,7 @@
   <PageHero
     layout="split"
     lede={t(
-      "Choose a drill for visual tracking, quick refocus, or peripheral awareness, then change its settings."
+      "Pick a drill for visual tracking, quick refocus, or peripheral awareness, then tune it to your pace."
     )}
     title={t("FoveaFlow guide")}
   >

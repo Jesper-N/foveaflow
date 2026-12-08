@@ -21,12 +21,12 @@
     label={t("Size")}
     mutedLabel
     setting="baseRadiusPx"
-    thumbLabel={t("Header target size")}
+    thumbLabel={t("Target size")}
   />
   <SettingSlider
     label={t("Speed")}
     mutedLabel
     setting="speed"
-    thumbLabel={t("Header target speed")}
+    thumbLabel={t("Target speed")}
   />
 {/if}

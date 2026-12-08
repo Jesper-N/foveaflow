@@ -47,7 +47,7 @@
 
 <main
   class="trainer-stage group/stage bg-canvas stage-dots relative h-dvh overflow-hidden overscroll-none data-[cursor-hidden=true]:cursor-none data-[cursor-hidden=true]:**:cursor-none"
-  aria-label={t("FoveaFlow eye trainer app")}
+  aria-label={t("FoveaFlow eye trainer")}
   data-cursor-hidden={trainer.cursor.hidden}
 >
   <h1 class="sr-only">{t(trainer.pageCopy.heading)}</h1>
@@ -62,9 +62,7 @@
     class="absolute inset-0 size-full touch-none"
     {@attach trainer.attachCanvas}
     aria-describedby="trainer-motion-status"
-    aria-label={t(
-      "FoveaFlow eye trainer animation for visual tracking practice"
-    )}
+    aria-label={t("FoveaFlow visual tracking canvas")}
   ></canvas>
 
   {#if languageState.ready}

@@ -13,52 +13,50 @@ interface DrillGuideContent {
 export const drillGuides = [
   {
     benefits:
-      "Smooth Pursuit helps train steady tracking, moving-target focus, and controlled eye movement across more of your usable range.",
+      "Builds steady eye tracking and smooth focus across the full screen.",
     drillId: "pursuit",
     steps: [
       "Keep your head still and let your eyes do the work.",
-      "Track the ball as smoothly as you can instead of jumping ahead of it.",
-      "Use predictable paths for steady tracking. Use random paths or hard turns when you want more target-search work.",
+      "Follow the target smoothly instead of jumping ahead of it.",
+      "Start with a predictable path to find your rhythm. Switch to Random or Hard turns for a harder challenge.",
     ],
-    summary: "Train smooth visual tracking by following one moving target.",
+    summary: "Follow one moving target smoothly.",
     title: "Smooth Pursuit",
   },
   {
     benefits:
-      "Reaction Jumps trains quick target acquisition, saccadic eye movement, peripheral detection, and fast refocusing. It is useful when you want to react to a new visual target without moving your head first.",
+      "Trains quick eye jumps and peripheral awareness so you can lock onto new targets without turning your head.",
     drillId: "reactionTime",
     steps: [
-      "Keep your head still and start with your eyes on the ball.",
-      "When it jumps, find the new location and focus on it before the next jump.",
-      "Use slower speeds for clean refocusing. Raise the speed when you want a sharper reaction drill.",
+      "Keep your head still and focus on the target.",
+      "When it jumps, lock onto the new spot before it moves again.",
+      "Start slow for clean refocusing, then raise the speed for sharper reactions.",
     ],
-    summary:
-      "Train quick refocus by snapping your eyes to each new target position.",
+    summary: "Snap your eyes to each new target.",
     title: "Reaction Jumps",
   },
   {
     benefits:
-      "Multiple Distractions trains selective attention, visual tracking under clutter, and target identity. You follow the motion and keep choosing the right ball when similar ones compete for your attention.",
+      "Trains you to hold focus on one target when similar ones cut across its path.",
     drillId: "mot",
     steps: [
-      "Keep your head still and lock onto the main, brightest ball.",
-      "Follow it like Smooth Pursuit, but do not let the darker balls pull your eyes away.",
-      "Start with fewer distractors, then add more when you can keep the target cleanly.",
+      "Keep your head still and lock onto the brightest target.",
+      "Follow it without letting dimmer targets pull your eyes away.",
+      "Start with fewer distractors and add more once you can hold the target cleanly.",
     ],
-    summary:
-      "Sharpen selective focus by tracking the brightest target through moving distractions.",
+    summary: "Track the brightest target through moving distractions.",
     title: "Multiple Distractions",
   },
   {
     benefits:
-      "Lilac Chaser trains fixation, peripheral awareness, visual attention, and noticing change away from the point you are looking at. For gaming, it can be a short warmup for catching movement near the edge of your vision without constantly shifting your gaze.",
+      "Trains steady gaze and peripheral awareness. Useful for spotting movement at the edge of your vision without looking away.",
     drillId: "lilacChaser",
     steps: [
-      "Look only at the black cross in the middle.",
-      "Do not follow the balls with your eyes.",
-      "Let the disappearing gap move around the fixed circle. With steady focus, the colored balls may fade and the missing spot can look like a moving green afterimage.",
+      "Keep your eyes on the black cross in the middle.",
+      "Don't follow the ring or the moving gap.",
+      "Notice the gap moving around the ring in your peripheral vision. Hold steady and the dots fade, leaving a moving green afterimage.",
     ],
-    summary: "Train peripheral awareness by holding focus on the center cross.",
+    summary: "Keep your gaze on the center cross to train peripheral vision.",
     title: "Lilac Chaser",
   },
 ] as const satisfies readonly DrillGuideContent[];

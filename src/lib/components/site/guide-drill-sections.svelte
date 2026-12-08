@@ -29,7 +29,7 @@
     <h2 class={sectionHeading}>{t("Motion paths")}</h2>
     <p class={bodyText}>
       {t(
-        "Start with a predictable path for steady tracking. Try random movement or hard turns when you want to spend more time finding the target."
+        "Start with a predictable path for steady tracking. Try Random or Hard turns when you want unpredictable movement."
       )}
     </p>
   </div>
@@ -53,7 +53,7 @@
   id="audiences"
   heading={t("Who FoveaFlow is for")}
   intro={t(
-    "FoveaFlow runs in the browser you already have open, with no account and nothing to install. You decide how long a session lasts."
+    "Runs in your browser with no account or install. Practice for as long as you want."
   )}
 >
   <ul class="divide-border border-border grid divide-y border-y">

@@ -318,8 +318,8 @@
                   aria-describedby="trainer-motion-status"
                   grouped
                   label={trainer.settings.motionDirection === 1
-                    ? t("Reverse motion direction")
-                    : t("Use forward motion direction")}
+                    ? t("Reverse direction")
+                    : t("Forward direction")}
                   onclick={trainer.toggleDirection}
                 >
                   <ArrowLeftRightIcon aria-hidden="true" />

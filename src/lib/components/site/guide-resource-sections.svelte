@@ -29,7 +29,7 @@
   id="controls"
   heading={t("Controls")}
   intro={t(
-    "Change speed and target size first. They usually have the biggest effect on difficulty and control."
+    "Start with speed and target size. They change difficulty the most."
   )}
 >
   <ControlsPlayground />
@@ -93,7 +93,7 @@
   id="references"
   heading={t("References")}
   intro={t(
-    "These sources do not establish that FoveaFlow improves eyesight or game performance."
+    "Background reading only. These sources do not prove FoveaFlow improves eyesight or game performance."
   )}
 >
   <ul class="divide-border border-border grid divide-y border-y">

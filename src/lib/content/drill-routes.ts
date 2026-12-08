@@ -37,8 +37,7 @@ const toTitleCase = (value: string) =>
 const smoothPursuitCopy = {
   faq: [
     {
-      answer:
-        "Use it when you want steady moving-target practice without the extra clutter of other drills.",
+      answer: "Use it when you want steady tracking with no distractions.",
       question: "When should I use Smooth Pursuit?",
     },
     {
@@ -46,87 +45,80 @@ const smoothPursuitCopy = {
       question: "Which settings matter most?",
     },
   ],
-  heading: "Smooth Pursuit eye training",
-  hero: "Follow one moving target and train steady visual tracking.",
+  heading: "Smooth Pursuit: steady visual tracking",
+  hero: "Follow one moving target smoothly.",
 } satisfies DrillPageCopy;
 
 const reactionJumpsCopy = {
   faq: [
     {
       answer:
-        "Choose Reaction Jumps when you want discrete target changes rather than continuous motion.",
-      question: "When should I choose this over Smooth Pursuit?",
+        "Use Reaction Jumps for sudden position changes instead of continuous motion.",
+      question: "Why use this instead of Smooth Pursuit?",
     },
     {
       answer:
-        "Lower the speed and increase target size so you have more time to settle on each jump.",
+        "Slow it down and make the target bigger so you have more time after each jump.",
       question: "How do I make it easier?",
     },
   ],
-  heading: "Reaction Jumps eye training",
-  hero: "Snap to the next target and train fast refocus.",
+  heading: "Reaction Jumps: quick refocus",
+  hero: "Snap your eyes to each new target.",
 } satisfies DrillPageCopy;
 
 const multipleDistractionsCopy = {
   faq: [
     {
       answer:
-        "It is the task of following the correct target while similar moving objects compete for your attention.",
+        "Tracking one target while similar moving shapes try to pull your gaze away.",
       question: "What is distractor tracking?",
     },
     {
       answer:
         "Start with fewer distractors, a slower speed, and a larger main target.",
-      question: "How should beginners start?",
+      question: "Where should beginners start?",
     },
   ],
-  heading: "Distractor tracking eye training",
-  hero: "Hold the right target even when the screen gets busy.",
+  heading: "Multiple Distractions: focus through clutter",
+  hero: "Hold the right target when the screen gets busy.",
 } satisfies DrillPageCopy;
 
 const lilacChaserCopy = {
   faq: [],
-  heading: "Lilac Chaser fixation and peripheral awareness",
-  hero: "Hold steady at the center and notice change around it.",
+  heading: "Lilac Chaser: fixation and peripheral awareness",
+  hero: "Hold your gaze at the center and notice movement around it.",
 } satisfies DrillPageCopy;
 
 const patternSummaries = {
   bounce:
-    "Bounce adds repeated reversals at the edges. It is useful when you want more direction changes and less continuous flow than Circle or Wave.",
+    "Reverses at the edges for sharper direction changes than Circle or Wave.",
   circle:
-    "Circle is the easiest repeating Smooth Pursuit pattern and the best starting point for most users. The loop is predictable, which makes it useful for warmups and speed changes.",
-  clover:
-    "Clover creates repeated looping lobes for continuous motion with more shape variation than Circle.",
-  cornerTour:
-    "Corner Tour moves the target from corner to corner of the display.",
+    "The simplest repeating loop and the best place to start. Ideal for warmups and finding your speed.",
+  clover: "Looping petals with tighter curves and more variety than Circle.",
+  cornerTour: "Moves between all four corners of the screen.",
   diagonal:
-    "Diagonal uses longer corner-to-corner motion, so it emphasizes broader screen coverage and clean tracking over distance.",
+    "Long corner-to-corner passes that stretch your tracking across the full screen.",
   diamondLoop:
-    "Diamond Loop combines a simple repeating route with clear corner transitions and sharper shifts than Circle.",
+    "A repeating loop with crisp corners and sharper turns than Circle.",
   directionChange:
-    "Hard Turns is one of the most demanding Smooth Pursuit patterns because the target changes direction abruptly.",
-  downLeftSweep:
-    "Down-left Sweep moves from the top-right corner toward the bottom-left corner on a simple diagonal line.",
-  downRightSweep:
-    "Down-right Sweep moves from the top-left corner toward the bottom-right corner on a simple diagonal line.",
-  ellipse:
-    "Ellipse keeps the calm rhythm of Circle but changes the width and height of the motion. It is a good bridge pattern when you want a familiar loop with more range.",
+    "Abrupt direction changes make this one of the hardest Smooth Pursuit paths.",
+  downLeftSweep: "A straight diagonal sweep from top-right to bottom-left.",
+  downRightSweep: "A straight diagonal sweep from top-left to bottom-right.",
+  ellipse: "Same steady rhythm as Circle, stretched to fit the full screen.",
   figureEight:
-    "Figure Eight adds a crossover point, which means the target passes through the center and changes direction more often than a simple loop.",
-  horizontalSweep:
-    "Horizontal Sweep keeps the motion simple and broad for left-right tracking across a larger visual range.",
-  hourglass: "Hourglass narrows through the middle and opens back out.",
-  lissajous:
-    "Lissajous is one of the more complex flowing patterns because the target moves through a looping path that changes its relationship to the center over time.",
-  perimeterLoop: "Edge Loop moves the target around the edges of the display.",
+    "Crosses the center on every pass, changing direction more often than a simple loop.",
+  horizontalSweep: "Simple, wide left-to-right passes across the screen.",
+  hourglass: "Narrows through the center, then widens back out.",
+  lissajous: "Flowing curves that shift and weave past the center.",
+  perimeterLoop: "Traces the outer edges of the screen.",
   randomWalk:
-    "Random has no repeating loop. Because the target changes direction and position less predictably, the drill adds more target-search work than a simple circle or ellipse.",
+    "No repeating loop. Constant direction changes keep you reacting instead of guessing.",
   stairStep:
-    "Stair Steps creates a mechanical route with discrete directional segments that stays easier to predict than Random or Hard Turns.",
-  verticalSweep: "Vertical Sweep is the up-down version of Horizontal Sweep.",
-  wave: "Wave introduces a repeating up-and-down rhythm on top of horizontal movement. It stays readable and smooth without the abrupt feel of hard corners.",
+    "Stepped segments across the screen. Easier to read than Random or Hard turns.",
+  verticalSweep: "Simple, wide up-and-down passes across the screen.",
+  wave: "Adds a smooth up-and-down rhythm to horizontal tracking without sharp corners.",
   zigZag:
-    "Zigzag adds frequent directional switching, so it feels more aggressive than Wave or Diagonal.",
+    "Sharp, back-and-forth turns that demand quicker eye adjustments than Wave or Diagonal.",
 } satisfies Record<PursuitPatternId, string>;
 
 const patternSlugs = {
@@ -157,7 +149,7 @@ const patternCopy = (label: string, patternId: PursuitPatternId) =>
     faq: [
       {
         answer:
-          "Lower the speed, increase target size, and keep the trail visible until you can stay on target comfortably.",
+          "Slow it down, make the target bigger, and turn on the trail until it feels comfortable.",
         question: "How do I make this pattern easier?",
       },
     ],
@@ -169,7 +161,7 @@ const patternCopy = (label: string, patternId: PursuitPatternId) =>
 export const patternDrillRoutes = pursuitPatterns.map(
   ({ id, name }): PatternDrillRoute => ({
     copy: patternCopy(name, id),
-    description: `Practice the ${name} smooth pursuit pattern online. Adjust speed, target size, color, and trail for short visual tracking sessions.`,
+    description: `Practice the ${name} Smooth Pursuit path in your browser. Adjust speed, target size, color, and trail.`,
     drillId: "pursuit",
     heading: `${toTitleCase(name)} Smooth Pursuit eye training`,
     indexable: false,
@@ -186,7 +178,7 @@ export const drillRoutes: readonly DrillRoute[] = [
   {
     copy: smoothPursuitCopy,
     description:
-      "Free online eye trainer for smooth pursuit, visual tracking, and steady moving-target practice. Browser-based with no account or install.",
+      "Free browser Smooth Pursuit drill for steady visual tracking. No account or install.",
     drillId: "pursuit",
     heading: "Smooth Pursuit eye training",
     indexable: true,
@@ -201,7 +193,7 @@ export const drillRoutes: readonly DrillRoute[] = [
   {
     copy: reactionJumpsCopy,
     description:
-      "Free online eye trainer for quick refocus, target acquisition, and fast visual reaction practice. Browser-based with no account or install.",
+      "Free browser Reaction Jumps drill for quick refocus and fast target acquisition. No account or install.",
     drillId: "reactionTime",
     heading: "Reaction Jumps eye training",
     indexable: true,
@@ -214,7 +206,7 @@ export const drillRoutes: readonly DrillRoute[] = [
   {
     copy: multipleDistractionsCopy,
     description:
-      "Free online eye trainer for selective attention, distractor tracking, and focus under visual clutter. Browser-based with no account or install.",
+      "Free browser Multiple Distractions drill for selective attention and tracking through clutter. No account or install.",
     drillId: "mot",
     heading: "Distractor tracking eye training",
     indexable: true,
@@ -227,7 +219,7 @@ export const drillRoutes: readonly DrillRoute[] = [
   {
     copy: lilacChaserCopy,
     description:
-      "Free online eye trainer for steady fixation, peripheral awareness, and noticing change outside center focus. Browser-based with no account or install.",
+      "Free browser Lilac Chaser drill for steady fixation and peripheral awareness. No account or install.",
     drillId: "lilacChaser",
     heading: "Lilac Chaser fixation and peripheral awareness",
     indexable: true,

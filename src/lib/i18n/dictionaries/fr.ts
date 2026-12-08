@@ -1,390 +1,392 @@
 import type { en } from "./en";
 
 export const fr = {
-  "1 minute of Lilac Chaser. Keep looking at the center cross while the gap moves around the ring.":
-    "1 minute de chasseur lilas. Fixez la croix centrale pendant que l’espace vide parcourt le cercle.",
-  "1 minute of Multiple Distractions. Follow the brightest target while the dimmer targets move around it.":
-    "1 minute de distractions multiples. Suivez la cible la plus lumineuse pendant que les cibles plus sombres se déplacent autour.",
-  "2 minutes of Reaction Jumps. Find the target after each jump, then settle your gaze before it moves again.":
-    "2 minutes de sauts de réaction. Retrouvez la cible après chaque saut, puis stabilisez le regard avant le déplacement suivant.",
-  "3 minutes of Smooth Pursuit. Follow one moving target with your eyes. Start with Circle or Ellipse and aim for steady tracking.":
-    "3 minutes de poursuite fluide. Suivez une cible mobile des yeux. Commencez par Cercle ou Ellipse et cherchez un suivi régulier.",
-  "A 7-minute FPS eye warmup": "7 minutes d’échauffement visuel pour les FPS",
-  "A Change Routine control cycles the exercise.":
-    "Le bouton Change Routine permet de passer d’un exercice à l’autre.",
-  "A separate mode with target count, distractor count, and brightness controls.":
-    "Un mode distinct avec réglages du nombre de cibles, du nombre de distracteurs et de leur luminosité.",
+  "1 minute of Lilac Chaser. Keep your gaze on the center cross while the gap moves around the ring.":
+    "1 minute de Chasseur lilas. Gardez le regard sur la croix centrale pendant que l'espace vide parcourt l'anneau.",
+  "1 minute of Multiple Distractions. Hold the brightest target as dimmer ones cross its path.":
+    "1 minute de Distractions multiples. Gardez la cible la plus lumineuse pendant que d'autres plus sombres croisent sa trajectoire.",
+  "2 minutes of Reaction Jumps. Snap to each new spot and settle your gaze before the next jump.":
+    "2 minutes de Sauts de réaction. Portez vite le regard sur chaque nouvelle position et stabilisez-le avant le saut suivant.",
+  "3 minutes of Smooth Pursuit. Start with Circle or Ellipse and follow the target smoothly.":
+    "3 minutes de Poursuite fluide. Commencez par Cercle ou Ellipse et suivez la cible de façon fluide.",
+  "A 7-minute FPS eye warmup": "7 minutes d'échauffement visuel pour les FPS",
+  "A 7-minute FPS eye warmup using four free browser drills: tracking, quick refocus, distraction control, and peripheral awareness.":
+    "7 minutes d'échauffement visuel FPS avec quatre exercices gratuits dans le navigateur : suivi, changement rapide du regard, gestion des distractions et perception périphérique.",
+  "A Change Routine button cycles through exercises.":
+    "Un bouton Change Routine permet de faire défiler les exercices.",
+  "A repeating loop with crisp corners and sharper turns than Circle.":
+    "Une boucle répétée aux angles nets et aux virages plus marqués que Cercle.",
+  "A straight diagonal sweep from top-left to bottom-right.":
+    "Un balayage diagonal droit du coin supérieur gauche au coin inférieur droit.",
+  "A straight diagonal sweep from top-right to bottom-left.":
+    "Un balayage diagonal droit du coin supérieur droit au coin inférieur gauche.",
   "A warmup you can adjust": "Un échauffement à votre mesure",
   "About FoveaFlow": "À propos de FoveaFlow",
-  "Acceptable use": "Utilisation acceptable",
-  "Add distractors when you want to practice staying with one target through clutter.":
-    "Ajoutez des distracteurs pour suivre la même cible dans une scène encombrée.",
-  "Adjust target size and speed.":
-    "Réglez la taille et la vitesse de la cible.",
-  "Adjust the drill, not your posture": "Adaptez l’exercice, pas votre posture",
-  Agreement: "Accord",
-  "Also free in the browser, with no sign-in needed to start.":
-    "Également gratuit dans le navigateur, sans connexion requise pour commencer.",
+  "Abrupt direction changes make this one of the hardest Smooth Pursuit paths.":
+    "Les changements de direction brusques en font l'une des trajectoires de Poursuite fluide les plus exigeantes.",
+  "Acceptable use": "Usage autorisé",
+  "Add distractors to practice holding focus through clutter.":
+    "Ajoutez des distracteurs pour vous entraîner à rester concentré dans une scène encombrée.",
+  "Adds a smooth up-and-down rhythm to horizontal tracking without sharp corners.":
+    "Ajoute un rythme vertical fluide au suivi horizontal, sans angles brusques.",
+  "Adjust the drill, not your posture": "Adaptez l'exercice, pas votre posture",
+  "Advertises an upcoming Steam app and Exercise Creator.":
+    "Annonce une future application Steam et un Exercise Creator.",
+  Agreement: "Acceptation",
   "Alternating pace": "Rythme alterné",
   "App actions": "Actions de l'application",
   "Availability and warranty": "Disponibilité et garantie",
-  "Ball color": "Couleur de la balle",
+  "Background reading only. These sources do not prove FoveaFlow improves eyesight or game performance.":
+    "Lecture de fond uniquement. Ces sources ne prouvent pas que FoveaFlow améliore la vue ou les performances en jeu.",
   BlinkCamp: "BlinkCamp",
   Blue: "Bleu",
   Bold: "Gras",
-  "Both are free eye trainers you can open in a browser. Choose FoveaFlow when you want to fine-tune the session: how the target moves and what it looks like.":
-    "Les deux outils sont gratuits et fonctionnent dans un navigateur. Choisissez FoveaFlow pour affiner le mouvement et l’apparence de la cible.",
+  "Both are free browser eye trainers. Choose FoveaFlow when you want finer control over how the target looks and moves.":
+    "Les deux sont des entraîneurs visuels gratuits dans le navigateur. Choisissez FoveaFlow pour régler plus finement l'apparence et le mouvement de la cible.",
+  "Both run in the browser. FoveaFlow adds four dedicated drills and full control over target appearance and motion.":
+    "Les deux fonctionnent dans le navigateur. FoveaFlow ajoute quatre exercices dédiés et un contrôle complet de l'apparence et du mouvement de la cible.",
   Bounce: "Rebond",
-  "Bounce Smooth Pursuit drill": "Exercice de poursuite fluide Rebond",
-  "Bounce adds repeated reversals at the edges. It is useful when you want more direction changes and less continuous flow than Circle or Wave.":
-    "Rebond ajoute des inversions répétées sur les bords. C'est utile si vous voulez plus de changements de direction et un mouvement moins continu que Cercle ou Vague.",
+  "Bounce Smooth Pursuit drill": "Exercice de Poursuite fluide : Rebond",
   Breadcrumb: "Fil d'Ariane",
-  "Browser exercises start without an account or install.":
-    "Les exercices se lancent dans le navigateur, sans compte ni installation.",
-  "Build a short FPS eye training warmup with four free browser drills. Practice moving-target tracking, quick refocus, and attention under distraction.":
-    "Préparez un court échauffement visuel pour les FPS avec quatre exercices gratuits dans le navigateur : suivi d’une cible, changements rapides du regard et attention malgré les distractions.",
+  Brightness: "Luminosité",
+  "Browser drills start without an account or install.":
+    "Les exercices dans le navigateur démarrent sans compte ni installation.",
   "Build a warmup": "Préparer un échauffement",
-  "Build and reset": "Montée et réinitialisation",
+  "Build and reset": "Montée puis retour",
+  "Builds steady eye tracking and smooth focus across the full screen.":
+    "Développe un suivi oculaire régulier et une fixation fluide sur tout l'écran.",
   "By using FoveaFlow, you agree to these terms. If you do not agree, do not use the site.":
     "En utilisant FoveaFlow, vous acceptez ces conditions. Si vous n'êtes pas d'accord, n'utilisez pas le site.",
   Cancel: "Annuler",
-  "Change speed and target size first. They usually have the biggest effect on difficulty and control.":
-    "Changez d'abord la vitesse et la taille de la cible. Ce sont souvent les réglages qui changent le plus la difficulté et le contrôle.",
+  "Change one thing at a time. Raise the speed on a familiar path, add distractors at the same pace, or adjust target visibility without changing the motion.":
+    "Ne changez qu'une chose à la fois. Accélérez sur une trajectoire familière, ajoutez des distracteurs à la même vitesse ou ajustez la visibilité de la cible sans changer le mouvement.",
   "Changes to these terms": "Modifications de ces conditions",
   "Checked against the public browser interface on":
     "Interface publique vérifiée le",
   Children: "Enfants",
-  "Choose Reaction Jumps when you want discrete target changes rather than continuous motion.":
-    "Choisissez Sauts de réaction si vous voulez des changements de cible ponctuels plutôt qu'un mouvement continu.",
   "Choose a drill": "Choisir un exercice",
-  "Choose a drill for visual tracking, quick refocus, or peripheral awareness, then change its settings.":
-    "Choisissez un exercice de suivi, de changement rapide du regard ou de vision périphérique, puis modifiez ses réglages.",
-  "Choose a path and adjust supported direction and motion behaviors.":
-    "Choisissez une trajectoire et réglez le sens et les comportements de mouvement pris en charge.",
-  "Choose by the controls you need":
-    "Choisissez selon les réglages nécessaires",
-  "Choose shape, color, opacity, trails, and letter overlays.":
-    "Choisissez la forme, la couleur, l’opacité, les traînées et les lettres superposées.",
   Circle: "Cercle",
-  "Circle Smooth Pursuit drill": "Exercice de poursuite fluide Cercle",
-  "Circle is the easiest repeating Smooth Pursuit pattern and the best starting point for most users. The loop is predictable, which makes it useful for warmups and speed changes.":
-    "Cercle est le motif répété de Poursuite fluide le plus facile et le meilleur point de départ pour la plupart des utilisateurs. La boucle est prévisible, donc pratique pour les échauffements et les changements de vitesse.",
+  "Circle Smooth Pursuit drill": "Exercice de Poursuite fluide : Cercle",
+  "Clear saved settings from your browser's site data controls, and block optional analytics scripts with your browser or an extension.":
+    "Effacez les réglages enregistrés depuis les données de site de votre navigateur, et bloquez les scripts de mesure facultatifs avec votre navigateur ou une extension.",
   Close: "Fermer",
   "Cloudflare Web Analytics": "Cloudflare Web Analytics",
-  "Cloudflare Web Analytics may load a small beacon script. Cloudflare says Web Analytics measures page views and performance without collecting or using visitor personal data.":
-    "Cloudflare Web Analytics peut charger un petit script de mesure. Cloudflare indique que Web Analytics mesure les vues de page et les performances sans collecter ni utiliser les données personnelles des visiteurs.",
+  "Cloudflare Web Analytics may load a small beacon script to measure page views and performance. According to Cloudflare, it does not collect or use personal data.":
+    "Cloudflare Web Analytics peut charger un petit script de mesure pour évaluer les vues de page et les performances. Selon Cloudflare, il ne collecte ni n'utilise de données personnelles.",
   "Cloudflare cookie reference": "Référence des cookies Cloudflare",
   "Cloudflare data collection docs":
     "Documentation Cloudflare sur la collecte de données",
-  "Cloudflare hosting and analytics": "Hébergement et analytics Cloudflare",
+  "Cloudflare hosting and analytics": "Hébergement et statistiques Cloudflare",
+  "Cloudflare hosts the site and may process standard request data (IP address, user agent, requested URL, and timing) to serve pages, block abuse, and report traffic and performance.":
+    "Cloudflare héberge le site et peut traiter des données de requête standard (adresse IP, agent utilisateur, URL demandée et temps de réponse) pour servir les pages, bloquer les abus et mesurer le trafic et les performances.",
   Clover: "Trèfle",
-  "Clover Smooth Pursuit drill": "Exercice de poursuite fluide Trèfle",
-  "Clover creates repeated looping lobes for continuous motion with more shape variation than Circle.":
-    "Trèfle crée des lobes répétés en boucle, avec un mouvement continu et plus de variations de forme que Cercle.",
-  "Compare FoveaFlow and BlinkCamp’s free browser eye trainers. See the differences in target appearance, motion paths, and distraction controls.":
-    "Comparez les outils gratuits FoveaFlow et BlinkCamp : apparence des cibles, trajectoires et réglages des distractions.",
-  "Compare FoveaFlow with EyeTrainer.gg’s browser version for FPS warmups. Explore drill modes, motion controls, target customization, and local settings.":
-    "Comparez FoveaFlow à la version web d’EyeTrainer.gg pour l’échauffement FPS : modes, mouvements, personnalisation de la cible et réglages locaux.",
+  "Clover Smooth Pursuit drill": "Exercice de Poursuite fluide : Trèfle",
+  "Compare FoveaFlow and BlinkCamp across target controls, motion paths, and distraction modes.":
+    "Comparez FoveaFlow et BlinkCamp sur les réglages de cible, les trajectoires et les modes de distraction.",
+  "Compare FoveaFlow and EyeTrainer.gg for browser FPS warmups across drill modes, motion controls, and target settings.":
+    "Comparez FoveaFlow et EyeTrainer.gg pour les échauffements FPS dans le navigateur : modes d'exercice, réglages de mouvement et options de cible.",
   Comparison: "Comparaison",
   Contact: "Contact",
-  Controls: "Contrôles",
+  Controls: "Réglages",
+  "Controls tuck away while you practice, and your setup stays saved in your browser without an account.":
+    "Les réglages s'effacent pendant la pratique et votre configuration reste enregistrée dans votre navigateur, sans compte.",
   Cookies: "Cookies",
   "Corner Tour Smooth Pursuit drill":
-    "Exercice de poursuite fluide Tour des coins",
-  "Corner Tour moves the target from corner to corner of the display.":
-    "Tour des coins déplace la cible de coin en coin de l'écran.",
+    "Exercice de Poursuite fluide : Tour des coins",
   "Corner tour": "Tour des coins",
   Cross: "Croix",
+  "Crosses the center on every pass, changing direction more often than a simple loop.":
+    "Passe par le centre à chaque boucle et change de direction plus souvent qu'une boucle simple.",
+  "Custom motion paths, direction toggle, and speed or size profiles.":
+    "Trajectoires personnalisées, inversion du sens et profils de vitesse ou de taille.",
+  "Customize the target, tune motion behavior, and save settings locally. Every drill and Smooth Pursuit path has a direct link.":
+    "Personnalisez la cible, ajustez le mouvement et enregistrez vos réglages en local. Chaque exercice et chaque trajectoire de Poursuite fluide dispose d'un lien direct.",
   Cyan: "Cyan",
-  "Cycle through the available browser patterns.":
-    "Parcourez les trajectoires proposées dans le navigateur.",
+  "Cycle through built-in browser patterns.":
+    "Parcourez les trajectoires intégrées dans le navigateur.",
   Dark: "Sombre",
-  "Data is used to run the site, keep it secure, understand whether pages load correctly, and see which public pages people use. FoveaFlow does not sell visitor data.":
-    "Les données servent à faire fonctionner le site, le sécuriser, vérifier que les pages se chargent correctement et voir quelles pages publiques sont utilisées. FoveaFlow ne vend pas les données des visiteurs.",
-  "Data we do not collect": "Données que nous ne collectons pas",
+  "Data we do not collect": "Données non collectées",
+  "Dedicated mode with target count, distractor count, and brightness controls.":
+    "Mode dédié avec réglages du nombre de cibles, du nombre de distracteurs et de la luminosité.",
   "Desktop app": "Application de bureau",
   Diagonal: "Diagonale",
-  "Diagonal Smooth Pursuit drill": "Exercice de poursuite fluide Diagonale",
-  "Diagonal uses longer corner-to-corner motion, so it emphasizes broader screen coverage and clean tracking over distance.":
-    "La trajectoire Diagonale va d’un coin à l’autre sur une longue distance. Elle permet de suivre la cible sur une plus grande partie de l’écran.",
+  "Diagonal Smooth Pursuit drill": "Exercice de Poursuite fluide : Diagonale",
   Diamond: "Losange",
   "Diamond Loop Smooth Pursuit drill":
-    "Exercice de poursuite fluide Boucle losange",
-  "Diamond Loop combines a simple repeating route with clear corner transitions and sharper shifts than Circle.":
-    "Boucle losange combine une trajectoire simple et répétée avec des passages de coin nets et des changements plus marqués que Cercle.",
+    "Exercice de Poursuite fluide : Boucle losange",
   "Diamond loop": "Boucle losange",
   Direction: "Direction",
   Distractions: "Distractions",
-  "Distractor color": "Couleur des distractions",
-  "Distractor color brightness": "Luminosité des distractions",
-  "Distractor tracking eye training":
-    "Entraînement visuel avec suivi malgré les distractions",
-  Distractors: "Distractions",
+  "Distractor brightness": "Luminosité des distracteurs",
+  Distractors: "Distracteurs",
   "Do not attack, overload, scrape aggressively, or try to gain unauthorized access to the site or its infrastructure.":
-    "N'attaquez pas le site, ne le surchargez pas, ne le scrapez pas de façon agressive et ne tentez pas d'accéder sans autorisation au site ou à son infrastructure.",
-  "Do not follow the balls with your eyes.":
-    "Ne suivez pas les balles avec les yeux.",
+    "N'attaquez pas le site, ne le surchargez pas, ne pratiquez pas de scraping agressif et ne tentez pas d'accéder sans autorisation au site ou à son infrastructure.",
+  "Don't follow the ring or the moving gap.":
+    "Ne suivez ni l'anneau ni l'espace vide en mouvement.",
   Done: "Terminé",
+  "Dot color": "Couleur des points",
   "Down-left Sweep Smooth Pursuit drill":
-    "Exercice de poursuite fluide Balayage bas-gauche",
-  "Down-left Sweep moves from the top-right corner toward the bottom-left corner on a simple diagonal line.":
-    "Balayage bas-gauche part du coin supérieur droit vers le coin inférieur gauche sur une diagonale simple.",
+    "Exercice de Poursuite fluide : Balayage bas-gauche",
   "Down-left sweep": "Balayage bas-gauche",
   "Down-right Sweep Smooth Pursuit drill":
-    "Exercice de poursuite fluide Balayage bas-droite",
-  "Down-right Sweep moves from the top-left corner toward the bottom-right corner on a simple diagonal line.":
-    "Balayage bas-droite part du coin supérieur gauche vers le coin inférieur droit sur une diagonale simple.",
+    "Exercice de Poursuite fluide : Balayage bas-droite",
   "Down-right sweep": "Balayage bas-droite",
   Drill: "Exercice",
   "Drill selection": "Choix des exercices",
   Drills: "Exercices",
   "Edge Loop Smooth Pursuit drill":
-    "Exercice de poursuite fluide Boucle des bords",
-  "Edge Loop moves the target around the edges of the display.":
-    "Boucle des bords fait passer la cible le long des bords de l'écran.",
+    "Exercice de Poursuite fluide : Boucle des bords",
   "Edge loop": "Boucle des bords",
   Ellipse: "Ellipse",
-  "Ellipse Smooth Pursuit drill": "Exercice de poursuite fluide Ellipse",
-  "Ellipse keeps the calm rhythm of Circle but changes the width and height of the motion. It is a good bridge pattern when you want a familiar loop with more range.":
-    "Ellipse garde le rythme calme de Cercle, mais change la largeur et la hauteur du mouvement. C'est un bon motif de transition si vous voulez une boucle familière avec plus d'amplitude.",
+  "Ellipse Smooth Pursuit drill": "Exercice de Poursuite fluide : Ellipse",
   "Explore the drills": "Découvrir les exercices",
   "EyeTrainer.gg": "EyeTrainer.gg",
-  "EyeTrainer.gg offers browser patterns and promotes a forthcoming Steam app. Its announcement mentions new features and an Exercise Creator.":
-    "EyeTrainer.gg propose des trajectoires dans le navigateur et présente une future application Steam. L’annonce mentionne de nouvelles fonctions et un Exercise Creator.",
+  "EyeTrainer.gg is enough for a quick pattern with minimal setup. Choose FoveaFlow for four distinct drills and full session controls right in the browser.":
+    "EyeTrainer.gg suffit pour une trajectoire rapide avec peu de réglages. Choisissez FoveaFlow pour quatre exercices distincts et un contrôle complet de la séance dans le navigateur.",
+  "EyeTrainer.gg offers browser patterns and promotes an upcoming Steam app with an Exercise Creator.":
+    "EyeTrainer.gg propose des trajectoires dans le navigateur et présente une prochaine application Steam avec un Exercise Creator.",
   "FPS Eye Training Warmup (HIGH FPS)": "Échauffement visuel FPS (HIGH FPS)",
   "FPS Eye Training Warmup: Tracking & Refocus | FoveaFlow":
     "Échauffement visuel FPS : suivi et changements du regard | FoveaFlow",
   "FPS eye training warmup": "Échauffement visuel pour les FPS",
   "FPS warmup": "Échauffement FPS",
-  Feature: "Fonction",
+  Feature: "Fonctionnalité",
   "Feature comparison": "Comparaison des fonctionnalités",
-  "Figure Eight Smooth Pursuit drill": "Exercice de poursuite fluide Huit",
-  "Figure Eight adds a crossover point, which means the target passes through the center and changes direction more often than a simple loop.":
-    "Huit ajoute un point de croisement : la cible passe par le centre et change de direction plus souvent que dans une boucle simple.",
+  "Figure Eight Smooth Pursuit drill": "Exercice de Poursuite fluide : Huit",
   "Figure eight": "Huit",
-  "Follow it like Smooth Pursuit, but do not let the darker balls pull your eyes away.":
-    "Suivez-la comme en Poursuite fluide, sans laisser les balles plus sombres attirer vos yeux.",
-  "Follow one moving target and train steady visual tracking.":
-    "Suivez une cible mobile et travaillez un suivi visuel stable.",
-  "For a quick pattern with minimal setup, EyeTrainer.gg may be enough. Choose FoveaFlow if you want four distinct drill modes and detailed control over the session without leaving the browser.":
-    "Pour lancer rapidement une trajectoire avec peu de réglages, EyeTrainer.gg peut suffire. Choisissez FoveaFlow pour quatre modes distincts et des réglages détaillés, sans quitter le navigateur.",
-  "For project questions, use the GitHub repository. Do not post private information in a public issue.":
-    "Pour les questions sur le projet, utilisez le dépôt GitHub. Ne publiez pas d'informations privées dans une issue publique.",
-  Forward: "Avant",
+  "Flowing curves that shift and weave past the center.":
+    "Des courbes fluides qui évoluent et serpentent près du centre.",
+  "Follow it without letting dimmer targets pull your eyes away.":
+    "Suivez-la sans laisser les cibles plus sombres détourner vos yeux.",
+  "Follow one moving target smoothly.":
+    "Suivez une cible mobile de façon fluide.",
+  "Follow the target smoothly instead of jumping ahead of it.":
+    "Suivez la cible de façon fluide au lieu de sauter devant elle.",
+  Forward: "Normal",
+  "Forward direction": "Sens normal",
+  "Four free browser drills for smooth tracking, quick refocus, and holding focus when the screen gets busy.":
+    "Quatre exercices gratuits dans le navigateur pour le suivi fluide, le changement rapide du regard et la concentration quand l'écran s'anime.",
   "Four ways to practice": "Quatre façons de pratiquer",
   FoveaFlow: "FoveaFlow",
-  "FoveaFlow can be used without sending personal details. It is not built to collect personal information from children.":
-    "FoveaFlow peut s'utiliser sans envoyer de données personnelles. Il n'est pas conçu pour collecter des informations personnelles auprès des enfants.",
-  "FoveaFlow does not set advertising cookies. Cloudflare may set security cookies when it needs them to keep the site available and safe.":
-    "FoveaFlow ne dépose pas de cookies publicitaires. Cloudflare peut déposer des cookies de sécurité quand ils sont nécessaires pour garder le site disponible et sûr.",
-  "FoveaFlow eye trainer animation for visual tracking practice":
-    "Animation d'entraînement visuel FoveaFlow pour le suivi visuel",
-  "FoveaFlow eye trainer app": "Application d'entraînement visuel FoveaFlow",
-  "FoveaFlow gives you four free browser drills for moving-target tracking, quick refocus, and attention when the screen gets busy.":
-    "FoveaFlow propose quatre exercices gratuits dans le navigateur pour suivre une cible, déplacer rapidement le regard et rester attentif dans une scène animée.",
+  "FoveaFlow eye trainer": "Entraîneur visuel FoveaFlow",
   "FoveaFlow guide": "Guide FoveaFlow",
-  "FoveaFlow is a free browser tool for visual tracking practice. It shows moving targets, reaction jumps, Lilac Chaser fixation practice, and distractor tracking patterns on a screen.":
-    "FoveaFlow est un outil gratuit dans le navigateur pour travailler le suivi visuel. Il affiche à l'écran des cibles mobiles, des sauts de réaction, un exercice de fixation Chasseur lilas et des motifs de suivi avec distractions.",
-  "FoveaFlow is a free browser tool. Use it safely, stop if it feels bad, and do not treat it as medical care.":
-    "FoveaFlow est un outil gratuit dans le navigateur. Utilisez-le prudemment, arrêtez si vous vous sentez mal et ne le considérez pas comme un soin médical.",
-  "FoveaFlow is built to work without an account. The app keeps your settings in your browser and uses Cloudflare to serve the site.":
-    "FoveaFlow est conçu pour fonctionner sans compte. L'application garde vos réglages dans votre navigateur et utilise Cloudflare pour servir le site.",
-  "FoveaFlow is free to use. There is no account, paid plan, subscription, or in-app purchase.":
-    "FoveaFlow est gratuit. Il n'y a ni compte, ni formule payante, ni abonnement, ni achat intégré.",
+  "FoveaFlow has no accounts and never asks for your name, email, payment details, or health information.":
+    "FoveaFlow n'a pas de comptes et ne demande jamais votre nom, votre e-mail, vos données de paiement ni vos informations de santé.",
+  "FoveaFlow is a free browser tool for visual tracking practice, offering moving targets, reaction jumps, distractor tracking, and Lilac Chaser fixation.":
+    "FoveaFlow est un outil gratuit dans le navigateur pour pratiquer le suivi visuel avec cibles mobiles, sauts de réaction, suivi avec distracteurs et fixation Chasseur lilas.",
+  "FoveaFlow is a free browser tool. Use it safely, stop if you feel discomfort, and do not treat it as medical care.":
+    "FoveaFlow est un outil gratuit dans le navigateur. Utilisez-le prudemment, arrêtez en cas d'inconfort et ne le considérez pas comme un soin médical.",
   "FoveaFlow is free. No account, no paid plan.":
-    "FoveaFlow est gratuit. Pas de compte, pas de formule payante.",
-  "FoveaFlow is not medical advice, diagnosis, treatment, vision therapy, or a medical device. It does not replace an optometrist, ophthalmologist, doctor, therapist, or other qualified professional.":
-    "FoveaFlow n'est pas un conseil médical, un diagnostic, un traitement, une thérapie visuelle ni un dispositif médical. Il ne remplace pas un optométriste, un ophtalmologiste, un médecin, un thérapeute ou un autre professionnel qualifié.",
-  "FoveaFlow is the better fit if you want more say over the target and motion.":
-    "FoveaFlow convient mieux si vous souhaitez régler plus finement la cible et le mouvement.",
-  "FoveaFlow lets you change one part of a drill at a time. Keep a familiar path and increase speed. Keep the speed and add distractors. Or make the target easier to see without changing the motion.":
-    "FoveaFlow permet de modifier un paramètre à la fois. Gardez une trajectoire familière et accélérez. Conservez la vitesse et ajoutez des distracteurs. Ou rendez la cible plus visible sans changer son mouvement.",
-  "FoveaFlow lets you tune the drill to what you want to practice. Use a predictable path for steady tracking, jumps for quick refocus, or dimmer moving targets for distraction practice.":
-    "Adaptez l’exercice à ce que vous voulez travailler : trajectoire prévisible pour un suivi régulier, sauts pour déplacer rapidement le regard ou cibles mobiles plus sombres pour pratiquer avec des distractions.",
+    "FoveaFlow est gratuit. Sans compte ni formule payante.",
+  "FoveaFlow is free. There are no accounts, paid plans, subscriptions, or in-app purchases.":
+    "FoveaFlow est gratuit. Il n'y a ni compte, ni offre payante, ni abonnement, ni achat intégré.",
+  "FoveaFlow is not medical advice, diagnosis, treatment, vision therapy, or a medical device. It does not replace a doctor, optometrist, ophthalmologist, or other qualified professional.":
+    "FoveaFlow n'est pas un avis médical, un diagnostic, un traitement, une thérapie visuelle ni un dispositif médical. Il ne remplace pas un médecin, un optométriste, un ophtalmologiste ou tout autre professionnel qualifié.",
   "FoveaFlow on GitHub": "FoveaFlow sur GitHub",
-  "FoveaFlow runs in the browser you already have open, with no account and nothing to install. You decide how long a session lasts.":
-    "FoveaFlow fonctionne dans le navigateur que vous avez déjà ouvert, sans compte et sans rien installer. Vous décidez de la durée de chaque séance.",
-  "FoveaFlow stores settings locally in your browser so the app can remember them on the current device. That can include the selected language, mode, motion pattern, speed, target size, color, opacity, trail setting, and theme.":
-    "FoveaFlow stocke les réglages localement dans votre navigateur pour les retrouver sur cet appareil. Cela peut inclure la langue et le mode choisis, le motif de mouvement, la vitesse, la taille de la cible, la couleur, l'opacité, le réglage de traînée et le thème.",
-  "FoveaFlow stores your language preference in local browser storage and in a same-site preference cookie so the correct language can be selected before the app starts. The cookie can last up to 400 days, uses SameSite=Lax, and is marked Secure on HTTPS.":
-    "FoveaFlow enregistre votre préférence de langue dans le stockage local du navigateur et dans un cookie de préférence du même site afin de choisir la bonne langue avant le démarrage de l’application. Le cookie peut durer jusqu’à 400 jours, utilise SameSite=Lax et porte l’attribut Secure en HTTPS.",
+  "FoveaFlow requires no personal details and is not designed to collect personal information from children.":
+    "FoveaFlow ne demande aucune donnée personnelle et n'est pas conçu pour collecter des informations personnelles auprès des enfants.",
+  "FoveaFlow sets no advertising cookies. Cloudflare may set security cookies when needed to protect the site.":
+    "FoveaFlow ne dépose aucun cookie publicitaire. Cloudflare peut déposer des cookies de sécurité si nécessaire pour protéger le site.",
+  "FoveaFlow visual tracking canvas": "Zone de suivi visuel FoveaFlow",
   "FoveaFlow vs BlinkCamp": "FoveaFlow vs BlinkCamp",
   "FoveaFlow vs BlinkCamp: Free Eye Trainer Comparison":
-    "FoveaFlow ou BlinkCamp : comparatif d’entraîneurs visuels gratuits",
+    "FoveaFlow ou BlinkCamp : comparatif d'entraîneurs visuels gratuits",
   "FoveaFlow vs EyeTrainer.gg": "FoveaFlow vs EyeTrainer.gg",
   "FoveaFlow vs EyeTrainer.gg: Browser Eye Training Compared":
-    "FoveaFlow ou EyeTrainer.gg : l’entraînement visuel dans le navigateur",
+    "FoveaFlow ou EyeTrainer.gg : l'entraînement visuel dans le navigateur",
   "Free access": "Accès gratuit",
-  "Free browser app. No account or install.":
-    "Application web gratuite. Sans compte ni installation.",
   "Free in the browser. No account or install.":
     "Gratuit dans le navigateur. Sans compte ni installation.",
+  "Free in the browser. No sign-in required.":
+    "Gratuit dans le navigateur. Sans connexion.",
   "Free online eye trainer": "Entraînement visuel gratuit en ligne",
+  "Full app runs in the browser.":
+    "L'application complète fonctionne dans le navigateur.",
   Gamers: "Joueurs",
   General: "Général",
   "Getting started": "Prise en main",
-  "Give tired screen eyes a quick active break after reading, meetings, or too many tabs.":
-    "Offrez une courte pause active à vos yeux après la lecture, les réunions ou trop d'onglets ouverts.",
   Gold: "Or",
   Guide: "Guide",
   "Hard Turns Smooth Pursuit drill":
-    "Exercice de poursuite fluide Virages secs",
-  "Hard Turns is one of the most demanding Smooth Pursuit patterns because the target changes direction abruptly.":
-    "Le motif Virages secs est l’un des plus exigeants en poursuite fluide, car la cible change brusquement de direction.",
+    "Exercice de Poursuite fluide : Virages secs",
   "Hard turns": "Virages secs",
-  "Header target size": "Taille de cible dans l'en-tête",
-  "Header target speed": "Vitesse de cible dans l'en-tête",
   Heavy: "Épais",
   Hex: "Hex",
-  "Hold steady at the center and notice change around it.":
-    "Gardez le regard stable au centre et remarquez ce qui change autour.",
-  "Hold the right target even when the screen gets busy.":
-    "Gardez la bonne cible, même quand l'écran devient chargé.",
+  "Hold the right target when the screen gets busy.":
+    "Gardez la bonne cible quand l'écran devient chargé.",
+  "Hold your gaze at the center and notice movement around it.":
+    "Gardez le regard au centre et remarquez les mouvements autour.",
   "Horizontal Sweep Smooth Pursuit drill":
-    "Exercice de poursuite fluide Balayage horizontal",
-  "Horizontal Sweep keeps the motion simple and broad for left-right tracking across a larger visual range.":
-    "Balayage horizontal garde un mouvement simple et large pour suivre de gauche à droite sur une plus grande zone visuelle.",
+    "Exercice de Poursuite fluide : Balayage horizontal",
   "Horizontal sweep": "Balayage horizontal",
   Hourglass: "Sablier",
-  "Hourglass Smooth Pursuit drill": "Exercice de poursuite fluide Sablier",
-  "Hourglass narrows through the middle and opens back out.":
-    "Sablier se resserre au milieu puis s'ouvre de nouveau.",
-  "How FoveaFlow handles locally stored browser settings, Cloudflare hosting, and basic analytics.":
-    "Comment FoveaFlow gère les réglages stockés dans le navigateur, l’hébergement Cloudflare et les statistiques de base.",
+  "Hourglass Smooth Pursuit drill": "Exercice de Poursuite fluide : Sablier",
+  "How FoveaFlow handles local browser settings, Cloudflare hosting, and basic analytics.":
+    "Comment FoveaFlow gère les réglages locaux du navigateur, l'hébergement Cloudflare et les statistiques de base.",
   "How data is used": "Utilisation des données",
-  "How do I make it easier?": "Comment le rendre plus facile ?",
-  "How do I make this pattern easier?": "Comment rendre ce motif plus facile ?",
-  "How should beginners start?":
-    "Comment les débutants devraient-ils commencer ?",
+  "How do I make it easier?": "Comment rendre l'exercice plus facile ?",
+  "How do I make this pattern easier?":
+    "Comment rendre cette trajectoire plus facile ?",
   "How to practice": "Comment pratiquer",
   "IT professionals": "Professionnels de l'informatique",
-  "If JavaScript is turned off, the moving target app will not run. The guide and policy pages still work as normal pages.":
-    "Si JavaScript est désactivé, l'application à cible mobile ne fonctionne pas. Le guide et les pages de politique restent accessibles comme des pages normales.",
-  "If symptoms continue after you stop, get advice from a qualified professional.":
-    "Si les symptômes persistent après l'arrêt, demandez l'avis d'un professionnel qualifié.",
-  "If you have a vision condition, recent eye injury, surgery, neurological symptoms, or any concern about using moving visual targets, ask a qualified professional before using the app.":
-    "Si vous avez un trouble visuel, une blessure oculaire récente, une opération récente, des symptômes neurologiques ou un doute sur l'utilisation de cibles visuelles mobiles, demandez l'avis d'un professionnel qualifié avant d'utiliser l'application.",
-  "If you prefer a small set of visible controls and want to cycle through routines, BlinkCamp is a straightforward option. It is also open source.":
-    "Si vous préférez quelques commandes visibles et voulez passer d’un exercice à l’autre, BlinkCamp est une option simple. Son code est aussi ouvert.",
-  "It is the task of following the correct target while similar moving objects compete for your attention.":
-    "Le but est de suivre la bonne cible pendant que des objets mobiles similaires attirent votre attention.",
+  "If symptoms persist after you stop, consult a qualified professional.":
+    "Si les symptômes persistent après l'arrêt, consultez un professionnel qualifié.",
+  "If you have an eye condition, recent eye injury or surgery, neurological symptoms, or any concern about moving targets, ask a qualified professional before using FoveaFlow.":
+    "Si vous avez un trouble oculaire, une blessure ou une opération récente de l'œil, des symptômes neurologiques ou un doute sur les cibles mobiles, demandez l'avis d'un professionnel qualifié avant d'utiliser FoveaFlow.",
+  "If you want minimal controls and quick routine cycling, BlinkCamp is a straightforward, open-source option.":
+    "Si vous cherchez des réglages minimaux et un enchaînement rapide des exercices, BlinkCamp est une option simple et open source.",
+  "Keep your eyes on the black cross in the middle.":
+    "Gardez les yeux sur la croix noire au milieu.",
+  "Keep your gaze on the center cross to train peripheral vision.":
+    "Gardez le regard sur la croix centrale pour travailler la vision périphérique.",
+  "Keep your head still and focus on the target.":
+    "Gardez la tête immobile et fixez la cible.",
   "Keep your head still and let your eyes do the work.":
     "Gardez la tête immobile et laissez vos yeux travailler.",
-  "Keep your head still and lock onto the main, brightest ball.":
-    "Gardez la tête immobile et fixez la balle principale, la plus lumineuse.",
-  "Keep your head still and sit comfortably. If you keep losing the target, lower the speed or make it larger. Add difficulty once you can follow it comfortably.":
-    "Gardez la tête immobile et installez-vous confortablement. Si vous perdez souvent la cible, ralentissez-la ou agrandissez-la. Augmentez la difficulté une fois le suivi confortable.",
-  "Keep your head still and start with your eyes on the ball.":
-    "Gardez la tête immobile et commencez par regarder la balle.",
+  "Keep your head still and lock onto the brightest target.":
+    "Gardez la tête immobile et verrouillez le regard sur la cible la plus lumineuse.",
   Language: "Langue",
   "Legal pages": "Pages légales",
-  "Let the disappearing gap move around the fixed circle. With steady focus, the colored balls may fade and the missing spot can look like a moving green afterimage.":
-    "Laissez l’espace vide parcourir le cercle fixe. Avec une fixation stable, les balles colorées peuvent s’effacer et l’espace vide peut sembler occupé par une image rémanente verte en mouvement.",
   "Letter color": "Couleur des lettres",
-  "Letter text size": "Taille du texte des lettres",
+  "Letter text size": "Taille des lettres",
   "Letter weight": "Graisse des lettres",
   Light: "Clair",
   "Lilac Chaser": "Chasseur lilas",
-  "Lilac Chaser ball color": "Couleur des balles du Chasseur lilas",
-  "Lilac Chaser fixation and peripheral awareness":
-    "Chasseur lilas pour fixation et perception périphérique",
+  "Lilac Chaser dot color": "Couleur des points du Chasseur lilas",
   "Lilac Chaser scale": "Échelle du Chasseur lilas",
-  "Lilac Chaser trains fixation, peripheral awareness, visual attention, and noticing change away from the point you are looking at. For gaming, it can be a short warmup for catching movement near the edge of your vision without constantly shifting your gaze.":
-    "Le Chasseur lilas travaille la fixation, la perception périphérique, l'attention visuelle et les changements loin du point fixé. Pour le jeu, il peut servir de court échauffement pour repérer un mouvement en bord de vision sans déplacer le regard en permanence.",
-  "Lilac Chaser: hold your gaze on the center while noticing change around it.":
-    "Chasseur lilas : fixez le centre tout en remarquant les changements autour.",
-  "Lilac chaser illusion": "Illusion Chasseur lilas",
+  "Lilac Chaser: fixation and peripheral awareness":
+    "Chasseur lilas : fixation et perception périphérique",
+  "Lilac Chaser: hold your gaze on the center cross while tracking peripheral movement.":
+    "Chasseur lilas : gardez le regard sur la croix centrale tout en suivant le mouvement périphérique.",
+  "Lilac chaser illusion": "Illusion du Chasseur lilas",
+  "Limits of a screen warmup": "Limites d'un échauffement sur écran",
   Lissajous: "Lissajous",
-  "Lissajous Smooth Pursuit drill": "Exercice de poursuite fluide Lissajous",
-  "Lissajous is one of the more complex flowing patterns because the target moves through a looping path that changes its relationship to the center over time.":
-    "Lissajous fait partie des motifs fluides les plus complexes, car la cible suit une trajectoire en boucle dont le rapport au centre change au fil du temps.",
-  "Look only at the black cross in the middle.":
-    "Regardez uniquement la croix noire au milieu.",
-  "Lower the speed and increase target size so you have more time to settle on each jump.":
-    "Réduisez la vitesse et augmentez la taille de la cible pour avoir plus de temps à chaque saut.",
-  "Lower the speed, increase target size, and keep the trail visible until you can stay on target comfortably.":
-    "Réduisez la vitesse, augmentez la taille de la cible et gardez la traînée visible jusqu'à ce que vous puissiez suivre la cible sans difficulté.",
+  "Lissajous Smooth Pursuit drill": "Exercice de Poursuite fluide : Lissajous",
+  "Long corner-to-corner passes that stretch your tracking across the full screen.":
+    "De longs passages d'un coin à l'autre qui étendent votre suivi sur tout l'écran.",
+  "Looping petals with tighter curves and more variety than Circle.":
+    "Des pétales en boucle aux courbes plus serrées et plus variées que Cercle.",
   Magenta: "Magenta",
+  "Match the drill to what you want to work on: predictable paths for steady tracking, jumps for quick refocus, or dimmer targets for distraction control.":
+    "Choisissez l'exercice selon votre objectif : trajectoires prévisibles pour un suivi stable, sauts pour recentrer vite le regard ou cibles plus sombres pour gérer les distractions.",
   Medium: "Moyen",
   "More control, when you want it":
     "Plus de réglages, quand vous en avez besoin",
   "More guides": "Autres guides",
   Motion: "Mouvement",
-  "Motion feel": "Sensation du mouvement",
+  "Motion feel": "Allure du mouvement",
   "Motion path": "Trajectoire",
   "Motion paths": "Trajectoires",
+  "Moves between all four corners of the screen.":
+    "Se déplace entre les quatre coins de l'écran.",
   "Multiple Distractions": "Distractions multiples",
-  "Multiple Distractions trains selective attention, visual tracking under clutter, and target identity. You follow the motion and keep choosing the right ball when similar ones compete for your attention.":
-    "Le mode Distractions multiples travaille l'attention sélective, le suivi visuel dans l'encombrement et l'identification de la cible. Vous suivez le mouvement tout en choisissant encore et encore le bon objet quand des objets similaires attirent l'attention.",
-  "Multiple Distractions: keep track of the brightest target through visual clutter.":
-    "Distractions multiples : suivez la cible la plus lumineuse dans une scène encombrée.",
+  "Multiple Distractions: focus through clutter":
+    "Distractions multiples : rester focalisé dans l'encombrement",
+  "Multiple Distractions: hold the brightest target through moving clutter.":
+    "Distractions multiples : gardez la cible la plus lumineuse dans une scène encombrée en mouvement.",
+  "Narrows through the center, then widens back out.":
+    "Se resserre au centre puis s'élargit de nouveau.",
+  "No account required. Your settings stay in your browser, and Cloudflare serves the site.":
+    "Aucun compte requis. Vos réglages restent dans votre navigateur et Cloudflare sert le site.",
+  "No distractor count or brightness controls shown.":
+    "Aucun réglage du nombre de distracteurs ni de luminosité affiché.",
+  "No repeating loop. Constant direction changes keep you reacting instead of guessing.":
+    "Pas de boucle répétée. Les changements de direction constants vous obligent à réagir plutôt qu'à deviner.",
   "Not medical care": "Pas un soin médical",
+  "Notice the gap moving around the ring in your peripheral vision. Hold steady and the dots fade, leaving a moving green afterimage.":
+    "Remarquez l'espace vide qui parcourt l'anneau dans votre vision périphérique. En restant fixe, les points s'effacent pour laisser une image rémanente verte en mouvement.",
   "On this page": "Sur cette page",
+  "Only size is shown in the public interface.":
+    "Seule la taille est affichée dans l'interface publique.",
   Opacity: "Opacité",
   "Open FoveaFlow": "Ouvrir FoveaFlow",
-  "Open controls": "Ouvrir les contrôles",
+  "Open an issue on GitHub for project questions. Do not share private information in public issues.":
+    "Ouvrez une issue sur GitHub pour les questions liées au projet. Ne partagez pas d'informations privées dans des issues publiques.",
+  "Open controls": "Ouvrir les réglages",
   "Open guide": "Ouvrir le guide",
   "Page navigation": "Navigation de page",
-  "Pattern routes": "Parcours d’entraînement",
+  "Pattern navigation, Show Grid, and Darkmode.":
+    "Navigation des trajectoires, Show Grid et Darkmode.",
+  "Pattern routes": "Parcours d'entraînement",
   "Pause motion": "Mettre le mouvement en pause",
-  "People on screens all day": "Personnes devant un écran toute la journée",
-  "Practice software, not medical care. Stop if you feel eye strain, dizziness, headache, nausea, or any other discomfort.":
-    "Logiciel de pratique, pas soin médical. Arrêtez en cas de fatigue oculaire, vertige, mal de tête, nausée ou autre inconfort.",
+  "People on screens all day": "Toute la journée devant un écran",
+  "Pick FoveaFlow if you want tighter control over the target and motion.":
+    "Choisissez FoveaFlow si vous voulez un contrôle plus précis de la cible et du mouvement.",
+  "Pick a drill for visual tracking, quick refocus, or peripheral awareness, then tune it to your pace.":
+    "Choisissez un exercice de suivi visuel, de changement rapide du regard ou de perception périphérique, puis ajustez-le à votre rythme.",
+  "Practice software, not medical care. Stop if you feel eye strain, dizziness, a headache, nausea, or any discomfort.":
+    "Logiciel d'entraînement, pas un soin médical. Arrêtez en cas de fatigue oculaire, vertige, mal de tête, nausée ou tout inconfort.",
   Predictable: "Prévisible",
   Privacy: "Confidentialité",
   "Privacy policy": "Politique de confidentialité",
   "Quick answers": "Réponses rapides",
   Random: "Aléatoire",
-  "Random Smooth Pursuit drill": "Exercice de poursuite fluide Aléatoire",
-  "Random has no repeating loop. Because the target changes direction and position less predictably, the drill adds more target-search work than a simple circle or ellipse.":
-    "Aléatoire n'a pas de boucle répétée. Comme la direction et la position de la cible sont moins prévisibles, l'exercice demande plus de recherche de cible qu'un simple cercle ou une ellipse.",
+  "Random Smooth Pursuit drill": "Exercice de Poursuite fluide : Aléatoire",
   "Reaction Jumps": "Sauts de réaction",
-  "Reaction Jumps eye training": "Entraînement visuel Sauts de réaction",
-  "Reaction Jumps trains quick target acquisition, saccadic eye movement, peripheral detection, and fast refocusing. It is useful when you want to react to a new visual target without moving your head first.":
-    "Sauts de réaction travaille l'acquisition rapide de cible, les mouvements oculaires saccadiques, la détection périphérique et la remise au point rapide. C'est utile si vous voulez réagir à une nouvelle cible visuelle sans bouger la tête d'abord.",
-  "Reaction Jumps: find the target after it moves to a new position.":
-    "Sauts de réaction : retrouvez la cible après son déplacement.",
+  "Reaction Jumps: quick refocus":
+    "Sauts de réaction : changement rapide du regard",
+  "Reaction Jumps: snap to the target each time it jumps.":
+    "Sauts de réaction : portez vite le regard sur la cible à chaque saut.",
   "Read full guide": "Lire le guide complet",
   "Read the guide": "Lire le guide",
-  "Ready to try a drill?": "Prêt à essayer un exercice ?",
+  "Ready to try a drill?": "Envie d'essayer un exercice ?",
   Red: "Rouge",
   References: "Références",
   Regular: "Normal",
+  "Request and analytics data are used to run the site, keep it secure, check that pages load, and see which public pages are visited. FoveaFlow does not sell visitor data.":
+    "Les données de requête et de mesure servent à exploiter le site, assurer sa sécurité, vérifier le chargement des pages et voir quelles pages publiques sont visitées. FoveaFlow ne vend pas les données des visiteurs.",
+  "Reset this drill's motion, visuals, and saved settings to their defaults.":
+    "Réinitialise le mouvement, les visuels et les réglages enregistrés de cet exercice à leurs valeurs par défaut.",
   "Reset to defaults": "Rétablir les valeurs par défaut",
   "Reset to defaults?": "Rétablir les valeurs par défaut ?",
-  "Restore the selected drill to its default behavior, visuals, and saved local settings.":
-    "Rétablissez l'exercice sélectionné avec son comportement, ses visuels et ses réglages locaux par défaut.",
+  "Reset your focus between code, terminals, dashboards, and multi-monitor work.":
+    "Recalez votre attention entre le code, les terminaux, les tableaux de bord et le travail multi-écrans.",
   "Resume motion": "Reprendre le mouvement",
-  Reverse: "Arrière",
-  "Reverse motion direction": "Inverser le sens du mouvement",
+  Reverse: "Inversé",
+  "Reverse direction": "Inverser le sens",
+  "Reverses at the edges for sharper direction changes than Circle or Wave.":
+    "S'inverse sur les bords pour des changements de direction plus nets que Cercle ou Vague.",
   Ring: "Anneau",
   "Role of peripheral vision in saccade planning":
     "Rôle de la vision périphérique dans la planification des saccades",
+  "Runs in your browser with no account or install. Practice for as long as you want.":
+    "Fonctionne dans votre navigateur sans compte ni installation. Pratiquez aussi longtemps que vous le souhaitez.",
   "Saccadic reaction time factors": "Facteurs du temps de réaction saccadique",
+  "Same steady rhythm as Circle, stretched to fit the full screen.":
+    "Le même rythme régulier que Cercle, étiré sur tout l'écran.",
   Scale: "Échelle",
   Semibold: "Demi-gras",
   "Settings saved in your browser":
     "Réglages enregistrés dans votre navigateur",
-  "Sharpen focus between code, logs, dashboards, terminals, tickets, and multi-monitor work.":
-    "Rafraîchissez votre attention entre le code, les logs, les tableaux de bord, les terminaux, les tickets et le travail multi-écrans.",
-  "Sharpen selective focus by tracking the brightest target through moving distractions.":
-    "Travaillez l'attention sélective en suivant la cible la plus lumineuse parmi des distractions mobiles.",
+  "Shape, color, opacity, trails, and letter overlays.":
+    "Forme, couleur, opacité, traînées et lettres superposées.",
+  "Sharp, back-and-forth turns that demand quicker eye adjustments than Wave or Diagonal.":
+    "Des virages secs en aller-retour qui demandent des ajustements oculaires plus rapides que Vague ou Diagonale.",
   "Short bursts": "Accélérations brèves",
   "Show target letters": "Afficher les lettres sur les cibles",
   "Show trail": "Afficher la traînée",
+  "Simple, wide left-to-right passes across the screen.":
+    "Des passages simples et larges de gauche à droite sur l'écran.",
+  "Simple, wide up-and-down passes across the screen.":
+    "Des passages simples et larges de haut en bas sur l'écran.",
+  "Sit comfortably and keep your head still. If you lose the target, slow it down or make it bigger. Raise the pace once tracking feels easy.":
+    "Installez-vous confortablement et gardez la tête immobile. Si vous perdez la cible, ralentissez-la ou agrandissez-la. Accélérez dès que le suivi devient facile.",
   Size: "Taille",
   "Size pulse": "Pulsation de taille",
   "Skip to content": "Aller au contenu",
+  "Slow it down and make the target bigger so you have more time after each jump.":
+    "Ralentissez et agrandissez la cible pour avoir plus de temps après chaque saut.",
+  "Slow it down, make the target bigger, and turn on the trail until it feels comfortable.":
+    "Ralentissez, agrandissez la cible et activez la traînée jusqu'à ce que le suivi soit confortable.",
   "Smooth Pursuit": "Poursuite fluide",
-  "Smooth Pursuit eye training": "Entraînement visuel Poursuite fluide",
-  "Smooth Pursuit helps train steady tracking, moving-target focus, and controlled eye movement across more of your usable range.":
-    "Poursuite fluide aide à travailler le suivi stable, la fixation sur cible mobile et le contrôle du regard sur une plus grande zone utile.",
   "Smooth Pursuit, Reaction Jumps, Multiple Distractions, and Lilac Chaser.":
-    "Poursuite fluide, sauts de réaction, distractions multiples et chasseur lilas.",
+    "Poursuite fluide, Sauts de réaction, Distractions multiples et Chasseur lilas.",
   "Smooth Pursuit: follow one moving target along a chosen path.":
     "Poursuite fluide : suivez une cible mobile sur la trajectoire choisie.",
-  "Snap to the next target and train fast refocus.":
-    "Sautez vers la cible suivante et travaillez la mise au point rapide.",
+  "Smooth Pursuit: steady visual tracking":
+    "Poursuite fluide : suivi visuel régulier",
+  "Snap your eyes to each new target.":
+    "Portez vite les yeux sur chaque nouvelle cible.",
   Sound: "Son",
   "Source code": "Code source",
   "Spatial allocation of attention during smooth pursuit":
@@ -393,107 +395,100 @@ export const fr = {
   "Speed and size": "Vitesse et taille",
   "Speed and size sliders.": "Curseurs de vitesse et de taille.",
   "Speed wave": "Vague de vitesse",
-  "Speed, size, shape, color, opacity, trails, and mode-specific motion settings.":
-    "Vitesse, taille, forme, couleur, opacité, traînées et mouvements propres à chaque mode.",
+  "Speed, size, shape, color, opacity, trails, and motion profiles.":
+    "Vitesse, taille, forme, couleur, opacité, traînées et profils de mouvement.",
   "Speed, target size, and path change difficulty the most.":
     "La vitesse, la taille de la cible et la trajectoire changent le plus la difficulté.",
   Square: "Carré",
-  "Stair Steps Smooth Pursuit drill": "Exercice de poursuite fluide Escaliers",
-  "Stair Steps creates a mechanical route with discrete directional segments that stays easier to predict than Random or Hard Turns.":
-    "Le motif Escaliers suit un parcours fait de segments distincts. Ses changements de direction sont plus faciles à prévoir que ceux d’Aléatoire ou de Virages secs.",
+  "Stair Steps Smooth Pursuit drill":
+    "Exercice de Poursuite fluide : Escaliers",
   "Stair steps": "Escaliers",
-  "Start a visual warmup in either browser tool. FoveaFlow gives you separate tracking, refocus, distraction, and fixation drills with detailed controls.":
-    "Les deux outils permettent un échauffement visuel dans le navigateur. FoveaFlow propose des exercices distincts de suivi, de changement du regard, de distraction et de fixation, avec des réglages détaillés.",
+  "Start slow for clean refocusing, then raise the speed for sharper reactions.":
+    "Commencez lentement pour recentrer avec précision, puis accélérez pour des réactions plus vives.",
   "Start the warmup": "Démarrer l'échauffement",
-  "Start with a predictable path for steady tracking. Try random movement or hard turns when you want to spend more time finding the target.":
-    "Commencez par une trajectoire prévisible pour un suivi régulier. Essayez les mouvements aléatoires ou les virages secs pour chercher davantage la cible.",
+  "Start with a predictable path for steady tracking. Try Random or Hard turns when you want unpredictable movement.":
+    "Commencez par une trajectoire prévisible pour un suivi stable. Essayez Aléatoire ou Virages secs pour un mouvement imprévisible.",
+  "Start with a predictable path to find your rhythm. Switch to Random or Hard turns for a harder challenge.":
+    "Commencez par une trajectoire prévisible pour trouver votre rythme. Passez à Aléatoire ou Virages secs pour un défi plus exigeant.",
+  "Start with fewer distractors and add more once you can hold the target cleanly.":
+    "Commencez avec moins de distracteurs et ajoutez-en dès que vous gardez la cible nettement.",
   "Start with fewer distractors, a slower speed, and a larger main target.":
-    "Commencez avec moins de distractions, une vitesse plus lente et une cible principale plus grande.",
-  "Start with fewer distractors, then add more when you can keep the target cleanly.":
-    "Commencez avec peu de distracteurs, puis ajoutez-en lorsque vous arrivez à suivre la cible sans la perdre.",
+    "Commencez avec moins de distracteurs, une vitesse plus lente et une cible principale plus grande.",
+  "Start with speed and target size. They change difficulty the most.":
+    "Commencez par la vitesse et la taille de la cible. Ce sont elles qui changent le plus la difficulté.",
   "Steady speed": "Vitesse constante",
+  "Stepped segments across the screen. Easier to read than Random or Hard turns.":
+    "Des segments en paliers à travers l'écran. Plus faciles à anticiper qu'Aléatoire ou Virages secs.",
+  "Switch to Reaction Jumps for quick refocus.":
+    "Passez aux Sauts de réaction pour travailler le changement rapide du regard.",
   System: "Système",
+  "Take a quick active eye break after reading, meetings, or hours of tabs.":
+    "Faites une courte pause visuelle active après la lecture, les réunions ou des heures d'onglets.",
   "Target and motion controls": "Réglages de cible et de mouvement",
   "Target appearance": "Apparence de la cible",
-  "Target form": "Forme",
+  "Target color": "Couleur de la cible",
   "Target opacity": "Opacité de la cible",
+  "Target shape": "Forme de la cible",
   "Target size": "Taille de la cible",
+  "Target speed": "Vitesse de la cible",
   Targets: "Cibles",
   Terms: "Conditions",
+  "Terms for using FoveaFlow: safety limits, medical disclaimers, free access, and acceptable use.":
+    "Conditions d'utilisation de FoveaFlow : limites de sécurité, avertissements médicaux, accès gratuit et usage autorisé.",
   "Terms of use": "Conditions d'utilisation",
   "Text size": "Taille du texte",
-  "The floating controls tuck away while you practice. Your settings stay in your browser, so you can return to your preferred setup without an account.":
-    "Les commandes flottantes s’effacent pendant la pratique. Vos réglages restent dans le navigateur : vous retrouvez votre configuration sans créer de compte.",
-  "The full tool runs in the browser.":
-    "L’outil complet fonctionne dans le navigateur.",
-  "The page you’re looking for does not exist.":
-    "La page recherchée n’existe pas.",
-  "The patterns are simple screen paths and timing drills. They are not a clinical program, and results will vary from person to person.":
-    "Les motifs sont de simples trajectoires à l'écran et exercices de timing. Ce n'est pas un programme clinique, et les résultats varient d'une personne à l'autre.",
-  "The public browser interface shows pattern navigation, Show Grid, and Darkmode controls.":
-    "L’interface publique propose le choix de trajectoire, Show Grid et Darkmode.",
-  "The public interface does not show distractor count or brightness controls.":
-    "L’interface publique n’affiche pas de réglages du nombre ou de la luminosité des distracteurs.",
-  "The public interface exposes size adjustment; it does not show these appearance controls.":
-    "L’interface publique permet de régler la taille, mais n’affiche pas ces options d’apparence.",
-  "The site also advertises an upcoming Steam app and Exercise Creator.":
-    "Le site annonce aussi une application Steam et un Exercise Creator à venir.",
+  "The simplest repeating loop and the best place to start. Ideal for warmups and finding your speed.":
+    "La boucle répétée la plus simple et le meilleur point de départ. Idéale pour s'échauffer et trouver votre vitesse.",
   "The site is provided as is. It may change, break, or go offline. To the fullest extent allowed by law, FoveaFlow is provided without warranties of any kind.":
     "Le site est fourni tel quel. Il peut changer, tomber en panne ou être indisponible. Dans toute la mesure permise par la loi, FoveaFlow est fourni sans aucune garantie.",
-  "The site runs on Cloudflare. Cloudflare may process request data such as IP address, user agent, requested URL, and timing data to deliver the site, protect it from abuse, and show basic traffic and performance metrics.":
-    "Le site fonctionne sur Cloudflare. Cloudflare peut traiter des données de requête comme l'adresse IP, l'agent utilisateur, l'URL demandée et les données de timing pour servir le site, le protéger des abus et afficher des mesures de trafic et de performance de base.",
   "The source code is public on GitHub under the license in the repository. These terms cover use of the hosted FoveaFlow site.":
     "Le code source est public sur GitHub sous la licence indiquée dans le dépôt. Ces conditions couvrent l'utilisation du site FoveaFlow hébergé.",
-  "The terms for using FoveaFlow, including safety limits, medical disclaimers, free access, and acceptable use.":
-    "Les conditions d’utilisation de FoveaFlow : limites de sécurité, avertissements médicaux, accès gratuit et usages autorisés.",
   Theme: "Thème",
-  "These drills give you a way to practice specific visual tasks. FoveaFlow does not measure your eye movements or prove that your aim, reaction time, or eyesight has improved.":
-    "Ces exercices permettent de pratiquer des tâches visuelles précises. FoveaFlow ne mesure pas vos mouvements oculaires et ne prouve aucune amélioration de votre visée, de votre temps de réaction ou de votre vue.",
-  "These sources do not establish that FoveaFlow improves eyesight or game performance.":
-    "Ces sources ne démontrent pas que FoveaFlow améliore la vue ou les performances en jeu.",
-  "These terms may be updated when the app or site changes. The date at the top shows the latest version.":
-    "Ces conditions peuvent être mises à jour lorsque l'application ou le site change. La date en haut indique la dernière version.",
-  "This path ends here": "Ce chemin s’arrête ici",
-  "Those settings stay in your browser unless your browser syncs, backs up, or exports its site data. You can remove them by clearing site data for foveaflow.com.":
-    "Ces réglages restent dans votre navigateur, sauf si celui-ci synchronise, sauvegarde ou exporte ses données de site. Vous pouvez les supprimer en effaçant les données du site foveaflow.com.",
-  "Track the ball as smoothly as you can instead of jumping ahead of it.":
-    "Suivez la balle aussi fluidement que possible au lieu de sauter en avance.",
-  "Train peripheral awareness by holding focus on the center cross.":
-    "Travaillez la perception périphérique en gardant le regard sur la croix centrale.",
-  "Train quick refocus by snapping your eyes to each new target position.":
-    "Travaillez la mise au point rapide en amenant les yeux sur chaque nouvelle position de cible.",
-  "Train smooth visual tracking by following one moving target.":
-    "Travaillez le suivi visuel fluide en suivant une cible mobile.",
+  "These are screen-based motion and timing drills, not a clinical program. Results vary from person to person.":
+    "Il s'agit d'exercices de mouvement et de rythme sur écran, pas d'un programme clinique. Les résultats varient d'une personne à l'autre.",
+  "These drills let you practice specific visual tasks, nothing more. FoveaFlow does not track your eye movements or prove gains in aim, reaction time, or eyesight.":
+    "Ces exercices servent à pratiquer des tâches visuelles précises, rien de plus. FoveaFlow ne suit pas vos mouvements oculaires et ne prouve aucun gain en visée, en temps de réaction ou en acuité visuelle.",
+  "These terms may change when the site changes. The date at the top reflects the latest version.":
+    "Ces conditions peuvent évoluer avec le site. La date en haut indique la dernière version.",
+  "They never leave your browser unless your browser syncs or backs up site data. Clear site data for foveaflow.com to remove them.":
+    "Ils ne quittent jamais votre navigateur, sauf s'il synchronise ou sauvegarde les données de site. Effacez les données du site foveaflow.com pour les supprimer.",
+  "This page does not exist.": "Cette page n'existe pas.",
+  "This path ends here": "Ce chemin s'arrête ici",
+  "Traces the outer edges of the screen.":
+    "Longe les bords extérieurs de l'écran.",
+  "Track the brightest target through moving distractions.":
+    "Suivez la cible la plus lumineuse parmi des distractions en mouvement.",
+  "Tracking one target while similar moving shapes try to pull your gaze away.":
+    "Suivre une cible pendant que des formes mobiles similaires cherchent à détourner votre regard.",
   "Train visual tracking, quick refocus, peripheral awareness, and focus under distraction in your browser.":
     "Travaillez le suivi visuel, la mise au point rapide, la perception périphérique et la concentration malgré les distractions dans votre navigateur.",
-  "Trainer controls": "Commandes de l’entraîneur",
-  "Treat this as a starting routine, not a target you have to finish. Choose a comfortable speed and shorten or skip any drill that does not feel right.":
-    "Prenez ce programme comme un point de départ. Vous n’avez pas à le terminer à tout prix. Choisissez une vitesse confortable et raccourcissez ou sautez tout exercice qui vous gêne.",
+  "Trainer controls": "Réglages de l'entraîneur",
+  "Trains quick eye jumps and peripheral awareness so you can lock onto new targets without turning your head.":
+    "Travaille les sauts oculaires rapides et la perception périphérique pour fixer de nouvelles cibles sans tourner la tête.",
+  "Trains steady gaze and peripheral awareness. Useful for spotting movement at the edge of your vision without looking away.":
+    "Travaille la fixation stable et la perception périphérique. Utile pour repérer un mouvement au bord du champ visuel sans détourner le regard.",
+  "Trains you to hold focus on one target when similar ones cut across its path.":
+    "Vous entraîne à garder le regard sur une cible quand d'autres similaires coupent sa trajectoire.",
+  "Treat this as a starting point, not a checklist. Pick a comfortable speed and shorten or skip any drill that feels off.":
+    "Prenez ceci comme un point de départ, pas une liste à cocher. Choisissez une vitesse confortable et raccourcissez ou sautez tout exercice qui ne vous convient pas.",
   Triangle: "Triangle",
   "Try FoveaFlow": "Essayer FoveaFlow",
   "Try Smooth Pursuit": "Essayer Poursuite fluide",
-  "Try it with your own settings": "Essayez avec vos propres réglages",
+  "Try it with your settings": "Essayez avec vos réglages",
   "Try this drill": "Essayer cet exercice",
   Unpredictable: "Imprévisible",
   Updated: "Mis à jour le",
-  "Use Reaction Jumps when you want to practice finding a new target.":
-    "Choisissez les sauts de réaction pour vous entraîner à retrouver une cible.",
-  "Use forward motion direction": "Utiliser le sens normal du mouvement",
-  "Use it when you want steady moving-target practice without the extra clutter of other drills.":
-    "Utilisez-le si vous voulez travailler une cible mobile de façon stable, sans l'encombrement des autres exercices.",
-  "Use predictable paths for steady tracking. Use random paths or hard turns when you want more target-search work.":
-    "Utilisez des trajectoires prévisibles pour un suivi stable. Utilisez les trajectoires aléatoires ou les virages secs si vous voulez plus de recherche de cible.",
-  "Use predictable paths to practice a steady rhythm.":
-    "Utilisez des trajectoires prévisibles pour travailler un rythme régulier.",
-  "Use safely": "Utilisez l'outil prudemment",
-  "Use slower speeds for clean refocusing. Raise the speed when you want a sharper reaction drill.":
-    "Ralentissez pour déplacer le regard avec précision. Augmentez la vitesse pour un exercice de réaction plus exigeant.",
-  "Use the app in a safe place where you can stop easily. Do not use it while driving, walking around, operating equipment, or doing anything that needs your full attention.":
-    "Utilisez l'application dans un endroit sûr où vous pouvez vous arrêter facilement. Ne l'utilisez pas en conduisant, en marchant, en manipulant du matériel ou pendant une activité qui demande toute votre attention.",
+  "Use FoveaFlow somewhere safe where you can stop at any time. Never use it while driving, walking, operating equipment, or doing anything that needs your full attention.":
+    "Utilisez FoveaFlow dans un endroit sûr où vous pouvez vous arrêter à tout moment. Ne l'utilisez jamais en conduisant, en marchant, en manipulant un équipement ou pendant toute activité qui exige votre pleine attention.",
+  "Use Reaction Jumps for sudden position changes instead of continuous motion.":
+    "Utilisez les Sauts de réaction pour des changements de position soudains plutôt qu'un mouvement continu.",
+  "Use it when you want steady tracking with no distractions.":
+    "Utilisez-la pour un suivi régulier sans distractions.",
+  "Use predictable paths for a steady rhythm.":
+    "Utilisez des trajectoires prévisibles pour un rythme régulier.",
+  "Use safely": "Précautions d'usage",
   "Vertical Sweep Smooth Pursuit drill":
-    "Exercice de poursuite fluide Balayage vertical",
-  "Vertical Sweep is the up-down version of Horizontal Sweep.":
-    "Balayage vertical est la version de haut en bas de Balayage horizontal.",
+    "Exercice de Poursuite fluide : Balayage vertical",
   "Vertical sweep": "Balayage vertical",
   "Visit BlinkCamp": "Visiter BlinkCamp",
   "Visit EyeTrainer.gg": "Visiter EyeTrainer.gg",
@@ -502,40 +497,36 @@ export const fr = {
   "Visual learning in multiple-object tracking":
     "Apprentissage visuel dans le suivi d'objets multiples",
   "Warm up before FPS games with tracking, refocus, and peripheral awareness drills.":
-    "Échauffez votre regard avant les FPS avec des exercices de suivi, de mise au point rapide et de perception périphérique.",
+    "Échauffez votre regard avant les FPS avec des exercices de suivi, de changement rapide du regard et de perception périphérique.",
   Wave: "Vague",
-  "Wave Smooth Pursuit drill": "Exercice de poursuite fluide Vague",
-  "Wave introduces a repeating up-and-down rhythm on top of horizontal movement. It stays readable and smooth without the abrupt feel of hard corners.":
-    "Vague ajoute un rythme vertical répété au mouvement horizontal. Le motif reste lisible et fluide, sans l'effet brusque des angles marqués.",
+  "Wave Smooth Pursuit drill": "Exercice de Poursuite fluide : Vague",
   Weight: "Graisse",
-  "What is available today": "Ce qui est disponible aujourd’hui",
-  "What is distractor tracking?": "Qu'est-ce que le suivi avec distractions ?",
-  "What the app is": "Ce qu'est l'application",
-  "What this warmup can and cannot tell you":
-    "Ce que cet échauffement permet de savoir, et ses limites",
-  "When BlinkCamp may be enough": "Quand BlinkCamp peut suffire",
-  "When it jumps, find the new location and focus on it before the next jump.":
-    "Après chaque saut, retrouvez la cible et fixez-la avant qu’elle ne bouge à nouveau.",
-  "When should I choose this over Smooth Pursuit?":
-    "Quand choisir ce mode plutôt que Poursuite fluide ?",
+  "What is distractor tracking?": "Qu'est-ce que le suivi avec distracteurs ?",
+  "What the app is": "Présentation de l'application",
+  "What's available now": "Ce qui est disponible",
+  "When BlinkCamp is enough": "Quand BlinkCamp suffit",
+  "When it jumps, lock onto the new spot before it moves again.":
+    "À chaque saut, fixez la nouvelle position avant qu'elle ne bouge à nouveau.",
   "When should I use Smooth Pursuit?": "Quand utiliser Poursuite fluide ?",
-  "Which settings matter most?": "Quels réglages comptent le plus ?",
-  "Who FoveaFlow is for": "À qui s’adresse FoveaFlow",
-  "You can change the target’s appearance, adjust motion behavior, and keep your preferred settings on this device. Each main drill and Smooth Pursuit path also has a direct link.":
-    "Vous pouvez modifier l’apparence de la cible, ajuster ses mouvements et conserver vos réglages sur cet appareil. Chaque exercice principal et chaque trajectoire de poursuite fluide dispose aussi d’un lien direct.",
-  "You can clear saved FoveaFlow settings from your browser's site data controls. You can also use browser or extension settings to block optional analytics scripts.":
-    "Vous pouvez effacer les réglages FoveaFlow enregistrés depuis les contrôles de données de site de votre navigateur. Vous pouvez aussi utiliser les réglages du navigateur ou d'une extension pour bloquer les scripts d'analytics facultatifs.",
-  "You choose the settings and session length. Keep sessions short if you are unsure, and take breaks.":
-    "Vous choisissez les réglages et la durée de séance. Gardez des séances courtes si vous avez un doute, et faites des pauses.",
-  "You do not need to create an account to use FoveaFlow. The app does not ask for your name, email address, payment details, or health records.":
-    "Vous n'avez pas besoin de créer un compte pour utiliser FoveaFlow. L'application ne demande pas votre nom, votre adresse e-mail, vos informations de paiement ni vos données de santé.",
-  "Your choices": "Vos choix",
+  "Where should beginners start?": "Par où commencer quand on débute ?",
+  "Which one to pick": "Lequel choisir",
+  "Which settings matter most?": "Quels réglages ont le plus d'impact ?",
+  "Who FoveaFlow is for": "À qui s'adresse FoveaFlow",
+  "Why use this instead of Smooth Pursuit?":
+    "Pourquoi choisir ce mode plutôt que Poursuite fluide ?",
+  "Without JavaScript, the interactive trainer will not run, though the guide and policy pages still work.":
+    "Sans JavaScript, l'entraîneur interactif ne fonctionne pas, mais le guide et les pages de politique restent accessibles.",
+  "You control the settings and session length. Start with short sessions and take breaks.":
+    "Vous contrôlez les réglages et la durée des séances. Commencez par des séances courtes et faites des pauses.",
+  "Your choices": "Vos options",
+  "Your language choice is saved in local storage and a same-site cookie so the right language loads before the app starts. The cookie lasts up to 400 days, uses SameSite=Lax, and is marked Secure on HTTPS.":
+    "Votre choix de langue est enregistré dans le stockage local et dans un cookie du même site afin que la bonne langue se charge avant le démarrage de l'application. Le cookie dure jusqu'à 400 jours, utilise SameSite=Lax et porte l'attribut Secure en HTTPS.",
+  "Your settings stay in local browser storage on this device: language, drill, motion path, speed, target size, color, opacity, trail, and theme.":
+    "Vos réglages restent dans le stockage local du navigateur sur cet appareil : langue, exercice, trajectoire, vitesse, taille de la cible, couleur, opacité, traînée et thème.",
   Zigzag: "Zigzag",
-  "Zigzag Smooth Pursuit drill": "Exercice de poursuite fluide Zigzag",
-  "Zigzag adds frequent directional switching, so it feels more aggressive than Wave or Diagonal.":
-    "Zigzag ajoute des changements de direction fréquents, ce qui le rend plus nerveux que Vague ou Diagonale.",
-  forward: "avant",
+  "Zigzag Smooth Pursuit drill": "Exercice de Poursuite fluide : Zigzag",
+  forward: "normale",
   paused: "en pause",
-  playing: "en lecture",
-  reverse: "arrière",
+  playing: "en cours",
+  reverse: "inversée",
 } satisfies Record<keyof typeof en, string>;

@@ -42,14 +42,14 @@
   <TargetPreview />
   <SettingsSection id="trainer-target-settings">
     <ColorField
-      label={t("Ball color")}
+      label={t("Target color")}
       onValueChange={trainer.setBallColor}
       presets={ballColorPresets}
       value={trainer.targetColor}
     />
     <Field class="grid gap-3" data-setting-row>
       <FieldLabel class="text-md truncate font-medium">
-        {t("Target form")}
+        {t("Target shape")}
       </FieldLabel>
       <RadioGroup
         class="relative grid grid-cols-3 gap-1 sm:grid-cols-6"
@@ -111,9 +111,9 @@
     <SettingSlider label={t("Targets")} setting="targetCount" />
     <SettingSlider label={t("Distractors")} setting="distractorCount" />
     <SettingSlider
-      label={t("Distractor color")}
+      label={t("Brightness")}
       setting="distractorBrightness"
-      thumbLabel={t("Distractor color brightness")}
+      thumbLabel={t("Distractor brightness")}
     />
   </SettingsSection>
 {/if}

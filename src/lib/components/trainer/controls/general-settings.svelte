@@ -26,7 +26,7 @@
 
   let resetDescription = $derived(
     t(
-      "Restore the selected drill to its default behavior, visuals, and saved local settings."
+      "Reset this drill's motion, visuals, and saved settings to their defaults."
     )
   );
 

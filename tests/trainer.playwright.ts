@@ -403,15 +403,15 @@ test("the trainer offers the controls the drill supports", async ({ page }) => {
 
   const reverse = page.getByRole("button", {
     exact: true,
-    name: "Reverse motion direction",
+    name: "Reverse direction",
   });
 
   const pattern = page.locator('[data-hud-select="pattern"]');
 
-  const speed = page.getByRole("slider", { name: "Header target speed" });
+  const speed = page.getByRole("slider", { name: "Target speed" });
 
   const lilacColor = page.getByRole("radiogroup", {
-    name: "Lilac Chaser ball color",
+    name: "Lilac Chaser dot color",
   });
 
   await expect(reverse).toBeVisible();
@@ -539,7 +539,7 @@ test("the target color follows the color mode until a custom color is chosen", a
 
   const color = page
     .getByRole("dialog")
-    .getByRole("button", { exact: true, name: "Ball color" });
+    .getByRole("button", { exact: true, name: "Target color" });
 
   /** The color picker shows the color mode's default target and the canvas draws it. */
   const expectThemeTarget = async (mode: ColorMode) => {
@@ -635,7 +635,7 @@ test("Lilac color and scale redraw the paused drill and persist", async ({
   await adjustSlider(page, "Lilac Chaser scale", "ArrowRight");
   await page
     .getByRole("dialog")
-    .getByRole("radiogroup", { name: "Lilac Chaser ball color" })
+    .getByRole("radiogroup", { name: "Lilac Chaser dot color" })
     .getByRole("radio", { name: "Blue" })
     .click();
   await expect.poll(async () => await canvasImage(page)).not.toBe(image);
@@ -726,8 +726,8 @@ test("a browser agent can read the trainer and change its drill", async ({
     "Pause motion",
     "Drill",
     "Motion path",
-    "Header target size",
-    "Header target speed",
+    "Target size",
+    "Target speed",
   ]) {
     expect(snapshot, `${label} is missing from the snapshot`).toContain(
       `"label":"${label}"`
@@ -737,7 +737,7 @@ test("a browser agent can read the trainer and change its drill", async ({
   const result = await callTool(page, "act", {
     steps: [
       { action: "setValue", args: ["Figure eight"], ref: "Motion path" },
-      { action: "setValue", args: [30], ref: "Header target speed" },
+      { action: "setValue", args: [30], ref: "Target speed" },
     ],
   });
 

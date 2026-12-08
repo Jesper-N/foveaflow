@@ -5,7 +5,7 @@ import { absoluteUrl } from "./site-url";
 const agentSkillName = "foveaflow";
 
 const agentSkillDescription =
-  "Use when helping users choose a FoveaFlow drill, understand its controls, or find its guide and safety notes.";
+  "Help users pick a FoveaFlow drill, adjust controls, or find the guide and safety notes.";
 
 /** Agent skill file published under `/.well-known/agent-skills/`. */
 export const agentSkillMarkdown = (site: URL) =>
@@ -17,7 +17,7 @@ export const agentSkillMarkdown = (site: URL) =>
     "",
     "# FoveaFlow Agent Skill",
     "",
-    "Use this skill when a user needs help choosing a FoveaFlow drill, setting its controls, or finding the app's safety notes.",
+    "Use this skill to help users pick a FoveaFlow drill, tune controls, or find safety notes.",
     "",
     "## Capabilities",
     "",

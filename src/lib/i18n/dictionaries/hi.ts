@@ -1,374 +1,375 @@
 import type { en } from "./en";
 
 export const hi = {
-  "1 minute of Lilac Chaser. Keep looking at the center cross while the gap moves around the ring.":
-    "1 मिनट लाइलैक चेज़र। घेरे में खाली जगह घूमती रहे, तब भी बीच के क्रॉस को देखते रहें।",
-  "1 minute of Multiple Distractions. Follow the brightest target while the dimmer targets move around it.":
-    "1 मिनट कई व्यवधान। सबसे चमकीले लक्ष्य पर नज़र रखें, जबकि मंद लक्ष्य उसके आसपास चलते रहें।",
-  "2 minutes of Reaction Jumps. Find the target after each jump, then settle your gaze before it moves again.":
-    "2 मिनट तेज़ फोकस शिफ्ट। हर छलाँग के बाद लक्ष्य ढूँढें और उसके फिर हिलने से पहले नज़र उस पर टिका लें।",
-  "3 minutes of Smooth Pursuit. Follow one moving target with your eyes. Start with Circle or Ellipse and aim for steady tracking.":
-    "3 मिनट स्मूद ट्रैकिंग। आँखों से एक चलते लक्ष्य का पीछा करें। सर्कल या दीर्घवृत्त से शुरू करें और नज़र को सहज रखें।",
+  "1 minute of Lilac Chaser. Keep your gaze on the center cross while the gap moves around the ring.":
+    "1 मिनट लाइलैक चेज़र। खाली जगह घेरे में घूमती रहे, तब भी नज़र बीच के क्रॉस पर टिकाए रखें।",
+  "1 minute of Multiple Distractions. Hold the brightest target as dimmer ones cross its path.":
+    "1 मिनट कई व्यवधान। मंद लक्ष्य रास्ता काटें, तब भी सबसे चमकीले लक्ष्य पर नज़र टिकाए रखें।",
+  "2 minutes of Reaction Jumps. Snap to each new spot and settle your gaze before the next jump.":
+    "2 मिनट तेज़ फोकस शिफ्ट। हर नई जगह पर तुरंत नज़र ले जाएँ और अगली छलाँग से पहले फोकस स्थिर करें।",
+  "3 minutes of Smooth Pursuit. Start with Circle or Ellipse and follow the target smoothly.":
+    "3 मिनट स्मूद ट्रैकिंग। सर्कल या दीर्घवृत्त से शुरू करें और लक्ष्य का सहजता से पीछा करें।",
   "A 7-minute FPS eye warmup": "FPS के लिए 7 मिनट का नेत्र-वार्मअप",
-  "A Change Routine control cycles the exercise.":
-    "Change Routine नियंत्रण से अगला अभ्यास चुना जाता है।",
-  "A separate mode with target count, distractor count, and brightness controls.":
-    "अलग मोड, जिसमें लक्ष्यों की संख्या, व्यवधानों की संख्या और चमक बदल सकते हैं।",
+  "A 7-minute FPS eye warmup using four free browser drills: tracking, quick refocus, distraction control, and peripheral awareness.":
+    "चार मुफ़्त ब्राउज़र अभ्यासों के साथ 7 मिनट का FPS नेत्र-वार्मअप: ट्रैकिंग, तेज़ नज़र बदलना, व्यवधान नियंत्रण और परिधीय दृष्टि।",
+  "A Change Routine button cycles through exercises.":
+    "Change Routine बटन से बारी-बारी अभ्यास बदलते हैं।",
+  "A repeating loop with crisp corners and sharper turns than Circle.":
+    "साफ़ कोनों वाला दोहराया जाने वाला लूप, जिसमें सर्कल से तेज़ मोड़ होते हैं।",
+  "A straight diagonal sweep from top-left to bottom-right.":
+    "ऊपर-बाएँ से नीचे-दाएँ तक सीधी तिरछी चाल।",
+  "A straight diagonal sweep from top-right to bottom-left.":
+    "ऊपर-दाएँ से नीचे-बाएँ तक सीधी तिरछी चाल।",
   "A warmup you can adjust": "अपनी ज़रूरत के अनुसार वार्मअप",
   "About FoveaFlow": "FoveaFlow के बारे में",
+  "Abrupt direction changes make this one of the hardest Smooth Pursuit paths.":
+    "अचानक दिशा बदलने के कारण यह सबसे कठिन स्मूद ट्रैकिंग रास्तों में से एक है।",
   "Acceptable use": "स्वीकार्य उपयोग",
-  "Add distractors when you want to practice staying with one target through clutter.":
-    "भरे हुए दृश्य में एक ही लक्ष्य पर नज़र रखने का अभ्यास करने के लिए व्यवधान जोड़ें।",
-  "Adjust target size and speed.": "लक्ष्य का आकार और गति बदलें।",
+  "Add distractors to practice holding focus through clutter.":
+    "भीड़ के बीच फोकस बनाए रखने के अभ्यास के लिए व्यवधान जोड़ें।",
+  "Adds a smooth up-and-down rhythm to horizontal tracking without sharp corners.":
+    "तीखे कोनों के बिना क्षैतिज ट्रैकिंग में सहज ऊपर-नीचे लय जोड़ता है।",
   "Adjust the drill, not your posture": "अभ्यास बदलें, बैठने का ढंग नहीं",
+  "Advertises an upcoming Steam app and Exercise Creator.":
+    "आने वाले Steam ऐप और Exercise Creator का प्रचार करता है।",
   Agreement: "सहमति",
-  "Also free in the browser, with no sign-in needed to start.":
-    "यह भी ब्राउज़र में मुफ़्त है और शुरू करने के लिए साइन इन की ज़रूरत नहीं है।",
   "Alternating pace": "बदलती गति",
-  "App actions": "ऐप की कार्रवाइयां",
+  "App actions": "ऐप विकल्प",
   "Availability and warranty": "उपलब्धता और वारंटी",
-  "Ball color": "गेंद का रंग",
+  "Background reading only. These sources do not prove FoveaFlow improves eyesight or game performance.":
+    "केवल अतिरिक्त जानकारी के लिए। ये स्रोत यह साबित नहीं करते कि FoveaFlow नज़र या गेम का प्रदर्शन सुधारता है।",
   BlinkCamp: "BlinkCamp",
   Blue: "नीला",
   Bold: "बोल्ड",
-  "Both are free eye trainers you can open in a browser. Choose FoveaFlow when you want to fine-tune the session: how the target moves and what it looks like.":
-    "दोनों मुफ़्त नेत्र-अभ्यास हैं जो ब्राउज़र में खुलते हैं। लक्ष्य की गति और दिखावट बारीकी से बदलनी हो तो FoveaFlow चुनें।",
+  "Both are free browser eye trainers. Choose FoveaFlow when you want finer control over how the target looks and moves.":
+    "दोनों मुफ़्त ब्राउज़र नेत्र-अभ्यास हैं। लक्ष्य की दिखावट और गति पर बारीक नियंत्रण चाहिए तो FoveaFlow चुनें।",
+  "Both run in the browser. FoveaFlow adds four dedicated drills and full control over target appearance and motion.":
+    "दोनों ब्राउज़र में चलते हैं। FoveaFlow चार अलग अभ्यास और लक्ष्य की दिखावट व गति पर पूरा नियंत्रण देता है।",
   Bounce: "बाउंस",
   "Bounce Smooth Pursuit drill": "बाउंस स्मूद ट्रैकिंग अभ्यास",
-  "Bounce adds repeated reversals at the edges. It is useful when you want more direction changes and less continuous flow than Circle or Wave.":
-    "बाउंस किनारों पर बार-बार दिशा बदलता है. सर्कल या वेव से ज्यादा दिशा बदलाव और कम लगातार बहाव चाहिए तो यह काम आता है.",
   Breadcrumb: "ब्रेडक्रम्ब",
-  "Browser exercises start without an account or install.":
+  Brightness: "चमक",
+  "Browser drills start without an account or install.":
     "ब्राउज़र अभ्यास बिना अकाउंट या इंस्टॉल के शुरू होते हैं।",
-  "Build a short FPS eye training warmup with four free browser drills. Practice moving-target tracking, quick refocus, and attention under distraction.":
-    "ब्राउज़र के चार मुफ़्त अभ्यासों से FPS के लिए छोटा विज़ुअल वार्मअप बनाएँ। चलती वस्तु पर नज़र रखने, तेज़ी से नज़र बदलने और व्यवधानों के बीच ध्यान बनाए रखने का अभ्यास करें।",
   "Build a warmup": "वार्मअप बनाएँ",
-  "Build and reset": "गति बढ़ाएं और वापस लाएं",
+  "Build and reset": "गति बढ़ाएँ और रीसेट करें",
+  "Builds steady eye tracking and smooth focus across the full screen.":
+    "पूरी स्क्रीन पर स्थिर नेत्र ट्रैकिंग और सहज फोकस विकसित करता है।",
   "By using FoveaFlow, you agree to these terms. If you do not agree, do not use the site.":
-    "FoveaFlow इस्तेमाल करके आप इन शर्तों से सहमत होते हैं. सहमत नहीं हैं तो साइट इस्तेमाल न करें.",
+    "FoveaFlow का उपयोग करके आप इन शर्तों से सहमत होते हैं। सहमत न हों, तो साइट का उपयोग न करें।",
   Cancel: "रद्द करें",
-  "Change speed and target size first. They usually have the biggest effect on difficulty and control.":
-    "पहले गति और लक्ष्य का आकार बदलें. कठिनाई और कंट्रोल पर आम तौर पर इन्हीं का सबसे ज्यादा असर होता है.",
+  "Change one thing at a time. Raise the speed on a familiar path, add distractors at the same pace, or adjust target visibility without changing the motion.":
+    "एक बार में एक ही चीज़ बदलें। परिचित रास्ते पर गति बढ़ाएँ, उसी गति पर व्यवधान जोड़ें या गति बदले बिना लक्ष्य की दृश्यता बदलें।",
   "Changes to these terms": "इन शर्तों में बदलाव",
   "Checked against the public browser interface on":
     "सार्वजनिक ब्राउज़र इंटरफ़ेस जाँचने की तारीख:",
   Children: "बच्चे",
-  "Choose Reaction Jumps when you want discrete target changes rather than continuous motion.":
-    "लगातार गति के बजाय अलग-अलग लक्ष्य बदलाव चाहिए तो तेज़ फोकस शिफ्ट चुनें.",
   "Choose a drill": "अभ्यास चुनें",
-  "Choose a drill for visual tracking, quick refocus, or peripheral awareness, then change its settings.":
-    "चलती वस्तु पर नज़र रखने, तेज़ी से नज़र बदलने या परिधीय दृष्टि का अभ्यास चुनें, फिर उसकी सेटिंग बदलें।",
-  "Choose a path and adjust supported direction and motion behaviors.":
-    "रास्ता चुनें और उसमें समर्थित दिशा तथा गति के व्यवहार को बदलें।",
-  "Choose by the controls you need": "ज़रूरी नियंत्रणों के अनुसार चुनें",
-  "Choose shape, color, opacity, trails, and letter overlays.":
-    "आकृति, रंग, अपारदर्शिता, गति का निशान और ऊपर दिखने वाले अक्षर चुनें।",
   Circle: "सर्कल",
   "Circle Smooth Pursuit drill": "सर्कल स्मूद ट्रैकिंग अभ्यास",
-  "Circle is the easiest repeating Smooth Pursuit pattern and the best starting point for most users. The loop is predictable, which makes it useful for warmups and speed changes.":
-    "सर्कल सबसे आसान दोहराया जाने वाला स्मूद ट्रैकिंग पैटर्न है और ज्यादातर लोगों के लिए अच्छी शुरुआत है. लूप का अंदाजा पहले से लग जाता है, इसलिए यह वॉर्मअप और गति बदलने के लिए अच्छा है.",
+  "Clear saved settings from your browser's site data controls, and block optional analytics scripts with your browser or an extension.":
+    "अपने ब्राउज़र के साइट डेटा नियंत्रण से सहेजी गई सेटिंग मिटाएँ, और ब्राउज़र या एक्सटेंशन से वैकल्पिक एनालिटिक्स स्क्रिप्ट रोकें।",
   Close: "बंद करें",
   "Cloudflare Web Analytics": "Cloudflare Web Analytics",
-  "Cloudflare Web Analytics may load a small beacon script. Cloudflare says Web Analytics measures page views and performance without collecting or using visitor personal data.":
-    "Cloudflare Web Analytics एक छोटा बीकन स्क्रिप्ट लोड कर सकता है. Cloudflare के अनुसार Web Analytics विजिटर का निजी डेटा इकट्ठा या इस्तेमाल किए बिना पेज व्यू और प्रदर्शन मापता है.",
+  "Cloudflare Web Analytics may load a small beacon script to measure page views and performance. According to Cloudflare, it does not collect or use personal data.":
+    "पेज व्यू और प्रदर्शन मापने के लिए Cloudflare Web Analytics एक छोटा बीकन स्क्रिप्ट लोड कर सकता है। Cloudflare के अनुसार यह निजी डेटा इकट्ठा या इस्तेमाल नहीं करता।",
   "Cloudflare cookie reference": "Cloudflare कुकी संदर्भ",
-  "Cloudflare data collection docs": "Cloudflare डेटा संग्रह दस्तावेज",
+  "Cloudflare data collection docs": "Cloudflare डेटा संग्रह दस्तावेज़",
   "Cloudflare hosting and analytics": "Cloudflare होस्टिंग और एनालिटिक्स",
+  "Cloudflare hosts the site and may process standard request data (IP address, user agent, requested URL, and timing) to serve pages, block abuse, and report traffic and performance.":
+    "साइट को Cloudflare होस्ट करता है और पेज दिखाने, दुरुपयोग रोकने व ट्रैफ़िक और प्रदर्शन की रिपोर्ट देने के लिए सामान्य रिक्वेस्ट डेटा (IP पता, यूज़र एजेंट, माँगा गया URL और समय) प्रोसेस कर सकता है।",
   Clover: "क्लोवर",
   "Clover Smooth Pursuit drill": "क्लोवर स्मूद ट्रैकिंग अभ्यास",
-  "Clover creates repeated looping lobes for continuous motion with more shape variation than Circle.":
-    "क्लोवर लगातार गति के लिए दोहराए जाने वाले लूप बनाता है. इसमें सर्कल से ज्यादा आकार बदलाव होता है.",
-  "Compare FoveaFlow and BlinkCamp’s free browser eye trainers. See the differences in target appearance, motion paths, and distraction controls.":
-    "FoveaFlow और BlinkCamp के मुफ़्त ब्राउज़र नेत्र-अभ्यास की तुलना करें: लक्ष्य की दिखावट, गति के रास्ते और विचलन नियंत्रण।",
-  "Compare FoveaFlow with EyeTrainer.gg’s browser version for FPS warmups. Explore drill modes, motion controls, target customization, and local settings.":
-    "FPS वार्मअप के लिए FoveaFlow और EyeTrainer.gg के ब्राउज़र संस्करण की तुलना करें: अभ्यास मोड, गति, लक्ष्य की दिखावट और स्थानीय सेटिंग।",
+  "Compare FoveaFlow and BlinkCamp across target controls, motion paths, and distraction modes.":
+    "लक्ष्य नियंत्रण, गति के रास्तों और व्यवधान मोड के आधार पर FoveaFlow और BlinkCamp की तुलना करें।",
+  "Compare FoveaFlow and EyeTrainer.gg for browser FPS warmups across drill modes, motion controls, and target settings.":
+    "ब्राउज़र FPS वार्मअप के लिए अभ्यास मोड, गति नियंत्रण और लक्ष्य सेटिंग के आधार पर FoveaFlow और EyeTrainer.gg की तुलना करें।",
   Comparison: "तुलना",
   Contact: "संपर्क",
-  Controls: "कंट्रोल",
+  Controls: "नियंत्रण",
+  "Controls tuck away while you practice, and your setup stays saved in your browser without an account.":
+    "अभ्यास के दौरान नियंत्रण सिमट जाते हैं, और बिना अकाउंट के आपकी सेटिंग ब्राउज़र में सहेजी रहती है।",
   Cookies: "कुकी",
   "Corner Tour Smooth Pursuit drill": "कॉर्नर टूर स्मूद ट्रैकिंग अभ्यास",
-  "Corner Tour moves the target from corner to corner of the display.":
-    "कॉर्नर टूर लक्ष्य को स्क्रीन के एक कोने से दूसरे कोने तक ले जाता है.",
   "Corner tour": "कॉर्नर टूर",
   Cross: "क्रॉस",
+  "Crosses the center on every pass, changing direction more often than a simple loop.":
+    "हर चक्कर में केंद्र से गुजरता है और साधारण लूप से ज़्यादा बार दिशा बदलता है।",
+  "Custom motion paths, direction toggle, and speed or size profiles.":
+    "कस्टम गति के रास्ते, दिशा बदलने का विकल्प और गति या आकार के प्रोफ़ाइल।",
+  "Customize the target, tune motion behavior, and save settings locally. Every drill and Smooth Pursuit path has a direct link.":
+    "लक्ष्य को अपनी पसंद से बदलें, गति का व्यवहार सेट करें और सेटिंग स्थानीय रूप से सहेजें। हर अभ्यास और स्मूद ट्रैकिंग रास्ते का सीधा लिंक है।",
   Cyan: "सियान",
-  "Cycle through the available browser patterns.":
-    "ब्राउज़र में उपलब्ध रास्तों के बीच बदलें।",
+  "Cycle through built-in browser patterns.":
+    "ब्राउज़र में पहले से मौजूद पैटर्न बारी-बारी चलाएँ।",
   Dark: "गहरा",
-  "Data is used to run the site, keep it secure, understand whether pages load correctly, and see which public pages people use. FoveaFlow does not sell visitor data.":
-    "डेटा साइट चलाने, उसे सुरक्षित रखने, पेज सही लोड हो रहे हैं या नहीं समझने और लोग कौन से सार्वजनिक पेज इस्तेमाल करते हैं यह देखने के लिए इस्तेमाल होता है. FoveaFlow विजिटर डेटा नहीं बेचता.",
   "Data we do not collect": "जो डेटा हम इकट्ठा नहीं करते",
+  "Dedicated mode with target count, distractor count, and brightness controls.":
+    "अलग मोड, जिसमें लक्ष्य संख्या, व्यवधान संख्या और चमक के नियंत्रण हैं।",
   "Desktop app": "डेस्कटॉप ऐप",
   Diagonal: "तिरछा",
   "Diagonal Smooth Pursuit drill": "तिरछा स्मूद ट्रैकिंग अभ्यास",
-  "Diagonal uses longer corner-to-corner motion, so it emphasizes broader screen coverage and clean tracking over distance.":
-    "तिरछा लंबे कोने से कोने तक चलने वाला रास्ता इस्तेमाल करता है. इससे ज्यादा स्क्रीन कवरेज और दूरी पर साफ ट्रैकिंग पर ध्यान जाता है.",
   Diamond: "डायमंड",
   "Diamond Loop Smooth Pursuit drill": "डायमंड लूप स्मूद ट्रैकिंग अभ्यास",
-  "Diamond Loop combines a simple repeating route with clear corner transitions and sharper shifts than Circle.":
-    "डायमंड लूप सरल दोहराए जाने वाले रास्ते को साफ कोना बदलावों से जोड़ता है. इसमें सर्कल से तेज बदलाव होते हैं.",
   "Diamond loop": "डायमंड लूप",
   Direction: "दिशा",
-  Distractions: "ध्यान भटकाने वाले लक्ष्य",
-  "Distractor color": "विचलन का रंग",
-  "Distractor color brightness": "विचलन रंग की चमक",
-  "Distractor tracking eye training": "विचलन ट्रैकिंग आंख अभ्यास",
-  Distractors: "विचलन",
+  Distractions: "व्यवधान",
+  "Distractor brightness": "व्यवधान की चमक",
+  Distractors: "व्यवधान लक्ष्य",
   "Do not attack, overload, scrape aggressively, or try to gain unauthorized access to the site or its infrastructure.":
-    "साइट या उसके इंफ्रास्ट्रक्चर पर हमला, ओवरलोड, तेज स्क्रैपिंग या बिना अनुमति एक्सेस की कोशिश न करें.",
-  "Do not follow the balls with your eyes.": "गेंदों को आंखों से फॉलो न करें.",
+    "साइट या उसके बुनियादी ढाँचे पर हमला, ओवरलोड, आक्रामक स्क्रैपिंग या अनधिकृत पहुँच की कोशिश न करें।",
+  "Don't follow the ring or the moving gap.":
+    "घेरे या चलती खाली जगह का पीछा न करें।",
   Done: "हो गया",
-  "Down-left Sweep Smooth Pursuit drill": "नीचे-बाएं स्वीप स्मूद ट्रैकिंग अभ्यास",
-  "Down-left Sweep moves from the top-right corner toward the bottom-left corner on a simple diagonal line.":
-    "नीचे-बाएं स्वीप सरल तिरछी रेखा पर ऊपर-दाएं कोने से नीचे-बाएं कोने की ओर चलता है.",
-  "Down-left sweep": "नीचे-बाएं स्वीप",
-  "Down-right Sweep Smooth Pursuit drill": "नीचे-दाएं स्वीप स्मूद ट्रैकिंग अभ्यास",
-  "Down-right Sweep moves from the top-left corner toward the bottom-right corner on a simple diagonal line.":
-    "नीचे-दाएं स्वीप सरल तिरछी रेखा पर ऊपर-बाएं कोने से नीचे-दाएं कोने की ओर चलता है.",
-  "Down-right sweep": "नीचे-दाएं स्वीप",
+  "Dot color": "बिंदु का रंग",
+  "Down-left Sweep Smooth Pursuit drill": "नीचे-बाएँ स्वीप स्मूद ट्रैकिंग अभ्यास",
+  "Down-left sweep": "नीचे-बाएँ स्वीप",
+  "Down-right Sweep Smooth Pursuit drill": "नीचे-दाएँ स्वीप स्मूद ट्रैकिंग अभ्यास",
+  "Down-right sweep": "नीचे-दाएँ स्वीप",
   Drill: "अभ्यास",
   "Drill selection": "अभ्यास का चुनाव",
   Drills: "अभ्यास",
   "Edge Loop Smooth Pursuit drill": "किनारा लूप स्मूद ट्रैकिंग अभ्यास",
-  "Edge Loop moves the target around the edges of the display.":
-    "किनारा लूप लक्ष्य को स्क्रीन के किनारों के आसपास चलाता है.",
   "Edge loop": "किनारा लूप",
   Ellipse: "दीर्घवृत्त",
   "Ellipse Smooth Pursuit drill": "दीर्घवृत्त स्मूद ट्रैकिंग अभ्यास",
-  "Ellipse keeps the calm rhythm of Circle but changes the width and height of the motion. It is a good bridge pattern when you want a familiar loop with more range.":
-    "दीर्घवृत्त में सर्कल जैसी शांत लय रहती है, लेकिन गति की चौड़ाई और ऊंचाई बदलती है. जाना-पहचाना लूप और ज्यादा दायरा चाहिए तो यह अच्छा बीच का पैटर्न है.",
   "Explore the drills": "अभ्यास देखें",
   "EyeTrainer.gg": "EyeTrainer.gg",
-  "EyeTrainer.gg offers browser patterns and promotes a forthcoming Steam app. Its announcement mentions new features and an Exercise Creator.":
-    "EyeTrainer.gg ब्राउज़र में पैटर्न देता है और आने वाले Steam ऐप का प्रचार करता है। घोषणा में नई सुविधाओं और Exercise Creator का ज़िक्र है।",
-  "FPS Eye Training Warmup (HIGH FPS)": "FPS आंख अभ्यास वॉर्मअप (हाई FPS)",
+  "EyeTrainer.gg is enough for a quick pattern with minimal setup. Choose FoveaFlow for four distinct drills and full session controls right in the browser.":
+    "कम सेटअप में तुरंत पैटर्न चलाने के लिए EyeTrainer.gg काफ़ी है। सीधे ब्राउज़र में चार अलग अभ्यास और पूरे सेशन नियंत्रण के लिए FoveaFlow चुनें।",
+  "EyeTrainer.gg offers browser patterns and promotes an upcoming Steam app with an Exercise Creator.":
+    "EyeTrainer.gg ब्राउज़र पैटर्न देता है और Exercise Creator वाले आने वाले Steam ऐप का प्रचार करता है।",
+  "FPS Eye Training Warmup (HIGH FPS)": "FPS नेत्र-अभ्यास वार्मअप (हाई FPS)",
   "FPS Eye Training Warmup: Tracking & Refocus | FoveaFlow":
     "FPS नेत्र-वार्मअप: ट्रैकिंग और नज़र बदलना | FoveaFlow",
   "FPS eye training warmup": "FPS के लिए आँखों का वार्मअप",
-  "FPS warmup": "FPS वॉर्मअप",
+  "FPS warmup": "FPS वार्मअप",
   Feature: "सुविधा",
-  "Feature comparison": "फीचर तुलना",
-  "Figure Eight Smooth Pursuit drill": "फिगर आठ स्मूद ट्रैकिंग अभ्यास",
-  "Figure Eight adds a crossover point, which means the target passes through the center and changes direction more often than a simple loop.":
-    "फिगर आठ में एक क्रॉसओवर बिंदु होता है. लक्ष्य बीच से गुजरता है और सरल लूप से ज्यादा बार दिशा बदलता है.",
-  "Figure eight": "फिगर आठ",
-  "Follow it like Smooth Pursuit, but do not let the darker balls pull your eyes away.":
-    "इसे स्मूद ट्रैकिंग की तरह फॉलो करें, लेकिन गहरी गेंदों को आपकी नजर भटकाने न दें.",
-  "Follow one moving target and train steady visual tracking.":
-    "एक चलते लक्ष्य को फॉलो करें और स्थिर विजुअल ट्रैकिंग का अभ्यास करें.",
-  "For a quick pattern with minimal setup, EyeTrainer.gg may be enough. Choose FoveaFlow if you want four distinct drill modes and detailed control over the session without leaving the browser.":
-    "कम सेटिंग के साथ जल्दी से कोई पैटर्न चलाना हो तो EyeTrainer.gg पर्याप्त हो सकता है। ब्राउज़र में चार अलग अभ्यास मोड और बारीक नियंत्रण चाहिए तो FoveaFlow चुनें।",
-  "For project questions, use the GitHub repository. Do not post private information in a public issue.":
-    "प्रोजेक्ट से जुड़े सवालों के लिए GitHub रिपॉजिटरी इस्तेमाल करें. सार्वजनिक इश्यू में निजी जानकारी न डालें.",
+  "Feature comparison": "सुविधाओं की तुलना",
+  "Figure Eight Smooth Pursuit drill": "फ़िगर 8 स्मूद ट्रैकिंग अभ्यास",
+  "Figure eight": "फ़िगर 8",
+  "Flowing curves that shift and weave past the center.":
+    "बहते वक्र जो बदलते हुए केंद्र से होकर गुजरते हैं।",
+  "Follow it without letting dimmer targets pull your eyes away.":
+    "मंद लक्ष्यों से आँखें भटकाए बिना इसका पीछा करें।",
+  "Follow one moving target smoothly.": "एक चलते लक्ष्य का सहजता से पीछा करें।",
+  "Follow the target smoothly instead of jumping ahead of it.":
+    "लक्ष्य से आगे कूदने के बजाय उसका सहजता से पीछा करें।",
   Forward: "आगे",
+  "Forward direction": "आगे की दिशा",
+  "Four free browser drills for smooth tracking, quick refocus, and holding focus when the screen gets busy.":
+    "सहज ट्रैकिंग, तेज़ नज़र बदलने और व्यस्त स्क्रीन पर फोकस बनाए रखने के लिए चार मुफ़्त ब्राउज़र अभ्यास।",
   "Four ways to practice": "अभ्यास के चार तरीके",
   FoveaFlow: "FoveaFlow",
-  "FoveaFlow can be used without sending personal details. It is not built to collect personal information from children.":
-    "FoveaFlow निजी जानकारी भेजे बिना इस्तेमाल किया जा सकता है. यह बच्चों की निजी जानकारी इकट्ठा करने के लिए नहीं बना है.",
-  "FoveaFlow does not set advertising cookies. Cloudflare may set security cookies when it needs them to keep the site available and safe.":
-    "FoveaFlow विज्ञापन कुकी सेट नहीं करता. साइट उपलब्ध और सुरक्षित रखने के लिए जरूरत पड़ने पर Cloudflare सुरक्षा कुकी सेट कर सकता है.",
-  "FoveaFlow eye trainer animation for visual tracking practice":
-    "विजुअल ट्रैकिंग अभ्यास के लिए FoveaFlow आई ट्रेनर एनिमेशन",
-  "FoveaFlow eye trainer app": "FoveaFlow आई ट्रेनर ऐप",
-  "FoveaFlow gives you four free browser drills for moving-target tracking, quick refocus, and attention when the screen gets busy.":
-    "FoveaFlow में चार मुफ़्त ब्राउज़र अभ्यास हैं: चलते लक्ष्य पर नज़र रखना, तेज़ी से नज़र बदलना और व्यस्त स्क्रीन पर ध्यान बनाए रखना।",
+  "FoveaFlow eye trainer": "FoveaFlow आई ट्रेनर",
   "FoveaFlow guide": "FoveaFlow गाइड",
-  "FoveaFlow is a free browser tool for visual tracking practice. It shows moving targets, reaction jumps, Lilac Chaser fixation practice, and distractor tracking patterns on a screen.":
-    "FoveaFlow विजुअल ट्रैकिंग अभ्यास के लिए मुफ्त ब्राउजर टूल है. यह स्क्रीन पर चलते लक्ष्य, तेज़ फोकस शिफ्ट, लाइलैक चेज़र नजर टिकाने का अभ्यास और विचलन ट्रैकिंग पैटर्न दिखाता है.",
-  "FoveaFlow is a free browser tool. Use it safely, stop if it feels bad, and do not treat it as medical care.":
-    "FoveaFlow मुफ्त ब्राउजर टूल है. इसे सुरक्षित तरीके से इस्तेमाल करें, असहज लगे तो रुकें और इसे चिकित्सा देखभाल न मानें.",
-  "FoveaFlow is built to work without an account. The app keeps your settings in your browser and uses Cloudflare to serve the site.":
-    "FoveaFlow बिना खाते के चलने के लिए बना है. ऐप आपकी सेटिंग ब्राउजर में रखता है और साइट देने के लिए Cloudflare इस्तेमाल करता है.",
-  "FoveaFlow is free to use. There is no account, paid plan, subscription, or in-app purchase.":
-    "FoveaFlow मुफ्त है. कोई खाता, पेड प्लान, सब्सक्रिप्शन या इन-ऐप खरीद नहीं है.",
+  "FoveaFlow has no accounts and never asks for your name, email, payment details, or health information.":
+    "FoveaFlow में कोई अकाउंट नहीं है और यह कभी आपका नाम, ईमेल, भुगतान विवरण या स्वास्थ्य जानकारी नहीं माँगता।",
+  "FoveaFlow is a free browser tool for visual tracking practice, offering moving targets, reaction jumps, distractor tracking, and Lilac Chaser fixation.":
+    "FoveaFlow विज़ुअल ट्रैकिंग अभ्यास का मुफ़्त ब्राउज़र टूल है, जिसमें चलते लक्ष्य, तेज़ फोकस शिफ्ट, व्यवधान ट्रैकिंग और लाइलैक चेज़र नज़र टिकाने का अभ्यास मिलता है।",
+  "FoveaFlow is a free browser tool. Use it safely, stop if you feel discomfort, and do not treat it as medical care.":
+    "FoveaFlow एक मुफ़्त ब्राउज़र टूल है। इसे सुरक्षित तरीके से इस्तेमाल करें, असुविधा होने पर रुकें और इसे चिकित्सा देखभाल न मानें।",
   "FoveaFlow is free. No account, no paid plan.":
-    "FoveaFlow मुफ्त है. खाता नहीं, पेड प्लान नहीं.",
-  "FoveaFlow is not medical advice, diagnosis, treatment, vision therapy, or a medical device. It does not replace an optometrist, ophthalmologist, doctor, therapist, or other qualified professional.":
-    "FoveaFlow चिकित्सा सलाह, निदान, उपचार, विजन थेरेपी या चिकित्सा उपकरण नहीं है. यह ऑप्टोमेट्रिस्ट, नेत्र रोग विशेषज्ञ, डॉक्टर, थेरेपिस्ट या किसी योग्य पेशेवर की जगह नहीं लेता.",
-  "FoveaFlow is the better fit if you want more say over the target and motion.":
-    "लक्ष्य और गति को विस्तार से बदलना हो तो FoveaFlow बेहतर विकल्प है।",
-  "FoveaFlow lets you change one part of a drill at a time. Keep a familiar path and increase speed. Keep the speed and add distractors. Or make the target easier to see without changing the motion.":
-    "FoveaFlow में एक बार में अभ्यास का एक पहलू बदल सकते हैं। परिचित रास्ता रखते हुए गति बढ़ाएँ। गति वही रखकर व्यवधान जोड़ें। या गति बदले बिना लक्ष्य को देखना आसान बनाएँ।",
-  "FoveaFlow lets you tune the drill to what you want to practice. Use a predictable path for steady tracking, jumps for quick refocus, or dimmer moving targets for distraction practice.":
-    "FoveaFlow में अपनी ज़रूरत के अनुसार अभ्यास बदलें। स्थिर ट्रैकिंग के लिए अनुमान लगाने योग्य रास्ता, तेज़ नज़र बदलने के लिए छलाँगें या व्यवधान वाले अभ्यास के लिए मंद चलते लक्ष्य चुनें।",
+    "FoveaFlow मुफ़्त है। कोई अकाउंट नहीं, कोई पेड प्लान नहीं।",
+  "FoveaFlow is free. There are no accounts, paid plans, subscriptions, or in-app purchases.":
+    "FoveaFlow मुफ़्त है। इसमें कोई अकाउंट, पेड प्लान, सब्सक्रिप्शन या इन-ऐप खरीदारी नहीं है।",
+  "FoveaFlow is not medical advice, diagnosis, treatment, vision therapy, or a medical device. It does not replace a doctor, optometrist, ophthalmologist, or other qualified professional.":
+    "FoveaFlow चिकित्सा सलाह, निदान, उपचार, विज़न थेरेपी या चिकित्सा उपकरण नहीं है। यह डॉक्टर, ऑप्टोमेट्रिस्ट, नेत्र रोग विशेषज्ञ या किसी योग्य पेशेवर का विकल्प नहीं है।",
   "FoveaFlow on GitHub": "GitHub पर FoveaFlow",
-  "FoveaFlow runs in the browser you already have open, with no account and nothing to install. You decide how long a session lasts.":
-    "FoveaFlow उसी ब्राउज़र में चलता है जो आपने पहले से खोला है, बिना खाते और बिना कुछ इंस्टॉल किए. हर सेशन कितना लंबा हो, यह आप तय करते हैं.",
-  "FoveaFlow stores settings locally in your browser so the app can remember them on the current device. That can include the selected language, mode, motion pattern, speed, target size, color, opacity, trail setting, and theme.":
-    "FoveaFlow सेटिंग आपके ब्राउजर में स्थानीय रूप से रखता है ताकि ऐप उन्हें इसी डिवाइस पर याद रख सके. इनमें चुनी हुई भाषा, मोड, गति पैटर्न, गति, लक्ष्य आकार, रंग, अपारदर्शिता, ट्रेल सेटिंग और थीम शामिल हो सकते हैं.",
-  "FoveaFlow stores your language preference in local browser storage and in a same-site preference cookie so the correct language can be selected before the app starts. The cookie can last up to 400 days, uses SameSite=Lax, and is marked Secure on HTTPS.":
-    "FoveaFlow आपकी भाषा की पसंद को ब्राउज़र के स्थानीय स्टोरेज और उसी साइट की preference cookie में रखता है, ताकि ऐप शुरू होने से पहले सही भाषा चुनी जा सके. कुकी 400 दिनों तक रह सकती है, SameSite=Lax का उपयोग करती है और HTTPS पर Secure के रूप में चिह्नित होती है.",
+  "FoveaFlow requires no personal details and is not designed to collect personal information from children.":
+    "FoveaFlow को किसी निजी जानकारी की ज़रूरत नहीं है और यह बच्चों की निजी जानकारी इकट्ठा करने के लिए नहीं बनाया गया है।",
+  "FoveaFlow sets no advertising cookies. Cloudflare may set security cookies when needed to protect the site.":
+    "FoveaFlow कोई विज्ञापन कुकी सेट नहीं करता। साइट की सुरक्षा के लिए ज़रूरत पड़ने पर Cloudflare सुरक्षा कुकी सेट कर सकता है।",
+  "FoveaFlow visual tracking canvas": "FoveaFlow विज़ुअल ट्रैकिंग कैनवास",
   "FoveaFlow vs BlinkCamp": "FoveaFlow बनाम BlinkCamp",
   "FoveaFlow vs BlinkCamp: Free Eye Trainer Comparison":
     "FoveaFlow बनाम BlinkCamp: मुफ़्त नेत्र-अभ्यास की तुलना",
   "FoveaFlow vs EyeTrainer.gg": "FoveaFlow बनाम EyeTrainer.gg",
   "FoveaFlow vs EyeTrainer.gg: Browser Eye Training Compared":
     "FoveaFlow बनाम EyeTrainer.gg: ब्राउज़र में नेत्र-अभ्यास",
-  "Free access": "मुफ्त पहुंच",
-  "Free browser app. No account or install.":
-    "मुफ़्त ब्राउज़र ऐप। अकाउंट या इंस्टॉल की ज़रूरत नहीं।",
+  "Free access": "मुफ़्त उपयोग",
   "Free in the browser. No account or install.":
     "ब्राउज़र में मुफ़्त। अकाउंट या इंस्टॉल की ज़रूरत नहीं।",
-  "Free online eye trainer": "मुफ्त ऑनलाइन आई ट्रेनर",
+  "Free in the browser. No sign-in required.":
+    "ब्राउज़र में मुफ़्त। साइन-इन की ज़रूरत नहीं।",
+  "Free online eye trainer": "मुफ़्त ऑनलाइन नेत्र-अभ्यास टूल",
+  "Full app runs in the browser.": "पूरा ऐप ब्राउज़र में चलता है।",
   Gamers: "गेमर",
   General: "सामान्य",
   "Getting started": "शुरुआत",
-  "Give tired screen eyes a quick active break after reading, meetings, or too many tabs.":
-    "रीडिंग, मीटिंग या बहुत सारे टैब के बाद थकी आंखों को छोटा सक्रिय ब्रेक दें.",
   Gold: "सुनहरा",
   Guide: "गाइड",
   "Hard Turns Smooth Pursuit drill": "हार्ड टर्न्स स्मूद ट्रैकिंग अभ्यास",
-  "Hard Turns is one of the most demanding Smooth Pursuit patterns because the target changes direction abruptly.":
-    "हार्ड टर्न्स सबसे कठिन स्मूद ट्रैकिंग पैटर्न में से है, क्योंकि लक्ष्य अचानक दिशा बदलता है.",
   "Hard turns": "हार्ड टर्न्स",
-  "Header target size": "हेडर लक्ष्य आकार",
-  "Header target speed": "हेडर लक्ष्य गति",
   Heavy: "एक्स्ट्रा बोल्ड",
   Hex: "हेक्स",
-  "Hold steady at the center and notice change around it.":
-    "बीच में नजर टिकाए रखें और आसपास बदलाव देखें.",
-  "Hold the right target even when the screen gets busy.":
-    "स्क्रीन व्यस्त लगे तब भी सही लक्ष्य पर टिके रहें.",
+  "Hold the right target when the screen gets busy.":
+    "स्क्रीन व्यस्त होने पर सही लक्ष्य पर नज़र टिकाए रखें।",
+  "Hold your gaze at the center and notice movement around it.":
+    "केंद्र पर नज़र टिकाए रखें और आसपास की हलचल पर ध्यान दें।",
   "Horizontal Sweep Smooth Pursuit drill": "क्षैतिज स्वीप स्मूद ट्रैकिंग अभ्यास",
-  "Horizontal Sweep keeps the motion simple and broad for left-right tracking across a larger visual range.":
-    "क्षैतिज स्वीप गति को सरल और चौड़ा रखता है, ताकि बड़े दृश्य दायरे में बाएं-दाएं ट्रैकिंग हो सके.",
   "Horizontal sweep": "क्षैतिज स्वीप",
   Hourglass: "आवरग्लास",
   "Hourglass Smooth Pursuit drill": "आवरग्लास स्मूद ट्रैकिंग अभ्यास",
-  "Hourglass narrows through the middle and opens back out.":
-    "आवरग्लास बीच में संकरा होता है और फिर खुलता है.",
-  "How FoveaFlow handles locally stored browser settings, Cloudflare hosting, and basic analytics.":
-    "FoveaFlow ब्राउज़र में सहेजी गई सेटिंग, Cloudflare होस्टिंग और बुनियादी आँकड़ों को कैसे संभालता है।",
+  "How FoveaFlow handles local browser settings, Cloudflare hosting, and basic analytics.":
+    "FoveaFlow स्थानीय ब्राउज़र सेटिंग, Cloudflare होस्टिंग और बुनियादी एनालिटिक्स को कैसे संभालता है।",
   "How data is used": "डेटा कैसे इस्तेमाल होता है",
-  "How do I make it easier?": "इसे आसान कैसे करूं?",
-  "How do I make this pattern easier?": "इस पैटर्न को आसान कैसे करूं?",
-  "How should beginners start?": "शुरुआती लोग कैसे शुरू करें?",
+  "How do I make it easier?": "इसे आसान कैसे बनाएँ?",
+  "How do I make this pattern easier?": "इस पैटर्न को आसान कैसे बनाएँ?",
   "How to practice": "अभ्यास कैसे करें",
   "IT professionals": "IT पेशेवर",
-  "If JavaScript is turned off, the moving target app will not run. The guide and policy pages still work as normal pages.":
-    "JavaScript बंद हो तो चलता लक्ष्य वाला ऐप नहीं चलेगा. गाइड और नीति पेज सामान्य पेज की तरह चलते रहेंगे.",
-  "If symptoms continue after you stop, get advice from a qualified professional.":
-    "रुकने के बाद भी लक्षण बने रहें, तो योग्य पेशेवर से सलाह लें.",
-  "If you have a vision condition, recent eye injury, surgery, neurological symptoms, or any concern about using moving visual targets, ask a qualified professional before using the app.":
-    "अगर आंखों की समस्या, हाल की आंख चोट, सर्जरी, न्यूरोलॉजिकल लक्षण या चलते विजुअल लक्ष्य इस्तेमाल करने को लेकर कोई चिंता है, तो ऐप इस्तेमाल करने से पहले योग्य पेशेवर से पूछें.",
-  "If you prefer a small set of visible controls and want to cycle through routines, BlinkCamp is a straightforward option. It is also open source.":
-    "अगर आपको कम नियंत्रण चाहिए और अभ्यास बदलते जाना है, तो BlinkCamp एक सरल विकल्प है। इसका सोर्स कोड भी खुला है।",
-  "It is the task of following the correct target while similar moving objects compete for your attention.":
-    "इसमें मिलती-जुलती चलती वस्तुओं के बीच सही लक्ष्य को फॉलो करना होता है.",
+  "If symptoms persist after you stop, consult a qualified professional.":
+    "रुकने के बाद भी लक्षण बने रहें तो योग्य पेशेवर से परामर्श लें।",
+  "If you have an eye condition, recent eye injury or surgery, neurological symptoms, or any concern about moving targets, ask a qualified professional before using FoveaFlow.":
+    "अगर आपको आँखों की कोई बीमारी है, हाल में आँख में चोट या सर्जरी हुई है, न्यूरोलॉजिकल लक्षण हैं या चलते लक्ष्यों को लेकर कोई चिंता है, तो FoveaFlow इस्तेमाल करने से पहले योग्य पेशेवर से पूछें।",
+  "If you want minimal controls and quick routine cycling, BlinkCamp is a straightforward, open-source option.":
+    "अगर आपको कम नियंत्रण और अभ्यास जल्दी-जल्दी बदलना पसंद है, तो BlinkCamp एक सीधा और ओपन-सोर्स विकल्प है।",
+  "Keep your eyes on the black cross in the middle.":
+    "बीच के काले क्रॉस पर आँखें टिकाए रखें।",
+  "Keep your gaze on the center cross to train peripheral vision.":
+    "परिधीय दृष्टि के अभ्यास के लिए बीच के क्रॉस पर नज़र टिकाए रखें।",
+  "Keep your head still and focus on the target.":
+    "सिर स्थिर रखें और लक्ष्य पर फोकस करें।",
   "Keep your head still and let your eyes do the work.":
-    "सिर स्थिर रखें और आंखों को काम करने दें.",
-  "Keep your head still and lock onto the main, brightest ball.":
-    "सिर स्थिर रखें और मुख्य, सबसे चमकीली गेंद पर टिके रहें.",
-  "Keep your head still and sit comfortably. If you keep losing the target, lower the speed or make it larger. Add difficulty once you can follow it comfortably.":
-    "सिर स्थिर रखें और आराम से बैठें। लक्ष्य बार-बार छूटे तो गति कम करें या उसका आकार बढ़ाएँ। सहजता से उसका पीछा कर पाने पर ही कठिनाई बढ़ाएँ।",
-  "Keep your head still and start with your eyes on the ball.":
-    "सिर स्थिर रखें और नजर गेंद पर रखकर शुरू करें.",
+    "सिर स्थिर रखें और आँखों से काम लें।",
+  "Keep your head still and lock onto the brightest target.":
+    "सिर स्थिर रखें और सबसे चमकीले लक्ष्य पर नज़र टिका लें।",
   Language: "भाषा",
   "Legal pages": "कानूनी पेज",
-  "Let the disappearing gap move around the fixed circle. With steady focus, the colored balls may fade and the missing spot can look like a moving green afterimage.":
-    "गायब होती खाली जगह को स्थिर गोल घेरे के आसपास चलने दें. नजर स्थिर रहे तो रंगीन गेंदें फीकी लग सकती हैं और खाली जगह चलती हुई हरी आफ्टरइमेज जैसी दिख सकती है.",
   "Letter color": "अक्षर का रंग",
   "Letter text size": "अक्षर का आकार",
   "Letter weight": "अक्षर की मोटाई",
   Light: "हल्का",
   "Lilac Chaser": "लाइलैक चेज़र",
-  "Lilac Chaser ball color": "लाइलैक चेज़र गेंद का रंग",
-  "Lilac Chaser fixation and peripheral awareness":
-    "लाइलैक चेज़र नजर टिकाना और किनारी जागरूकता",
+  "Lilac Chaser dot color": "लाइलैक चेज़र बिंदु का रंग",
   "Lilac Chaser scale": "लाइलैक चेज़र स्केल",
-  "Lilac Chaser trains fixation, peripheral awareness, visual attention, and noticing change away from the point you are looking at. For gaming, it can be a short warmup for catching movement near the edge of your vision without constantly shifting your gaze.":
-    "लाइलैक चेज़र नजर टिकाना, किनारी जागरूकता, विजुअल ध्यान और जिस बिंदु को आप देख रहे हैं उससे दूर बदलाव पहचानना सिखाता है. गेमिंग में यह नजर बार-बार हटाए बिना किनारों के पास हरकत पकड़ने का छोटा वॉर्मअप हो सकता है.",
-  "Lilac Chaser: hold your gaze on the center while noticing change around it.":
-    "लाइलैक चेज़र: केंद्र पर नज़र टिकाकर आसपास के बदलाव पर ध्यान दें।",
+  "Lilac Chaser: fixation and peripheral awareness":
+    "लाइलैक चेज़र: नज़र टिकाना और परिधीय दृष्टि",
+  "Lilac Chaser: hold your gaze on the center cross while tracking peripheral movement.":
+    "लाइलैक चेज़र: बीच के क्रॉस पर नज़र टिकाए रखते हुए किनारों की हलचल पर ध्यान दें।",
   "Lilac chaser illusion": "लाइलैक चेज़र भ्रम",
+  "Limits of a screen warmup": "स्क्रीन वार्मअप की सीमाएँ",
   Lissajous: "लिसाजू",
   "Lissajous Smooth Pursuit drill": "लिसाजू स्मूद ट्रैकिंग अभ्यास",
-  "Lissajous is one of the more complex flowing patterns because the target moves through a looping path that changes its relationship to the center over time.":
-    "लिसाजू ज्यादा जटिल बहते पैटर्न में से एक है. लक्ष्य ऐसे लूप वाले रास्ते से चलता है जिसका केंद्र से रिश्ता समय के साथ बदलता है.",
-  "Look only at the black cross in the middle.": "सिर्फ बीच के काले क्रॉस को देखें.",
-  "Lower the speed and increase target size so you have more time to settle on each jump.":
-    "गति कम करें और लक्ष्य का आकार बढ़ाएं ताकि हर जंप पर नजर जमाने के लिए ज्यादा समय मिले.",
-  "Lower the speed, increase target size, and keep the trail visible until you can stay on target comfortably.":
-    "गति कम करें, लक्ष्य का आकार बढ़ाएं और जब तक लक्ष्य पर आराम से टिकना न हो जाए, ट्रेल दिखती रहने दें.",
+  "Long corner-to-corner passes that stretch your tracking across the full screen.":
+    "कोने-से-कोने तक लंबी चाल, जो आपकी ट्रैकिंग को पूरी स्क्रीन तक फैलाती है।",
+  "Looping petals with tighter curves and more variety than Circle.":
+    "घूमती पंखुड़ियों वाला रास्ता, जिसमें सर्कल से ज़्यादा तीखे मोड़ और विविधता है।",
   Magenta: "मैजेंटा",
+  "Match the drill to what you want to work on: predictable paths for steady tracking, jumps for quick refocus, or dimmer targets for distraction control.":
+    "अपने उद्देश्य के अनुसार अभ्यास चुनें: स्थिर ट्रैकिंग के लिए पूर्वानुमेय रास्ते, तेज़ नज़र बदलने के लिए छलाँगें या व्यवधान नियंत्रण के लिए मंद लक्ष्य।",
   Medium: "मध्यम",
   "More control, when you want it": "ज़रूरत पड़ने पर ज़्यादा नियंत्रण",
   "More guides": "और गाइड",
   Motion: "गति",
-  "Motion feel": "गति का एहसास",
-  "Motion path": "गति रास्ता",
+  "Motion feel": "गति की शैली",
+  "Motion path": "गति का रास्ता",
   "Motion paths": "गति के रास्ते",
+  "Moves between all four corners of the screen.":
+    "स्क्रीन के चारों कोनों के बीच चलता है।",
   "Multiple Distractions": "कई व्यवधान",
-  "Multiple Distractions trains selective attention, visual tracking under clutter, and target identity. You follow the motion and keep choosing the right ball when similar ones compete for your attention.":
-    "कई व्यवधान चयनात्मक ध्यान, भीड़ में विजुअल ट्रैकिंग और लक्ष्य पहचान का अभ्यास कराता है. इसमें गति पर नज़र रखते हुए, मिलती-जुलती वस्तुओं के बीच सही लक्ष्य बार-बार चुनना होता है.",
-  "Multiple Distractions: keep track of the brightest target through visual clutter.":
-    "कई व्यवधान: भरे हुए दृश्य में सबसे चमकीले लक्ष्य पर नज़र रखें।",
+  "Multiple Distractions: focus through clutter": "कई व्यवधान: भीड़ के बीच फोकस",
+  "Multiple Distractions: hold the brightest target through moving clutter.":
+    "कई व्यवधान: चलती भीड़ के बीच सबसे चमकीले लक्ष्य पर नज़र टिकाए रखें।",
+  "Narrows through the center, then widens back out.":
+    "बीच में संकरा होता है और फिर बाहर की ओर फैलता है।",
+  "No account required. Your settings stay in your browser, and Cloudflare serves the site.":
+    "अकाउंट की ज़रूरत नहीं। आपकी सेटिंग ब्राउज़र में रहती हैं और साइट Cloudflare पर चलती है।",
+  "No distractor count or brightness controls shown.":
+    "व्यवधानों की संख्या या चमक के नियंत्रण नहीं दिखते।",
+  "No repeating loop. Constant direction changes keep you reacting instead of guessing.":
+    "कोई दोहराया जाने वाला लूप नहीं। लगातार दिशा बदलाव आपको अंदाज़ा लगाने के बजाय तुरंत प्रतिक्रिया करने पर मजबूर करते हैं।",
   "Not medical care": "चिकित्सा देखभाल नहीं",
+  "Notice the gap moving around the ring in your peripheral vision. Hold steady and the dots fade, leaving a moving green afterimage.":
+    "परिधीय दृष्टि में घेरे के चारों ओर घूमती खाली जगह पर ध्यान दें। नज़र स्थिर रखने पर बिंदु फीके पड़ने लगते हैं और चलती हरी छवि दिखने लगती है।",
   "On this page": "इस पेज पर",
+  "Only size is shown in the public interface.":
+    "सार्वजनिक इंटरफ़ेस में केवल आकार का विकल्प दिखता है।",
   Opacity: "अपारदर्शिता",
   "Open FoveaFlow": "FoveaFlow खोलें",
-  "Open controls": "कंट्रोल खोलें",
+  "Open an issue on GitHub for project questions. Do not share private information in public issues.":
+    "प्रोजेक्ट से जुड़े सवालों के लिए GitHub पर इश्यू खोलें। सार्वजनिक इश्यू में निजी जानकारी साझा न करें।",
+  "Open controls": "नियंत्रण खोलें",
   "Open guide": "गाइड खोलें",
   "Page navigation": "पेज नेविगेशन",
+  "Pattern navigation, Show Grid, and Darkmode.":
+    "पैटर्न नेविगेशन, Show Grid और Darkmode।",
   "Pattern routes": "अभ्यास के रास्ते",
   "Pause motion": "गति रोकें",
   "People on screens all day": "पूरे दिन स्क्रीन पर रहने वाले लोग",
-  "Practice software, not medical care. Stop if you feel eye strain, dizziness, headache, nausea, or any other discomfort.":
-    "यह अभ्यास सॉफ्टवेयर है, चिकित्सा देखभाल नहीं. आंखों में तनाव, चक्कर, सिरदर्द, मितली या कोई असुविधा हो तो रुकें.",
+  "Pick FoveaFlow if you want tighter control over the target and motion.":
+    "लक्ष्य और गति पर ज़्यादा नियंत्रण चाहिए तो FoveaFlow चुनें।",
+  "Pick a drill for visual tracking, quick refocus, or peripheral awareness, then tune it to your pace.":
+    "विज़ुअल ट्रैकिंग, तेज़ नज़र बदलने या परिधीय दृष्टि का अभ्यास चुनें और अपनी गति के अनुसार सेट करें।",
+  "Practice software, not medical care. Stop if you feel eye strain, dizziness, a headache, nausea, or any discomfort.":
+    "यह अभ्यास सॉफ़्टवेयर है, चिकित्सा देखभाल नहीं। आँखों में तनाव, चक्कर, सिरदर्द, मितली या कोई असुविधा हो तो रुकें।",
   Predictable: "पूर्वानुमेय",
   Privacy: "गोपनीयता",
   "Privacy policy": "गोपनीयता नीति",
-  "Quick answers": "जल्दी जवाब",
+  "Quick answers": "त्वरित उत्तर",
   Random: "रैंडम",
   "Random Smooth Pursuit drill": "रैंडम स्मूद ट्रैकिंग अभ्यास",
-  "Random has no repeating loop. Because the target changes direction and position less predictably, the drill adds more target-search work than a simple circle or ellipse.":
-    "रैंडम में दोहराया जाने वाला लूप नहीं है. लक्ष्य की दिशा और जगह का अंदाजा कम लगता है, इसलिए यह सरल सर्कल या दीर्घवृत्त से ज्यादा लक्ष्य खोजने का काम जोड़ता है.",
   "Reaction Jumps": "तेज़ फोकस शिफ्ट",
-  "Reaction Jumps eye training": "तेज़ फोकस शिफ्ट आंख अभ्यास",
-  "Reaction Jumps trains quick target acquisition, saccadic eye movement, peripheral detection, and fast refocusing. It is useful when you want to react to a new visual target without moving your head first.":
-    "तेज़ फोकस शिफ्ट जल्दी लक्ष्य पकड़ना, सैकैडिक आंख गति, किनारे पर पहचान और तेज दोबारा फोकस का अभ्यास कराता है. सिर पहले हिलाए बिना नए विजुअल लक्ष्य पर प्रतिक्रिया देनी हो तो यह उपयोगी है.",
-  "Reaction Jumps: find the target after it moves to a new position.":
-    "तेज़ फोकस शिफ्ट: नई जगह पहुँचने के बाद लक्ष्य को ढूँढें।",
+  "Reaction Jumps: quick refocus": "तेज़ फोकस शिफ्ट: तेज़ी से नज़र बदलना",
+  "Reaction Jumps: snap to the target each time it jumps.":
+    "तेज़ फोकस शिफ्ट: लक्ष्य के हर बार कूदने पर तुरंत उस पर नज़र ले जाएँ।",
   "Read full guide": "पूरा गाइड पढ़ें",
   "Read the guide": "गाइड पढ़ें",
   "Ready to try a drill?": "अभ्यास आज़माने के लिए तैयार हैं?",
   Red: "लाल",
   References: "संदर्भ",
   Regular: "सामान्य",
-  "Reset to defaults": "डिफॉल्ट पर रीसेट करें",
-  "Reset to defaults?": "डिफॉल्ट पर रीसेट करें?",
-  "Restore the selected drill to its default behavior, visuals, and saved local settings.":
-    "चुने हुए अभ्यास को उसके डिफॉल्ट व्यवहार, विजुअल और सेव स्थानीय सेटिंग पर लौटाएं.",
+  "Request and analytics data are used to run the site, keep it secure, check that pages load, and see which public pages are visited. FoveaFlow does not sell visitor data.":
+    "रिक्वेस्ट और एनालिटिक्स डेटा का उपयोग साइट चलाने, उसे सुरक्षित रखने, पेज लोड होने की जाँच करने और यह देखने के लिए होता है कि कौन से सार्वजनिक पेज देखे गए। FoveaFlow विज़िटर डेटा नहीं बेचता।",
+  "Reset this drill's motion, visuals, and saved settings to their defaults.":
+    "इस अभ्यास की गति, दिखावट और सहेजी गई सेटिंग को डिफ़ॉल्ट पर रीसेट करें।",
+  "Reset to defaults": "डिफ़ॉल्ट पर रीसेट करें",
+  "Reset to defaults?": "डिफ़ॉल्ट पर रीसेट करें?",
+  "Reset your focus between code, terminals, dashboards, and multi-monitor work.":
+    "कोड, टर्मिनल, डैशबोर्ड और मल्टी-मॉनिटर काम के बीच अपना फोकस रीसेट करें।",
   "Resume motion": "गति फिर शुरू करें",
   Reverse: "उल्टा",
-  "Reverse motion direction": "गति की दिशा उलटें",
+  "Reverse direction": "दिशा उलटें",
+  "Reverses at the edges for sharper direction changes than Circle or Wave.":
+    "किनारों पर पलटता है, जिससे सर्कल या वेव से तेज़ दिशा बदलाव होता है।",
   Ring: "रिंग",
   "Role of peripheral vision in saccade planning":
-    "सैकैड योजना में किनारी दृष्टि की भूमिका",
+    "सैकैड योजना में परिधीय दृष्टि की भूमिका",
+  "Runs in your browser with no account or install. Practice for as long as you want.":
+    "बिना अकाउंट या इंस्टॉल के आपके ब्राउज़र में चलता है। जितनी देर चाहें अभ्यास करें।",
   "Saccadic reaction time factors": "सैकैडिक प्रतिक्रिया समय के कारक",
+  "Same steady rhythm as Circle, stretched to fit the full screen.":
+    "सर्कल जैसी ही स्थिर लय, जो पूरी स्क्रीन तक फैली हुई है।",
   Scale: "स्केल",
   Semibold: "सेमीबोल्ड",
-  "Settings saved in your browser": "सेटिंग आपके ब्राउजर में सेव हैं",
-  "Sharpen focus between code, logs, dashboards, terminals, tickets, and multi-monitor work.":
-    "कोड, लॉग, डैशबोर्ड, टर्मिनल, टिकट और मल्टी-मॉनिटर काम के बीच फोकस तेज करें.",
-  "Sharpen selective focus by tracking the brightest target through moving distractions.":
-    "चलते विचलनों के बीच सबसे चमकीले लक्ष्य को ट्रैक करके चयनात्मक फोकस तेज करें.",
-  "Short bursts": "छोटे बर्स्ट",
-  "Show target letters": "लक्ष्य अक्षर दिखाएं",
-  "Show trail": "ट्रेल दिखाएं",
+  "Settings saved in your browser": "सेटिंग आपके ब्राउज़र में सहेजी गई हैं",
+  "Shape, color, opacity, trails, and letter overlays.":
+    "आकृति, रंग, अपारदर्शिता, ट्रेल और अक्षर ओवरले।",
+  "Sharp, back-and-forth turns that demand quicker eye adjustments than Wave or Diagonal.":
+    "तीखे, आगे-पीछे मोड़ जिनमें वेव या तिरछा से तेज़ नेत्र समायोजन चाहिए।",
+  "Short bursts": "रुक-रुक कर तेज़",
+  "Show target letters": "लक्ष्य के अक्षर दिखाएँ",
+  "Show trail": "ट्रेल दिखाएँ",
+  "Simple, wide left-to-right passes across the screen.":
+    "पूरी स्क्रीन पर सरल और चौड़ी बाएँ-से-दाएँ चाल।",
+  "Simple, wide up-and-down passes across the screen.":
+    "पूरी स्क्रीन पर सरल और चौड़ी ऊपर-से-नीचे चाल।",
+  "Sit comfortably and keep your head still. If you lose the target, slow it down or make it bigger. Raise the pace once tracking feels easy.":
+    "आराम से बैठें और सिर स्थिर रखें। लक्ष्य छूट जाए तो गति धीमी करें या उसे बड़ा करें। ट्रैकिंग आसान लगने पर गति बढ़ाएँ।",
   Size: "आकार",
-  "Size pulse": "आकार पल्स",
+  "Size pulse": "बढ़ता-घटता आकार",
   "Skip to content": "मुख्य सामग्री पर जाएँ",
+  "Slow it down and make the target bigger so you have more time after each jump.":
+    "हर छलाँग के बाद ज़्यादा समय पाने के लिए गति धीमी करें और लक्ष्य बड़ा करें।",
+  "Slow it down, make the target bigger, and turn on the trail until it feels comfortable.":
+    "जब तक सहज न लगे, गति धीमी करें, लक्ष्य बड़ा करें और ट्रेल चालू रखें।",
   "Smooth Pursuit": "स्मूद ट्रैकिंग",
-  "Smooth Pursuit eye training": "स्मूद ट्रैकिंग आंख अभ्यास",
-  "Smooth Pursuit helps train steady tracking, moving-target focus, and controlled eye movement across more of your usable range.":
-    "स्मूद ट्रैकिंग स्थिर ट्रैकिंग, चलते लक्ष्य पर फोकस और आपके उपयोगी दायरे में नियंत्रित आंख गति का अभ्यास कराता है.",
   "Smooth Pursuit, Reaction Jumps, Multiple Distractions, and Lilac Chaser.":
     "स्मूद ट्रैकिंग, तेज़ फोकस शिफ्ट, कई व्यवधान और लाइलैक चेज़र।",
   "Smooth Pursuit: follow one moving target along a chosen path.":
     "स्मूद ट्रैकिंग: चुने हुए रास्ते पर चल रहे लक्ष्य का पीछा करें।",
-  "Snap to the next target and train fast refocus.":
-    "अगले लक्ष्य पर तुरंत जाएं और तेज दोबारा फोकस का अभ्यास करें.",
+  "Smooth Pursuit: steady visual tracking": "स्मूद ट्रैकिंग: स्थिर दृश्य ट्रैकिंग",
+  "Snap your eyes to each new target.": "हर नए लक्ष्य पर तुरंत आँखें ले जाएँ।",
   Sound: "ध्वनि",
   "Source code": "सोर्स कोड",
   "Spatial allocation of attention during smooth pursuit":
@@ -376,146 +377,132 @@ export const hi = {
   Speed: "गति",
   "Speed and size": "गति और आकार",
   "Speed and size sliders.": "गति और आकार के स्लाइडर।",
-  "Speed wave": "स्पीड वेव",
-  "Speed, size, shape, color, opacity, trails, and mode-specific motion settings.":
-    "गति, आकार, आकृति, रंग, अपारदर्शिता, गति के निशान और हर मोड की खास गति सेटिंग।",
+  "Speed wave": "गति की लहर",
+  "Speed, size, shape, color, opacity, trails, and motion profiles.":
+    "गति, आकार, आकृति, रंग, अपारदर्शिता, ट्रेल और गति प्रोफ़ाइल।",
   "Speed, target size, and path change difficulty the most.":
-    "गति, लक्ष्य आकार और रास्ता कठिनाई को सबसे ज़्यादा बदलते हैं.",
+    "गति, लक्ष्य का आकार और रास्ता कठिनाई को सबसे ज़्यादा बदलते हैं।",
   Square: "वर्ग",
-  "Stair Steps Smooth Pursuit drill": "सीढ़ी स्टेप्स स्मूद ट्रैकिंग अभ्यास",
-  "Stair Steps creates a mechanical route with discrete directional segments that stays easier to predict than Random or Hard Turns.":
-    "सीढ़ी स्टेप्स अलग-अलग दिशा खंडों वाला यांत्रिक रास्ता बनाता है. इसका अंदाजा रैंडम या हार्ड टर्न्स से आसान है.",
-  "Stair steps": "सीढ़ी स्टेप्स",
-  "Start a visual warmup in either browser tool. FoveaFlow gives you separate tracking, refocus, distraction, and fixation drills with detailed controls.":
-    "दोनों ब्राउज़र साधनों में विज़ुअल वार्मअप कर सकते हैं। FoveaFlow में ट्रैकिंग, नज़र बदलने, व्यवधान और नज़र टिकाने के अलग अभ्यास हैं, जिनके विस्तृत नियंत्रण हैं।",
-  "Start the warmup": "वॉर्मअप शुरू करें",
-  "Start with a predictable path for steady tracking. Try random movement or hard turns when you want to spend more time finding the target.":
-    "स्थिर ट्रैकिंग के लिए पहले अनुमान लगाने योग्य रास्ता चुनें। लक्ष्य ढूँढने का अधिक अभ्यास चाहिए तो रैंडम गति या तीखे मोड़ आज़माएँ।",
+  "Stair Steps Smooth Pursuit drill": "सीढ़ीदार स्मूद ट्रैकिंग अभ्यास",
+  "Stair steps": "सीढ़ीदार",
+  "Start slow for clean refocusing, then raise the speed for sharper reactions.":
+    "साफ़ दोबारा फोकस के लिए धीमी शुरुआत करें, फिर तेज़ प्रतिक्रिया के लिए गति बढ़ाएँ।",
+  "Start the warmup": "वार्मअप शुरू करें",
+  "Start with a predictable path for steady tracking. Try Random or Hard turns when you want unpredictable movement.":
+    "स्थिर ट्रैकिंग के लिए पूर्वानुमेय रास्ते से शुरू करें। अननुमेय गति चाहिए तो रैंडम या हार्ड टर्न्स आज़माएँ।",
+  "Start with a predictable path to find your rhythm. Switch to Random or Hard turns for a harder challenge.":
+    "लय बनाने के लिए पूर्वानुमेय रास्ते से शुरू करें। कठिन चुनौती के लिए रैंडम या हार्ड टर्न्स चुनें।",
+  "Start with fewer distractors and add more once you can hold the target cleanly.":
+    "कम व्यवधानों से शुरू करें और लक्ष्य पर साफ़ नज़र टिका पाने पर और जोड़ें।",
   "Start with fewer distractors, a slower speed, and a larger main target.":
-    "कम विचलन, धीमी गति और बड़े मुख्य लक्ष्य से शुरू करें.",
-  "Start with fewer distractors, then add more when you can keep the target cleanly.":
-    "कम विचलनों से शुरू करें. लक्ष्य पर साफ टिक सकें तो और जोड़ें.",
+    "कम व्यवधानों, धीमी गति और बड़े मुख्य लक्ष्य से शुरू करें।",
+  "Start with speed and target size. They change difficulty the most.":
+    "गति और लक्ष्य के आकार से शुरू करें। कठिनाई सबसे ज़्यादा इन्हीं से बदलती है।",
   "Steady speed": "स्थिर गति",
+  "Stepped segments across the screen. Easier to read than Random or Hard turns.":
+    "पूरी स्क्रीन पर सीढ़ीदार खंड। रैंडम या हार्ड टर्न्स से ज़्यादा आसानी से समझ में आता है।",
+  "Switch to Reaction Jumps for quick refocus.":
+    "तेज़ नज़र बदलने के लिए तेज़ फोकस शिफ्ट चुनें।",
   System: "सिस्टम",
+  "Take a quick active eye break after reading, meetings, or hours of tabs.":
+    "पढ़ने, मीटिंग या घंटों टैब देखने के बाद आँखों को छोटा सक्रिय ब्रेक दें।",
   "Target and motion controls": "लक्ष्य और गति के नियंत्रण",
   "Target appearance": "लक्ष्य की दिखावट",
-  "Target form": "आकृति",
-  "Target opacity": "लक्ष्य अपारदर्शिता",
-  "Target size": "लक्ष्य आकार",
+  "Target color": "लक्ष्य का रंग",
+  "Target opacity": "लक्ष्य की अपारदर्शिता",
+  "Target shape": "लक्ष्य की आकृति",
+  "Target size": "लक्ष्य का आकार",
+  "Target speed": "लक्ष्य की गति",
   Targets: "लक्ष्य",
   Terms: "शर्तें",
+  "Terms for using FoveaFlow: safety limits, medical disclaimers, free access, and acceptable use.":
+    "FoveaFlow के उपयोग की शर्तें: सुरक्षा सीमाएँ, चिकित्सा अस्वीकरण, मुफ़्त उपयोग और स्वीकार्य उपयोग।",
   "Terms of use": "उपयोग की शर्तें",
-  "Text size": "टेक्स्ट आकार",
-  "The floating controls tuck away while you practice. Your settings stay in your browser, so you can return to your preferred setup without an account.":
-    "अभ्यास करते समय तैरते नियंत्रण सिमट जाते हैं। सेटिंग ब्राउज़र में रहती हैं, इसलिए बिना अकाउंट के अपनी पसंद के सेटअप पर लौट सकते हैं।",
-  "The full tool runs in the browser.": "पूरा साधन ब्राउज़र में चलता है।",
-  "The page you’re looking for does not exist.":
-    "आप जिस पेज को ढूँढ रहे हैं, वह मौजूद नहीं है।",
-  "The patterns are simple screen paths and timing drills. They are not a clinical program, and results will vary from person to person.":
-    "ये पैटर्न सरल स्क्रीन रास्ते और टाइमिंग अभ्यास हैं. ये क्लिनिकल प्रोग्राम नहीं हैं और नतीजे व्यक्ति के हिसाब से बदलेंगे.",
-  "The public browser interface shows pattern navigation, Show Grid, and Darkmode controls.":
-    "सार्वजनिक ब्राउज़र इंटरफ़ेस में पैटर्न बदलने, Show Grid और Darkmode के नियंत्रण दिखते हैं।",
-  "The public interface does not show distractor count or brightness controls.":
-    "सार्वजनिक इंटरफ़ेस में व्यवधानों की संख्या या चमक के नियंत्रण नहीं दिखते।",
-  "The public interface exposes size adjustment; it does not show these appearance controls.":
-    "सार्वजनिक इंटरफ़ेस में आकार बदल सकते हैं, लेकिन दिखावट के ये विकल्प नज़र नहीं आते।",
-  "The site also advertises an upcoming Steam app and Exercise Creator.":
-    "वेबसाइट आने वाले Steam ऐप और Exercise Creator का भी प्रचार करती है।",
+  "Text size": "टेक्स्ट का आकार",
+  "The simplest repeating loop and the best place to start. Ideal for warmups and finding your speed.":
+    "सबसे सरल दोहराया जाने वाला लूप और शुरुआत का सबसे अच्छा रास्ता। वार्मअप और अपनी गति तय करने के लिए उपयुक्त।",
   "The site is provided as is. It may change, break, or go offline. To the fullest extent allowed by law, FoveaFlow is provided without warranties of any kind.":
     "साइट जैसी है, वैसी ही उपलब्ध है। यह बदल सकती है, काम करना बंद कर सकती है या ऑफलाइन हो सकती है। कानून द्वारा अनुमत सीमा तक, FoveaFlow किसी भी तरह की वारंटी के बिना उपलब्ध कराया जाता है।",
-  "The site runs on Cloudflare. Cloudflare may process request data such as IP address, user agent, requested URL, and timing data to deliver the site, protect it from abuse, and show basic traffic and performance metrics.":
-    "साइट Cloudflare पर चलती है. साइट देने, दुरुपयोग से बचाने और बुनियादी ट्रैफिक व प्रदर्शन मीट्रिक दिखाने के लिए Cloudflare IP पता, यूजर एजेंट, मांगा गया URL और टाइमिंग डेटा जैसे रिक्वेस्ट डेटा प्रोसेस कर सकता है.",
   "The source code is public on GitHub under the license in the repository. These terms cover use of the hosted FoveaFlow site.":
-    "सोर्स कोड GitHub पर रिपॉजिटरी की लाइसेंस शर्तों के तहत सार्वजनिक है. ये शर्तें होस्ट की गई FoveaFlow साइट के उपयोग पर लागू हैं.",
-  "The terms for using FoveaFlow, including safety limits, medical disclaimers, free access, and acceptable use.":
-    "FoveaFlow की उपयोग शर्तें: सुरक्षा सीमाएँ, चिकित्सा संबंधी अस्वीकरण, मुफ़्त पहुँच और स्वीकार्य उपयोग।",
+    "सोर्स कोड रिपॉज़िटरी के लाइसेंस के तहत GitHub पर सार्वजनिक है। ये शर्तें होस्ट की गई FoveaFlow साइट के उपयोग पर लागू होती हैं।",
   Theme: "थीम",
-  "These drills give you a way to practice specific visual tasks. FoveaFlow does not measure your eye movements or prove that your aim, reaction time, or eyesight has improved.":
-    "ये अभ्यास खास दृश्य कार्यों का अभ्यास करने का तरीका हैं। FoveaFlow आँखों की गति नहीं मापता और न ही साबित करता है कि आपका निशाना, प्रतिक्रिया समय या नज़र बेहतर हुई है।",
-  "These sources do not establish that FoveaFlow improves eyesight or game performance.":
-    "ये स्रोत साबित नहीं करते कि FoveaFlow से नज़र या गेम का प्रदर्शन बेहतर होता है।",
-  "These terms may be updated when the app or site changes. The date at the top shows the latest version.":
-    "ऐप या साइट बदलने पर ये शर्तें अपडेट हो सकती हैं. ऊपर दी गई तारीख नया संस्करण दिखाती है.",
+  "These are screen-based motion and timing drills, not a clinical program. Results vary from person to person.":
+    "ये स्क्रीन-आधारित गति और समय अभ्यास हैं, कोई क्लिनिकल प्रोग्राम नहीं। नतीजे हर व्यक्ति में अलग होते हैं।",
+  "These drills let you practice specific visual tasks, nothing more. FoveaFlow does not track your eye movements or prove gains in aim, reaction time, or eyesight.":
+    "ये अभ्यास केवल खास दृश्य कार्यों की प्रैक्टिस कराते हैं। FoveaFlow आपकी आँखों की गति ट्रैक नहीं करता और न ही निशाना, प्रतिक्रिया समय या नज़र सुधारने का दावा करता है।",
+  "These terms may change when the site changes. The date at the top reflects the latest version.":
+    "साइट बदलने पर ये शर्तें बदल सकती हैं। ऊपर दी गई तारीख नवीनतम संस्करण दिखाती है।",
+  "They never leave your browser unless your browser syncs or backs up site data. Clear site data for foveaflow.com to remove them.":
+    "जब तक आपका ब्राउज़र साइट डेटा सिंक या बैकअप न करे, ये ब्राउज़र से बाहर नहीं जाते। इन्हें हटाने के लिए foveaflow.com का साइट डेटा मिटाएँ।",
+  "This page does not exist.": "यह पेज मौजूद नहीं है।",
   "This path ends here": "यह रास्ता यहीं खत्म होता है",
-  "Those settings stay in your browser unless your browser syncs, backs up, or exports its site data. You can remove them by clearing site data for foveaflow.com.":
-    "ये सेटिंग आपके ब्राउजर में रहती हैं, जब तक आपका ब्राउजर साइट डेटा सिंक, बैकअप या एक्सपोर्ट न करे. foveaflow.com का साइट डेटा साफ करके आप इन्हें हटा सकते हैं.",
-  "Track the ball as smoothly as you can instead of jumping ahead of it.":
-    "गेंद से आगे कूदने के बजाय उसे जितना हो सके सहजता से ट्रैक करें.",
-  "Train peripheral awareness by holding focus on the center cross.":
-    "बीच के क्रॉस पर फोकस रखकर किनारी जागरूकता का अभ्यास करें.",
-  "Train quick refocus by snapping your eyes to each new target position.":
-    "हर नई लक्ष्य जगह पर नजर तुरंत ले जाकर जल्दी दोबारा फोकस का अभ्यास करें.",
-  "Train smooth visual tracking by following one moving target.":
-    "एक चलते लक्ष्य को फॉलो करके सहज विजुअल ट्रैकिंग का अभ्यास करें.",
+  "Traces the outer edges of the screen.": "स्क्रीन के बाहरी किनारों पर चलता है।",
+  "Track the brightest target through moving distractions.":
+    "चलते व्यवधानों के बीच सबसे चमकीले लक्ष्य को ट्रैक करें।",
+  "Tracking one target while similar moving shapes try to pull your gaze away.":
+    "एक जैसी चलती आकृतियाँ ध्यान खींचें तब भी एक ही लक्ष्य को ट्रैक करना।",
   "Train visual tracking, quick refocus, peripheral awareness, and focus under distraction in your browser.":
-    "अपने ब्राउजर में विजुअल ट्रैकिंग, जल्दी दोबारा फोकस, किनारी जागरूकता और विचलन के बीच फोकस का अभ्यास करें.",
+    "अपने ब्राउज़र में विज़ुअल ट्रैकिंग, तेज़ नज़र बदलने, परिधीय दृष्टि और व्यवधान के बीच फोकस का अभ्यास करें।",
   "Trainer controls": "ट्रेनर नियंत्रण",
-  "Treat this as a starting routine, not a target you have to finish. Choose a comfortable speed and shorten or skip any drill that does not feel right.":
-    "इसे शुरुआती दिनचर्या समझें, हर हाल में पूरा करने का लक्ष्य नहीं। आरामदायक गति चुनें और जो अभ्यास ठीक न लगे, उसे छोटा करें या छोड़ दें।",
+  "Trains quick eye jumps and peripheral awareness so you can lock onto new targets without turning your head.":
+    "तेज़ नेत्र छलाँग और परिधीय दृष्टि का अभ्यास कराता है, ताकि सिर घुमाए बिना आप नए लक्ष्यों पर नज़र टिका सकें।",
+  "Trains steady gaze and peripheral awareness. Useful for spotting movement at the edge of your vision without looking away.":
+    "स्थिर नज़र और परिधीय दृष्टि का अभ्यास कराता है। नज़र हटाए बिना दृष्टि के किनारों पर हलचल पकड़ने में उपयोगी।",
+  "Trains you to hold focus on one target when similar ones cut across its path.":
+    "एक जैसे लक्ष्य रास्ता काटें तब भी एक ही लक्ष्य पर फोकस बनाए रखने का अभ्यास कराता है।",
+  "Treat this as a starting point, not a checklist. Pick a comfortable speed and shorten or skip any drill that feels off.":
+    "इसे शुरुआती आधार मानें, ज़रूरी सूची नहीं। आरामदायक गति चुनें और जो अभ्यास ठीक न लगे उसे छोटा करें या छोड़ दें।",
   Triangle: "त्रिकोण",
-  "Try FoveaFlow": "FoveaFlow आजमाएं",
-  "Try Smooth Pursuit": "स्मूद ट्रैकिंग आजमाएं",
-  "Try it with your own settings": "अपनी सेटिंग के साथ आज़माएँ",
+  "Try FoveaFlow": "FoveaFlow आज़माएँ",
+  "Try Smooth Pursuit": "स्मूद ट्रैकिंग आज़माएँ",
+  "Try it with your settings": "अपनी सेटिंग के साथ आज़माएँ",
   "Try this drill": "यह अभ्यास आज़माएँ",
   Unpredictable: "अननुमेय",
   Updated: "अपडेट की तारीख",
-  "Use Reaction Jumps when you want to practice finding a new target.":
-    "नया लक्ष्य ढूँढने का अभ्यास करने के लिए तेज़ फोकस शिफ्ट चुनें।",
-  "Use forward motion direction": "आगे वाली गति दिशा इस्तेमाल करें",
-  "Use it when you want steady moving-target practice without the extra clutter of other drills.":
-    "दूसरे अभ्यासों की अतिरिक्त भीड़ के बिना स्थिर चलते लक्ष्य अभ्यास चाहिए तो इसे इस्तेमाल करें.",
-  "Use predictable paths for steady tracking. Use random paths or hard turns when you want more target-search work.":
-    "स्थिर ट्रैकिंग के लिए अनुमानित रास्ते इस्तेमाल करें. ज्यादा लक्ष्य खोजने का काम चाहिए तो रैंडम रास्ते या हार्ड टर्न्स इस्तेमाल करें.",
-  "Use predictable paths to practice a steady rhythm.":
-    "स्थिर लय का अभ्यास करने के लिए अनुमान लगाने योग्य रास्ते चुनें।",
-  "Use safely": "सुरक्षित इस्तेमाल करें",
-  "Use slower speeds for clean refocusing. Raise the speed when you want a sharper reaction drill.":
-    "साफ दोबारा फोकस के लिए धीमी गति इस्तेमाल करें. तेज प्रतिक्रिया अभ्यास चाहिए तो गति बढ़ाएं.",
-  "Use the app in a safe place where you can stop easily. Do not use it while driving, walking around, operating equipment, or doing anything that needs your full attention.":
-    "ऐप ऐसी सुरक्षित जगह इस्तेमाल करें जहां आप आसानी से रुक सकें. ड्राइविंग, चलते समय, उपकरण चलाते समय या ऐसा काम करते समय इस्तेमाल न करें जिसमें पूरा ध्यान चाहिए.",
+  "Use FoveaFlow somewhere safe where you can stop at any time. Never use it while driving, walking, operating equipment, or doing anything that needs your full attention.":
+    "FoveaFlow का उपयोग किसी सुरक्षित जगह करें जहाँ आप कभी भी रुक सकें। गाड़ी चलाते, चलते, उपकरण चलाते या पूरा ध्यान माँगने वाले किसी काम के दौरान इसका उपयोग न करें।",
+  "Use Reaction Jumps for sudden position changes instead of continuous motion.":
+    "लगातार गति के बजाय अचानक स्थान बदलने के अभ्यास के लिए तेज़ फोकस शिफ्ट चुनें।",
+  "Use it when you want steady tracking with no distractions.":
+    "बिना व्यवधान के स्थिर ट्रैकिंग का अभ्यास करने के लिए इसे चुनें।",
+  "Use predictable paths for a steady rhythm.":
+    "स्थिर लय के लिए पूर्वानुमेय रास्ते चुनें।",
+  "Use safely": "सुरक्षित उपयोग",
   "Vertical Sweep Smooth Pursuit drill": "ऊर्ध्व स्वीप स्मूद ट्रैकिंग अभ्यास",
-  "Vertical Sweep is the up-down version of Horizontal Sweep.":
-    "ऊर्ध्व स्वीप, क्षैतिज स्वीप का ऊपर-नीचे वाला रूप है.",
   "Vertical sweep": "ऊर्ध्व स्वीप",
-  "Visit BlinkCamp": "BlinkCamp पर जाएं",
-  "Visit EyeTrainer.gg": "EyeTrainer.gg पर जाएं",
+  "Visit BlinkCamp": "BlinkCamp पर जाएँ",
+  "Visit EyeTrainer.gg": "EyeTrainer.gg पर जाएँ",
   "Visual guidance of smooth pursuit eye movements":
-    "स्मूद ट्रैकिंग आंख गतियों का विजुअल मार्गदर्शन",
-  "Visual learning in multiple-object tracking":
-    "कई वस्तुओं की ट्रैकिंग में विजुअल सीखना",
+    "स्मूद ट्रैकिंग नेत्र गति का दृश्य मार्गदर्शन",
+  "Visual learning in multiple-object tracking": "बहु-लक्ष्य ट्रैकिंग में दृश्य शिक्षण",
   "Warm up before FPS games with tracking, refocus, and peripheral awareness drills.":
-    "FPS गेम से पहले ट्रैकिंग, दोबारा फोकस और किनारी जागरूकता वाले अभ्यासों से वॉर्मअप करें.",
+    "FPS गेम से पहले ट्रैकिंग, तेज़ नज़र बदलने और परिधीय दृष्टि के अभ्यासों से वार्मअप करें।",
   Wave: "वेव",
   "Wave Smooth Pursuit drill": "वेव स्मूद ट्रैकिंग अभ्यास",
-  "Wave introduces a repeating up-and-down rhythm on top of horizontal movement. It stays readable and smooth without the abrupt feel of hard corners.":
-    "वेव क्षैतिज गति के साथ दोहराई जाने वाली ऊपर-नीचे लय जोड़ता है. यह हार्ड कोनों जैसी अचानक अनुभूति के बिना साफ और सहज रहता है.",
   Weight: "मोटाई",
-  "What is available today": "आज क्या उपलब्ध है",
-  "What is distractor tracking?": "विचलन ट्रैकिंग क्या है?",
+  "What is distractor tracking?": "व्यवधान ट्रैकिंग क्या है?",
   "What the app is": "ऐप क्या है",
-  "What this warmup can and cannot tell you":
-    "इस वार्मअप से क्या पता चल सकता है और क्या नहीं",
-  "When BlinkCamp may be enough": "BlinkCamp कब पर्याप्त हो सकता है",
-  "When it jumps, find the new location and focus on it before the next jump.":
-    "जब यह जंप करे, तो अगली जंप से पहले नई जगह खोजें और उस पर फोकस करें.",
-  "When should I choose this over Smooth Pursuit?":
-    "स्मूद ट्रैकिंग के बजाय इसे कब चुनना चाहिए?",
-  "When should I use Smooth Pursuit?": "स्मूद ट्रैकिंग कब इस्तेमाल करना चाहिए?",
+  "What's available now": "अभी क्या उपलब्ध है",
+  "When BlinkCamp is enough": "BlinkCamp कब पर्याप्त है",
+  "When it jumps, lock onto the new spot before it moves again.":
+    "जब यह कूदे, तो दोबारा हिलने से पहले नई जगह पर नज़र टिका लें।",
+  "When should I use Smooth Pursuit?": "स्मूद ट्रैकिंग कब चुनें?",
+  "Where should beginners start?": "नए उपयोगकर्ता कहाँ से शुरू करें?",
+  "Which one to pick": "कौन सा चुनें",
   "Which settings matter most?": "कौन सी सेटिंग सबसे अहम हैं?",
   "Who FoveaFlow is for": "FoveaFlow किसके लिए है",
-  "You can change the target’s appearance, adjust motion behavior, and keep your preferred settings on this device. Each main drill and Smooth Pursuit path also has a direct link.":
-    "लक्ष्य की दिखावट और गति बदलें तथा पसंदीदा सेटिंग इस डिवाइस पर रखें। हर मुख्य अभ्यास और स्मूद ट्रैकिंग के हर रास्ते का सीधा लिंक भी है।",
-  "You can clear saved FoveaFlow settings from your browser's site data controls. You can also use browser or extension settings to block optional analytics scripts.":
-    "आप ब्राउजर के साइट डेटा कंट्रोल से सेव FoveaFlow सेटिंग साफ कर सकते हैं. वैकल्पिक एनालिटिक्स स्क्रिप्ट रोकने के लिए ब्राउजर या एक्सटेंशन सेटिंग भी इस्तेमाल कर सकते हैं.",
-  "You choose the settings and session length. Keep sessions short if you are unsure, and take breaks.":
-    "सेटिंग और सेशन की लंबाई आप चुनते हैं. पक्का न हो तो सेशन छोटा रखें और ब्रेक लें.",
-  "You do not need to create an account to use FoveaFlow. The app does not ask for your name, email address, payment details, or health records.":
-    "FoveaFlow इस्तेमाल करने के लिए खाता बनाने की जरूरत नहीं. ऐप आपका नाम, ईमेल पता, भुगतान जानकारी या स्वास्थ्य रिकॉर्ड नहीं मांगता.",
+  "Why use this instead of Smooth Pursuit?": "स्मूद ट्रैकिंग के बजाय इसे क्यों चुनें?",
+  "Without JavaScript, the interactive trainer will not run, though the guide and policy pages still work.":
+    "JavaScript के बिना इंटरैक्टिव ट्रेनर नहीं चलेगा, लेकिन गाइड और नीति पेज काम करते रहेंगे।",
+  "You control the settings and session length. Start with short sessions and take breaks.":
+    "सेटिंग और सेशन की अवधि आप तय करते हैं। छोटे सेशन से शुरू करें और बीच में ब्रेक लें।",
   "Your choices": "आपकी पसंद",
-  Zigzag: "जिगजैग",
-  "Zigzag Smooth Pursuit drill": "जिगजैग स्मूद ट्रैकिंग अभ्यास",
-  "Zigzag adds frequent directional switching, so it feels more aggressive than Wave or Diagonal.":
-    "जिगजैग में दिशा बार-बार बदलती है, इसलिए यह वेव या तिरछा से ज्यादा आक्रामक लगता है.",
+  "Your language choice is saved in local storage and a same-site cookie so the right language loads before the app starts. The cookie lasts up to 400 days, uses SameSite=Lax, and is marked Secure on HTTPS.":
+    "आपकी भाषा की पसंद लोकल स्टोरेज और सेम-साइट कुकी में सहेजी जाती है ताकि ऐप शुरू होने से पहले सही भाषा लोड हो सके। यह कुकी अधिकतम 400 दिन रहती है, SameSite=Lax का उपयोग करती है और HTTPS पर Secure चिह्नित होती है।",
+  "Your settings stay in local browser storage on this device: language, drill, motion path, speed, target size, color, opacity, trail, and theme.":
+    "आपकी सेटिंग इस डिवाइस के स्थानीय ब्राउज़र स्टोरेज में रहती हैं: भाषा, अभ्यास, गति का रास्ता, गति, लक्ष्य का आकार, रंग, अपारदर्शिता, ट्रेल और थीम।",
+  Zigzag: "ज़िगज़ैग",
+  "Zigzag Smooth Pursuit drill": "ज़िगज़ैग स्मूद ट्रैकिंग अभ्यास",
   forward: "आगे",
   paused: "रुका हुआ",
   playing: "चल रहा है",
