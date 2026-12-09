@@ -51,125 +51,153 @@ export interface Rng {
 
 export const TAU = Math.PI * 2;
 
-export const clamp = (v: number, min: number, max: number) =>
-  Math.min(max, Math.max(min, v));
+const REFERENCE_CM_PER_SEC = 120;
+const REFERENCE_PX_PER_SEC = 4536;
+const HALF_DEGREE_TO_RAD = Math.PI / 360;
+const ASCII_UPPERCASE_A = 65;
+const ALPHABET_LENGTH = 26;
+const LETTER_INTERVAL_SEC = 2;
+const DEFAULT_PATH_MARGIN_PX = 16;
+const TARGET_CLEARANCE_PX = 8;
 
-export const itemAt = <T>(items: ArrayLike<T>, i: number): T => {
-  const item = items[i];
+const MAX_SEED = 2_147_483_647;
+const RNG_MODULUS = 67_108_859;
+const RNG_INDEX_MULTIPLIER = 48_271;
+const RNG_SEED_MULTIPLIER = 40_699;
+const RNG_SEED_OFFSET = 1_234_567;
+
+export const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
+
+export const itemAt = <T>(items: ArrayLike<T>, index: number): T => {
+  const item = items[index];
 
   if (item === undefined) {
-    throw new RangeError(`Index ${i} is out of range`);
+    throw new RangeError(`Index ${index} is out of range`);
   }
 
   return item;
 };
 
-export const positiveModulo = (v: number, mod: number) =>
-  ((v % mod) + mod) % mod;
+export const positiveModulo = (value: number, modulus: number) =>
+  ((value % modulus) + modulus) % modulus;
 
-export const pingPong = (v: number, len: number) => {
-  if (len <= 0) {
+export const pingPong = (value: number, length: number) => {
+  if (length <= 0) {
     return 0;
   }
 
-  const w = positiveModulo(v, len * 2);
+  const period = length * 2;
+  const wrapped = positiveModulo(value, period);
 
-  return w <= len ? w : len * 2 - w;
+  return wrapped <= length ? wrapped : period - wrapped;
 };
 
 export const speedToPixelsPerSecond = (speed: number) =>
-  4536 *
-  Math.tan(((Number.isFinite(speed) ? Math.max(0, speed) : 0) * Math.PI) / 360);
+  REFERENCE_PX_PER_SEC *
+  Math.tan(
+    (Number.isFinite(speed) ? Math.max(0, speed) : 0) * HALF_DEGREE_TO_RAD
+  );
 
 export const centimetersPerSecondToSpeed = (cmPerSec: number) =>
-  (Math.atan(cmPerSec / 120) * 360) / Math.PI;
+  Math.atan(cmPerSec / REFERENCE_CM_PER_SEC) / HALF_DEGREE_TO_RAD;
 
-export const letterAt = (seed: number, obj: number, bucket: number) =>
+export const letterAt = (seed: number, objectIndex: number, bucket: number) =>
   String.fromCodePoint(
-    65 +
+    ASCII_UPPERCASE_A +
       (Math.abs(
-        Math.trunc(seed) + Math.trunc(obj) * 11 + Math.trunc(bucket) * 7
+        Math.trunc(seed) + Math.trunc(objectIndex) * 11 + Math.trunc(bucket) * 7
       ) %
-        26)
+        ALPHABET_LENGTH)
   );
 
-export const timeLetterBucket = (t: number) => Math.floor(Math.max(0, t) / 2);
+export const timeLetterBucket = (elapsedSec: number) =>
+  Math.floor(Math.max(0, elapsedSec) / LETTER_INTERVAL_SEC);
 
-export const resolvePathMargin = (r: number, margin = 16) =>
-  Math.max(margin, r + 8);
+export const resolvePathMargin = (
+  radiusPx: number,
+  marginPx = DEFAULT_PATH_MARGIN_PX
+) => Math.max(marginPx, radiusPx + TARGET_CLEARANCE_PX);
 
 export const resolvePatternBounds = (
-  a: Arena,
-  r: number,
-  margin = 16
+  arena: Arena,
+  radiusPx: number,
+  marginPx = DEFAULT_PATH_MARGIN_PX
 ): PatternBounds => {
-  const m = Math.min(
-    resolvePathMargin(r, margin),
-    Math.max(0, Math.min(a.width, a.height) / 2)
+  const inset = Math.min(
+    resolvePathMargin(radiusPx, marginPx),
+    Math.max(0, Math.min(arena.width, arena.height) / 2)
   );
 
-  const right = Math.max(m, a.width - m);
-  const bottom = Math.max(m, a.height - m);
-  const width = Math.max(0, right - m);
-  const height = Math.max(0, bottom - m);
+  const right = Math.max(inset, arena.width - inset);
+  const bottom = Math.max(inset, arena.height - inset);
+  const width = Math.max(0, right - inset);
+  const height = Math.max(0, bottom - inset);
 
   return {
     bottom,
-    centerX: a.width / 2,
-    centerY: a.height / 2,
+    centerX: arena.width / 2,
+    centerY: arena.height / 2,
     height,
-    left: m,
+    left: inset,
     radiusX: width / 2,
     radiusY: height / 2,
     right,
-    top: m,
+    top: inset,
     width,
   };
 };
-
-const MAX_SEED = 2_147_483_647;
-const MOD = 67_108_859;
 
 export const createSessionSeed = (random = Math.random) =>
   Math.floor(random() * (MAX_SEED - 1)) + 1;
 
 export const createRng = (seed: number): Rng => {
-  const norm = Math.trunc(Math.abs(seed)) % MAX_SEED || 1;
-  const off = norm * 40_699 + 1_234_567;
+  const normalized = Math.trunc(Math.abs(seed)) % MAX_SEED || 1;
+  const offset = normalized * RNG_SEED_MULTIPLIER + RNG_SEED_OFFSET;
 
   return {
     rangeAt: (index, min, max) => {
-      const i = Number.isFinite(index) ? Math.trunc(Math.abs(index)) % MOD : 0;
-      const v = (off + i * 48_271) % MOD;
-      const c = (((v * v) % MOD) * v) % MOD;
+      const safeIndex = Number.isFinite(index)
+        ? Math.trunc(Math.abs(index)) % RNG_MODULUS
+        : 0;
 
-      return min + (max - min) * (c / MOD);
+      const linear = (offset + safeIndex * RNG_INDEX_MULTIPLIER) % RNG_MODULUS;
+      const cubed = (((linear * linear) % RNG_MODULUS) * linear) % RNG_MODULUS;
+
+      return min + (max - min) * (cubed / RNG_MODULUS);
     },
-    seed: norm,
+    seed: normalized,
   };
 };
 
-export const assertNever = (v: never): never => {
-  throw new Error(`Unexpected value: ${JSON.stringify(v)}`);
+export const assertNever = (value: never): never => {
+  throw new Error(`Unexpected value: ${JSON.stringify(value)}`);
 };
 
 export const frameSlot = (
   frames: TargetFrame[],
-  i: number,
+  index: number,
   radiusPx: number
 ): TargetFrame => {
-  const f = frames[i];
+  const existing = frames[index];
 
-  if (f) {
-    f.radiusPx = radiusPx;
-    f.alpha = 1;
-    f.role = "target";
+  if (existing) {
+    existing.radiusPx = radiusPx;
+    existing.alpha = 1;
+    existing.role = "target";
 
-    return f;
+    return existing;
   }
 
-  const next: TargetFrame = { alpha: 1, radiusPx, role: "target", x: 0, y: 0 };
-  frames[i] = next;
+  const next: TargetFrame = {
+    alpha: 1,
+    radiusPx,
+    role: "target",
+    x: 0,
+    y: 0,
+  };
+
+  frames[index] = next;
 
   return next;
 };
@@ -180,9 +208,9 @@ export const putPoint = (
   y: number,
   radiusPx: number
 ) => {
-  const f = frameSlot(frames, 0, radiusPx);
-  f.x = x;
-  f.y = y;
+  const frame = frameSlot(frames, 0, radiusPx);
+  frame.x = x;
+  frame.y = y;
 
   return 1;
 };

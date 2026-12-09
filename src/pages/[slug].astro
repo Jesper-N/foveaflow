@@ -4,7 +4,7 @@ import NoscriptFallback from "$lib/components/site/noscript-fallback.astro";
 import TrainerApp from "$lib/components/trainer/trainer-app.svelte";
 import { drillRoutes } from "$lib/content/content";
 import type { DrillRoute } from "$lib/content/content";
-import { articles, legalPages } from "$lib/content/pages";
+import { contentPages } from "$lib/content/pages";
 import type { ContentPage } from "$lib/content/pages";
 import {
   contentStructuredData,
@@ -24,7 +24,7 @@ export const getStaticPaths = () => [
     params: { slug: route.slug },
     props: { kind: "drill" as const, route },
   })),
-  ...[...articles, ...Object.values(legalPages)].map((page) => ({
+  ...contentPages.map((page) => ({
     params: { slug: page.slug },
     props: { kind: "content" as const, page },
   })),

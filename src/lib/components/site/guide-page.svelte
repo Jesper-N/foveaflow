@@ -9,7 +9,11 @@
   import { articles } from "$lib/content/pages";
   import { t } from "$lib/i18n/i18n.svelte";
   import { patternGlyphs } from "$lib/trainer/glyphs/pattern-glyphs";
-  import * as S from "$lib/trainer/settings/settings";
+  import {
+    createDefaultSettings,
+    predictablePatterns,
+    unpredictablePatterns,
+  } from "$lib/trainer/settings/settings";
   import type { DrillId } from "$lib/trainer/settings/settings";
   import { ArrowUpRightIcon } from "@lucide/svelte";
   import type { Attachment } from "svelte/attachments";
@@ -18,8 +22,17 @@
   import DrillIcon from "../icons/drill-icon.svelte";
   import DrillPreview from "../icons/drill-preview.svelte";
   import BrandMark from "../ui/brand-mark.svelte";
+  import { prefersReducedMotion, setStyle } from "../ui/browser";
   import Slider from "../ui/slider.svelte";
-  import * as U from "../ui/styles";
+  import {
+    bodyText,
+    buttonClass,
+    pageWidth,
+    pressable,
+    sectionGap,
+    sectionHeading,
+    subHeading,
+  } from "../ui/styles";
   import PageCta from "./page-cta.svelte";
   import PageHero from "./page-hero.svelte";
   import PageSection from "./page-section.svelte";
@@ -36,17 +49,28 @@
     { id: "references", label: "References" },
   ];
 
-  const pathRoutes = [
-    ...S.unpredictablePatterns.map(({ id }) => ({ id, unpredictable: true })),
-    ...S.predictablePatterns.map(({ id }) => ({ id, unpredictable: false })),
-  ].flatMap(({ id, unpredictable }) =>
-    patternDrillRoutes
-      .filter((r) => r.patternId === id)
-      .map((r) => ({ ...r, route: patternGlyphs[r.patternId], unpredictable }))
+  const routeByPattern = new Map(
+    patternDrillRoutes.map((route) => [route.patternId, route])
   );
 
-  const ROUTE = patternGlyphs.lissajous;
-  const defaults = S.createDefaultSettings();
+  const pathRoutes = [
+    ...unpredictablePatterns.map(({ id }) => ({ id, unpredictable: true })),
+    ...predictablePatterns.map(({ id }) => ({ id, unpredictable: false })),
+  ].flatMap(({ id, unpredictable }) => {
+    const match = routeByPattern.get(id);
+
+    return match
+      ? [{ ...match, route: patternGlyphs[match.patternId], unpredictable }]
+      : [];
+  });
+
+  const referenceItems = referenceLinks.map((reference) => ({
+    ...reference,
+    host: new URL(reference.url).hostname.replace(/^www\./u, ""),
+  }));
+
+  const PLAYGROUND_ROUTE = patternGlyphs.lissajous;
+  const defaults = createDefaultSettings();
 
   let activeDrill = $state<DrillId>("pursuit");
   let hoveredCard = $state<DrillId | null>(null);
@@ -60,60 +84,92 @@
     speed: defaults.speed,
   });
 
-  const followScroll: Attachment<HTMLElement> = (root) => {
+  const followDrills: Attachment<HTMLElement> = (root) => {
+    const sections = drillGuides.flatMap(({ drillId }) => {
+      const element = root.querySelector<HTMLElement>(
+        `#${CSS.escape(drillId)}`
+      );
+
+      return element ? [{ drillId, element }] : [];
+    });
+
+    const drillByElement = new Map<Element, DrillId>(
+      sections.map(({ drillId, element }) => [element, drillId])
+    );
+
     const settle = () => {
       const middle = window.innerHeight / 2;
-      let closest: { id: DrillId; distance: number } | null = null;
+      let closestId: DrillId | null = null;
+      let closestDistance = Number.POSITIVE_INFINITY;
 
-      for (const guide of drillGuides) {
-        const box = root
-          .querySelector(`#${CSS.escape(guide.drillId)}`)
-          ?.getBoundingClientRect();
+      for (const { drillId, element } of sections) {
+        const box = element.getBoundingClientRect();
+        const distance = Math.abs(box.top + box.height / 2 - middle);
 
-        const distance =
-          box === undefined
-            ? Number.POSITIVE_INFINITY
-            : Math.abs(box.top + box.height / 2 - middle);
-
-        if (closest === null || distance < closest.distance) {
-          closest = { distance, id: guide.drillId };
+        if (distance < closestDistance) {
+          closestDistance = distance;
+          closestId = drillId;
         }
       }
 
-      if (closest !== null) {
-        activeDrill = closest.id;
+      if (closestId !== null) {
+        activeDrill = closestId;
       }
     };
 
-    settle();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const matched = drillByElement.get(entry.target);
 
-    return on(window, "scrollend", settle);
+            if (matched) {
+              activeDrill = matched;
+            }
+          }
+        }
+      },
+      { rootMargin: "-45% 0px -45% 0px" }
+    );
+
+    for (const { element } of sections) {
+      observer.observe(element);
+    }
+
+    settle();
+    const stopScrollEnd = on(window, "scrollend", settle);
+
+    return () => {
+      stopScrollEnd();
+      observer.disconnect();
+    };
   };
 
   const runPlayground: Attachment<SVGCircleElement> = (target) => {
-    target.style.setProperty("offset-path", `path("${ROUTE}")`);
+    target.style.setProperty("offset-path", `path("${PLAYGROUND_ROUTE}")`);
     target.style.setProperty("offset-distance", "30%");
 
     let progress = 0.3;
-    let frame = 0;
-    let previous = 0;
+    let frameId = 0;
+    let previousMs = 0;
 
     const step = (now: number) => {
-      const elapsed =
-        previous === 0 ? 0 : Math.min(0.05, (now - previous) / 1000);
+      const elapsedSec =
+        previousMs === 0 ? 0 : Math.min(0.05, (now - previousMs) / 1000);
 
-      previous = now;
-      progress = (progress + (elapsed * demo.speed) / 160) % 1;
+      previousMs = now;
+      progress = (progress + (elapsedSec * demo.speed) / 160) % 1;
       target.style.setProperty("offset-distance", `${progress * 100}%`);
-      frame = requestAnimationFrame(step);
+      frameId = requestAnimationFrame(step);
     };
 
     const observer = new IntersectionObserver(([entry]) => {
-      cancelAnimationFrame(frame);
-      previous = 0;
+      cancelAnimationFrame(frameId);
+      frameId = 0;
+      previousMs = 0;
 
-      if (!U.prefersReducedMotion() && entry?.isIntersecting === true) {
-        frame = requestAnimationFrame(step);
+      if (!prefersReducedMotion() && entry?.isIntersecting === true) {
+        frameId = requestAnimationFrame(step);
       }
     });
 
@@ -121,28 +177,9 @@
 
     return () => {
       observer.disconnect();
-      cancelAnimationFrame(frame);
+      cancelAnimationFrame(frameId);
     };
   };
-
-  const followDrill =
-    (drillId: DrillId): Attachment<HTMLElement> =>
-    (node) => {
-      const obs = new IntersectionObserver(
-        ([entry]) => {
-          if (entry?.isIntersecting === true) {
-            activeDrill = drillId;
-          }
-        },
-        { rootMargin: "-45% 0px -45% 0px" }
-      );
-
-      obs.observe(node);
-
-      return () => {
-        obs.disconnect();
-      };
-    };
 </script>
 
 <SiteShell path="/guide/">
@@ -154,10 +191,10 @@
     title={t("FoveaFlow guide")}
   >
     {#snippet actions()}
-      <a class={U.buttonClass("primary", "lg")} href="/smooth-pursuit/">
+      <a class={buttonClass("primary", "lg")} href="/smooth-pursuit/">
         {t("Try Smooth Pursuit")}
       </a>
-      <a class={U.buttonClass("secondary", "lg")} href="#practice">
+      <a class={buttonClass("secondary", "lg")} href="#practice">
         {t("How to practice")}
       </a>
     {/snippet}
@@ -172,7 +209,7 @@
             <a
               class={[
                 "bg-card grid content-start rounded-4xl p-2 motion-safe:active:scale-98",
-                U.pressable,
+                pressable,
               ]}
               href="#{guide.drillId}"
               onblur={() => (hoveredCard = null)}
@@ -204,12 +241,12 @@
 
   <SectionNav links={contents} />
 
-  <div class={[U.pageWidth, U.sectionGap, "pt-12 lg:pt-16"]}>
+  <div class={[pageWidth, sectionGap, "pt-12 lg:pt-16"]}>
     <section id="practice" class="short:scroll-mt-16 grid scroll-mt-36 gap-12">
-      <h2 class={U.sectionHeading}>{t("How to practice")}</h2>
+      <h2 class={sectionHeading}>{t("How to practice")}</h2>
       <div
         class="grid gap-16 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-x-20"
-        {@attach followScroll}
+        {@attach followDrills}
       >
         <div class="max-lg:hidden">
           <div class="sticky top-36 grid gap-3">
@@ -233,11 +270,11 @@
                 {t(drillGuides[activeIndex]?.title ?? "")}
               </span>
               <span class="flex items-center gap-1.5" aria-hidden="true">
-                {#each drillGuides as guide, i (guide.drillId)}
+                {#each drillGuides as guide, index (guide.drillId)}
                   <span
                     class={[
                       "h-1.5 rounded-full transition-[width,background-color] duration-300 ease-out",
-                      i === activeIndex
+                      index === activeIndex
                         ? "bg-foreground w-6"
                         : "bg-fill-active w-1.5",
                     ]}
@@ -257,18 +294,17 @@
                 guide.drillId !== activeDrill &&
                   "lg:opacity-40 lg:focus-within:opacity-100 lg:hover:opacity-100",
               ]}
-              {@attach followDrill(guide.drillId)}
             >
               <div class="grid gap-3">
                 <h3 class="text-lg font-semibold">{t(guide.title)}</h3>
-                <p class={U.bodyText}>{t(guide.summary)}</p>
+                <p class={bodyText}>{t(guide.summary)}</p>
               </div>
               <StepList steps={guide.steps} />
               <p class="bg-fill text-md rounded-2xl p-4 text-pretty">
                 {t(guide.benefits)}
               </p>
               <a
-                class={[U.buttonClass("primary", "lg"), "justify-self-start"]}
+                class={[buttonClass("primary", "lg"), "justify-self-start"]}
                 href={mainRouteForDrill(guide.drillId).path}
               >
                 {t("Try this drill")}
@@ -281,8 +317,8 @@
 
     <section id="patterns" class="short:scroll-mt-16 grid scroll-mt-36 gap-10">
       <div class="grid max-w-2xl gap-3">
-        <h2 class={U.sectionHeading}>{t("Motion paths")}</h2>
-        <p class={U.bodyText}>
+        <h2 class={sectionHeading}>{t("Motion paths")}</h2>
+        <p class={bodyText}>
           {t(
             "Start with a predictable path for steady tracking. Try Random or Hard turns when you want unpredictable movement."
           )}
@@ -295,7 +331,7 @@
               <a
                 class={[
                   "group/path bg-card grid gap-2.5 rounded-3xl p-1.5 pb-3 motion-safe:active:scale-98",
-                  U.pressable,
+                  pressable,
                 ]}
                 href={item.path}
               >
@@ -325,8 +361,8 @@
                     />
                     <circle
                       class="travel-dot fill-target motion-safe:group-hover/path:animate-[travel_3.6s_linear_infinite] motion-safe:group-focus-visible/path:animate-[travel_3.6s_linear_infinite]"
-                      {@attach U.setStyle({
-                        offsetPath: `path("${item.route}")`,
+                      {@attach setStyle({
+                        "offset-path": `path("${item.route}")`,
                       })}
                       r="1.3"
                     />
@@ -352,8 +388,8 @@
       <ul class="divide-border border-border grid divide-y border-y">
         {#each audiences as audience (audience.title)}
           <li class="grid gap-1.5 py-5">
-            <h3 class={U.subHeading}>{t(audience.title)}</h3>
-            <p class={[U.bodyText, "max-w-prose"]}>{t(audience.body)}</p>
+            <h3 class={subHeading}>{t(audience.title)}</h3>
+            <p class={[bodyText, "max-w-prose"]}>{t(audience.body)}</p>
           </li>
         {/each}
       </ul>
@@ -377,7 +413,7 @@
             viewBox="0 0 32 24"
           >
             <path
-              d={ROUTE}
+              d={PLAYGROUND_ROUTE}
               opacity="0.14"
               stroke="currentColor"
               stroke-linecap="round"
@@ -391,17 +427,24 @@
           </svg>
         </div>
         <div class="grid content-center gap-2 p-4 sm:p-5">
-          {#each [["speed", t("Speed"), t("Speed")], ["baseRadiusPx", t("Size"), t("Target size")]] as const as [setting, label, thumbLabel] (setting)}
-            <Slider
-              {label}
-              onValueChange={(v) => {
-                demo[setting] = v;
-              }}
-              {setting}
-              {thumbLabel}
-              value={demo[setting]}
-            />
-          {/each}
+          <Slider
+            label={t("Speed")}
+            onValueChange={(next) => {
+              demo.speed = next;
+            }}
+            setting="speed"
+            thumbLabel={t("Speed")}
+            value={demo.speed}
+          />
+          <Slider
+            label={t("Size")}
+            onValueChange={(next) => {
+              demo.baseRadiusPx = next;
+            }}
+            setting="baseRadiusPx"
+            thumbLabel={t("Target size")}
+            value={demo.baseRadiusPx}
+          />
         </div>
       </div>
     </PageSection>
@@ -411,7 +454,7 @@
       class="short:scroll-mt-16 grid scroll-mt-36 gap-10"
       aria-labelledby="more-guides-heading"
     >
-      <h2 id="more-guides-heading" class={U.sectionHeading}>
+      <h2 id="more-guides-heading" class={sectionHeading}>
         {t("More guides")}
       </h2>
       <div class="grid gap-2 md:grid-cols-3">
@@ -419,7 +462,7 @@
           <a
             class={[
               "group/article bg-card hover:bg-fill-hover grid content-start gap-4 rounded-3xl p-2 pb-5 motion-safe:active:scale-99",
-              U.pressable,
+              pressable,
             ]}
             href={article.path}
           >
@@ -442,8 +485,8 @@
                 <span class="flex w-4/5 gap-1.5">
                   {#each article.lead.steps as step (step.drillId)}
                     <span
-                      class="bg-popover shadow-thumb grid h-16 min-w-0 basis-0 place-items-center rounded-2xl"
-                      {@attach U.setStyle({ flexGrow: String(step.minutes) })}
+                      class="bg-popover shadow-thumb grid h-16 min-w-0 grow-(--span) basis-0 place-items-center rounded-2xl"
+                      {@attach setStyle({ "--span": String(step.minutes) })}
                     >
                       <DrillIcon class="size-6" drillId={step.drillId} />
                     </span>
@@ -452,7 +495,7 @@
               {/if}
             </span>
             <span class="grid gap-2 px-3">
-              <h3 class={U.subHeading}>{t(article.heading)}</h3>
+              <h3 class={subHeading}>{t(article.heading)}</h3>
               <span
                 class="text-muted-foreground line-clamp-3 text-sm text-pretty"
               >
@@ -472,7 +515,7 @@
       )}
     >
       <ul class="divide-border border-border grid divide-y border-y">
-        {#each referenceLinks as ref (ref.url)}
+        {#each referenceItems as ref (ref.url)}
           <li>
             <a
               class="group/ref text-md flex items-start gap-4 py-4 transition-colors duration-160 ease-out"
@@ -482,9 +525,7 @@
             >
               <span class="grid flex-1 gap-0.5">
                 <span class="text-pretty">{t(ref.label)}</span>
-                <span class="text-muted-foreground text-xs">
-                  {new URL(ref.url).hostname.replace(/^www\./u, "")}
-                </span>
+                <span class="text-muted-foreground text-xs">{ref.host}</span>
               </span>
               <ArrowUpRightIcon
                 class="text-muted-foreground ease-spring group-hover/ref:text-foreground mt-0.5 size-4 shrink-0 transition-[translate,color] duration-260 group-hover/ref:translate-x-0.5 group-hover/ref:-translate-y-0.5 rtl:-scale-x-100"

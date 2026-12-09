@@ -1,40 +1,54 @@
 <script lang="ts">
   import { t } from "$lib/i18n/i18n.svelte";
-  import { play } from "cuelume";
+  import { cueNavigate } from "$lib/sound/sound.svelte";
   import type { Attachment } from "svelte/attachments";
   import { on } from "svelte/events";
 
-  import { pageWidth, prefersReducedMotion } from "../ui/styles";
+  import { prefersReducedMotion } from "../ui/browser";
+  import { pageWidth } from "../ui/styles";
 
   let { links }: { links: readonly { id: string; label: string }[] } = $props();
 
-  let activeId = $state<string | null>(null);
-  let indicator = $state<HTMLLIElement>();
-  let indicatorLeft = 0;
+  const JUMP_FALLBACK_MS = 180;
 
-  const placeIndicator = (link: HTMLElement | null, list: HTMLElement) => {
+  let activeId = $state<string | null>(null);
+  let indicatorLeft: number | null = null;
+
+  const placeIndicator = (
+    indicator: HTMLLIElement | null,
+    link: HTMLElement | null,
+    list: HTMLElement,
+    snap = false
+  ) => {
     if (!indicator) {
       return;
     }
 
     if (!link) {
       indicator.style.opacity = "0";
+      indicatorLeft = null;
 
       return;
     }
 
-    indicator.toggleAttribute("data-snap", indicator.style.opacity !== "1");
+    const { offsetLeft: left, offsetWidth: width } = link;
+    const listWidth = list.clientWidth;
+    const isInitial = snap || indicatorLeft === null;
+
+    indicator.toggleAttribute("data-snap", isInitial);
     list.dataset["direction"] =
-      link.offsetLeft >= indicatorLeft ? "right" : "left";
-    indicatorLeft = link.offsetLeft;
+      left >= (indicatorLeft ?? left) ? "right" : "left";
+    indicatorLeft = left;
     indicator.style.opacity = "1";
-    indicator.style.left = `${link.offsetLeft}px`;
-    indicator.style.right = `${list.clientWidth - link.offsetLeft - link.offsetWidth}px`;
+    indicator.style.left = `${left}px`;
+    indicator.style.right = `${listWidth - left - width}px`;
   };
 
   const followSections: Attachment<HTMLElement> = (list) => {
+    const indicator = list.querySelector<HTMLLIElement>("[data-indicator]");
     const visible: Record<string, boolean> = {};
     let jumpingTo: string | null = null;
+    let jumpTimer: number | undefined;
 
     const targets = links.flatMap(({ id }) => {
       const target = document.querySelector(`#${CSS.escape(id)}`);
@@ -42,17 +56,17 @@
       return target ? [target] : [];
     });
 
-    const show = (id: string | null) => {
+    const linkFor = (id: string | null) =>
+      id === null
+        ? null
+        : list.querySelector<HTMLElement>(`a[href="#${CSS.escape(id)}"]`);
+
+    const show = (id: string | null, snap = false) => {
       activeId = id;
+      const link = linkFor(activeId);
+      placeIndicator(indicator, link, list, snap);
 
-      const link =
-        activeId === null
-          ? null
-          : list.querySelector<HTMLElement>(`a[href="#${activeId}"]`);
-
-      placeIndicator(link, list);
-
-      if (link) {
+      if (link && !snap) {
         list.scrollTo({
           behavior: prefersReducedMotion() ? "auto" : "smooth",
           left: link.offsetLeft - list.clientWidth / 2 + link.offsetWidth / 2,
@@ -79,6 +93,13 @@
       );
     };
 
+    const settle = () => {
+      window.clearTimeout(jumpTimer);
+      jumpTimer = undefined;
+      jumpingTo = null;
+      update();
+    };
+
     const jump = (event: MouseEvent) => {
       const link =
         event.target instanceof Element
@@ -94,21 +115,15 @@
       const to = links.findIndex(({ id }) => id === jumpingTo);
 
       if (from !== to) {
-        play("navigate", {
-          direction: to < from ? "back" : "forward",
-          emphasis: "subtle",
-        });
+        cueNavigate(to >= from);
       }
 
       show(jumpingTo);
+      window.clearTimeout(jumpTimer);
+      jumpTimer = window.setTimeout(settle, JUMP_FALLBACK_MS);
     };
 
-    const settle = () => {
-      jumpingTo = null;
-      update();
-    };
-
-    const observer = new IntersectionObserver(
+    const intersectionObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           visible[entry.target.id] = entry.isIntersecting;
@@ -120,17 +135,37 @@
     );
 
     for (const target of targets) {
-      observer.observe(target);
+      intersectionObserver.observe(target);
     }
 
-    const stops = [on(list, "click", jump), on(window, "scrollend", settle)];
+    const resizeObserver = new ResizeObserver(() => {
+      if (activeId !== null) {
+        placeIndicator(indicator, linkFor(activeId), list, true);
+      }
+    });
+
+    resizeObserver.observe(list);
+
+    const stops = [
+      on(list, "click", jump),
+      on(window, "scroll", () => {
+        if (jumpingTo !== null) {
+          window.clearTimeout(jumpTimer);
+          jumpTimer = undefined;
+        }
+      }),
+      on(window, "scrollend", settle),
+    ];
 
     return () => {
+      window.clearTimeout(jumpTimer);
+
       for (const stop of stops) {
         stop();
       }
 
-      observer.disconnect();
+      intersectionObserver.disconnect();
+      resizeObserver.disconnect();
     };
   };
 </script>
@@ -151,9 +186,9 @@
       {@attach followSections}
     >
       <li
-        bind:this={indicator}
         class="bg-primary stretch-indicator pointer-events-none absolute top-2.5 h-9 rounded-full opacity-0 pointer-coarse:h-11"
         aria-hidden="true"
+        data-indicator
       ></li>
       {#each links as link (link.id)}
         <li class="snap-start">

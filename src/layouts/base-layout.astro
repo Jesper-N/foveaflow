@@ -3,7 +3,12 @@ import "../styles/global.css";
 import { siteMetadata } from "$lib/content/content";
 import { inlineScriptHash } from "$lib/csp";
 import { localeBootScript } from "$lib/i18n/boot-script";
-import { absoluteUrl, getSiteOrigin, robotsMeta } from "$lib/seo/head";
+import {
+  absoluteUrl,
+  getSiteOrigin,
+  robotsMeta,
+  serializeJsonLd,
+} from "$lib/seo/head";
 import type { StructuredData } from "$lib/seo/head";
 import { createInitialModeExpression } from "mode-watcher";
 
@@ -109,7 +114,7 @@ const ogMeta = [
         is:inline
         type="application/ld+json"
         data-seo-structured-data
-        set:html={JSON.stringify(structuredData)}
+        set:html={serializeJsonLd(structuredData)}
       />
     )}
     <title>{title}</title>

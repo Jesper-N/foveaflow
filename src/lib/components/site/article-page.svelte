@@ -8,7 +8,14 @@
   import DrillIcon from "../icons/drill-icon.svelte";
   import DrillPreview from "../icons/drill-preview.svelte";
   import BrandMark from "../ui/brand-mark.svelte";
-  import * as U from "../ui/styles";
+  import { setStyle } from "../ui/browser";
+  import {
+    bodyText,
+    buttonClass,
+    pageWidth,
+    sectionGap,
+    textLink,
+  } from "../ui/styles";
   import PageCta from "./page-cta.svelte";
   import PageHero from "./page-hero.svelte";
   import PageSection from "./page-section.svelte";
@@ -18,8 +25,8 @@
 
   let { page }: { page: ContentPage } = $props();
 
-  const cell = "px-3 py-3 sm:px-5 sm:py-4 align-top text-start";
-  let exploring = $state<number | null>(null);
+  const cellClass = "px-3 py-3 sm:px-5 sm:py-4 align-top text-start";
+  let activeStepIndex = $state<number | null>(null);
 
   let contents = $derived(
     page.sections.map(({ id, heading }) => ({ id, label: heading }))
@@ -34,7 +41,7 @@
             { label: page.kicker },
           ],
           cta: page.primaryCta,
-          gap: [U.sectionGap, "pt-12 lg:pt-16"],
+          gap: [sectionGap, "pt-12 lg:pt-16"],
           lead: page.lead,
         }
       : {
@@ -52,11 +59,11 @@
 
 {#snippet articleActions()}
   {#if page.kind === "article"}
-    <a class={U.buttonClass("primary", "lg")} href={page.primaryCta.href}>
+    <a class={buttonClass("primary", "lg")} href={page.primaryCta.href}>
       {t(page.primaryCta.label)}
     </a>
     {#if page.secondaryCta}
-      <a class={U.buttonClass("secondary", "lg")} href={page.secondaryCta.href}>
+      <a class={buttonClass("secondary", "lg")} href={page.secondaryCta.href}>
         {t(page.secondaryCta.label)}
       </a>
     {/if}
@@ -91,13 +98,16 @@
             <thead>
               <tr>
                 <th
-                  class={[cell, "text-muted-foreground text-xs font-medium"]}
+                  class={[
+                    cellClass,
+                    "text-muted-foreground text-xs font-medium",
+                  ]}
                   scope="col"
                 >
                   {t("Feature")}
                 </th>
                 <th
-                  class={[cell, "bg-fill rounded-t-3xl font-semibold"]}
+                  class={[cellClass, "bg-fill rounded-t-3xl font-semibold"]}
                   scope="col"
                 >
                   <span class="flex items-center gap-2">
@@ -106,7 +116,7 @@
                   </span>
                 </th>
                 <th
-                  class={[cell, "text-muted-foreground font-medium"]}
+                  class={[cellClass, "text-muted-foreground font-medium"]}
                   scope="col"
                 >
                   {alternative}
@@ -118,7 +128,7 @@
                 <tr class="group/row">
                   <th
                     class={[
-                      cell,
+                      cellClass,
                       "group-not-last/row:border-border font-medium group-not-last/row:border-b",
                     ]}
                     scope="row"
@@ -127,7 +137,7 @@
                   </th>
                   <td
                     class={[
-                      cell,
+                      cellClass,
                       "bg-fill group-not-last/row:border-border text-pretty group-not-last/row:border-b group-last/row:rounded-b-3xl",
                     ]}
                   >
@@ -135,7 +145,7 @@
                   </td>
                   <td
                     class={[
-                      cell,
+                      cellClass,
                       "text-muted-foreground group-not-last/row:border-border text-pretty group-not-last/row:border-b",
                     ]}
                   >
@@ -154,7 +164,7 @@
             >{formatDate(page.lastModified)}</time
           >.
           <a
-            class={[U.textLink, "inline-flex items-center gap-0.5"]}
+            class={[textLink, "inline-flex items-center gap-0.5"]}
             href={source.href}
             rel="noopener noreferrer"
             target="_blank"
@@ -169,17 +179,21 @@
       </section>
     {:else if pageUi.lead.kind === "routine"}
       {const { steps } = $derived(pageUi.lead)}
-      {const total = $derived(steps.reduce((sum, s) => sum + s.minutes, 0))}
+      {const totalMinutes = $derived(
+        steps.reduce((sum, step) => sum + step.minutes, 0)
+      )}
       <nav aria-label={t("Choose a drill")}>
         <div class="bg-card grid gap-2 rounded-4xl p-2">
           <ol class="flex h-14 gap-1.5 sm:h-60">
-            {#each steps as step, i (step.drillId)}
+            {#each steps as step, index (step.drillId)}
               <li
                 class={[
-                  "bg-canvas relative grid min-w-0 basis-0 place-items-center overflow-hidden rounded-2xl transition-opacity duration-300 ease-out sm:rounded-3xl",
-                  exploring !== null && exploring !== i && "opacity-50",
+                  "bg-canvas relative grid min-w-0 grow-(--span) basis-0 place-items-center overflow-hidden rounded-2xl transition-opacity duration-300 ease-out sm:rounded-3xl",
+                  activeStepIndex !== null &&
+                    activeStepIndex !== index &&
+                    "opacity-50",
                 ]}
-                {@attach U.setStyle({ flexGrow: String(step.minutes) })}
+                {@attach setStyle({ "--span": String(step.minutes) })}
               >
                 <a
                   class="absolute inset-0 flex items-center justify-center rounded-[inherit] outline-offset-2"
@@ -187,16 +201,16 @@
                     step.minutes
                   )}"
                   href={mainRouteForDrill(step.drillId).path}
-                  onblur={() => (exploring = null)}
-                  onfocus={() => (exploring = i)}
-                  onpointerenter={() => (exploring = i)}
-                  onpointerleave={() => (exploring = null)}
+                  onblur={() => (activeStepIndex = null)}
+                  onfocus={() => (activeStepIndex = index)}
+                  onpointerenter={() => (activeStepIndex = index)}
+                  onpointerleave={() => (activeStepIndex = null)}
                 >
                   <DrillPreview
                     class="size-full max-sm:hidden"
                     backdrop="fovea"
                     drillId={step.drillId}
-                    playing={exploring === i}
+                    playing={activeStepIndex === index}
                   />
                   <span
                     class="sm:bg-popover/90 sm:shadow-thumb flex h-7 items-center gap-1.5 rounded-full text-xs font-medium whitespace-nowrap tabular-nums sm:absolute sm:inset-s-2 sm:top-2 sm:ps-1.5 sm:pe-2.5 sm:backdrop-blur-md"
@@ -216,7 +230,7 @@
             aria-hidden="true"
           >
             <span>{formatMinutes(0)}</span>
-            <span>{formatMinutes(total)}</span>
+            <span>{formatMinutes(totalMinutes)}</span>
           </div>
         </div>
       </nav>
@@ -224,11 +238,11 @@
   </PageHero>
 
   <SectionNav links={contents} />
-  <div class={[U.pageWidth, pageUi.gap]}>
+  <div class={[pageWidth, pageUi.gap]}>
     {#each page.sections as section (section.id)}
       <PageSection id={section.id} heading={t(section.heading)}>
         {#each section.body ?? [] as paragraph (paragraph)}
-          <p class={[U.bodyText, "max-w-prose"]}>{t(paragraph)}</p>
+          <p class={[bodyText, "max-w-prose"]}>{t(paragraph)}</p>
         {/each}
         {#if section.orderedList}
           <StepList steps={section.orderedList} />
@@ -251,7 +265,7 @@
             {#each section.links as link (link.url)}
               <li>
                 <a
-                  class={U.textLink}
+                  class={textLink}
                   href={link.url}
                   rel="noopener noreferrer"
                   target="_blank"

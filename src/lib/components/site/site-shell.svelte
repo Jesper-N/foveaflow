@@ -7,7 +7,7 @@
   } from "$lib/content/content";
   import { t } from "$lib/i18n/i18n.svelte";
   import { cueToggle, sound } from "$lib/sound/sound.svelte";
-  import { drills } from "$lib/trainer/settings/settings";
+  import { drills, themeColors } from "$lib/trainer/settings/settings";
   import {
     MonitorIcon,
     MoonIcon,
@@ -22,8 +22,9 @@
 
   import DrillIcon from "../icons/drill-icon.svelte";
   import BrandMark from "../ui/brand-mark.svelte";
+  import { selectTheme, startAgentBridge, themeOptions } from "../ui/browser";
   import Select from "../ui/select.svelte";
-  import * as U from "../ui/styles";
+  import { buttonClass, pageWidth, pillLink, pressable } from "../ui/styles";
   import TooltipGroup from "../ui/tooltip-group.svelte";
 
   let { path, children }: { path: string; children: Snippet } = $props();
@@ -42,26 +43,27 @@
     label: name,
   }));
 
-  const footerLink =
+  const footerLinkClass =
     "flex items-center gap-2.5 text-md text-muted-foreground transition-colors duration-160 ease-out hover:text-foreground aria-[current=page]:text-foreground";
 
   const themeIcons = new Map<string, typeof SunIcon>([
     ["dark", MoonIcon],
     ["light", SunIcon],
+    ["system", MonitorIcon],
   ]);
 
   let themeGroups = $derived([
     {
-      options: U.themeOptions.map((o) => ({
-        label: t(o.label),
-        value: o.value,
+      options: themeOptions.map((option) => ({
+        label: t(option.label),
+        value: option.value,
       })),
     },
   ]);
 
   onMount(() => {
     sound.start();
-    U.startAgentBridge();
+    startAgentBridge();
   });
 </script>
 
@@ -70,10 +72,7 @@
   <Icon class="size-4" aria-hidden="true" />
 {/snippet}
 
-<ModeWatcher
-  disableHeadScriptInjection
-  themeColors={{ dark: "#111111", light: "#f4f4f5" }}
-/>
+<ModeWatcher disableHeadScriptInjection {themeColors} />
 <a
   class="bg-primary text-md text-primary-foreground fixed inset-s-4 top-3 z-20 -translate-y-20 rounded-full px-4 py-2 font-medium focus-visible:translate-y-0"
   href="#content"
@@ -85,7 +84,7 @@
   <header
     class="bg-background short:static sticky top-0 z-10 shadow-[0_1px_0_var(--background)] [view-transition-name:site-header]"
   >
-    <div class={[U.pageWidth, "flex h-16 items-center gap-1"]}>
+    <div class={[pageWidth, "flex h-16 items-center gap-1"]}>
       <a
         class="text-md me-auto flex items-center gap-2.5 rounded-full font-medium"
         href="/"
@@ -95,9 +94,9 @@
       </a>
       <nav class="flex items-center gap-1" aria-label={t("Page navigation")}>
         {#if path !== "/guide/"}
-          <a class={U.pillLink} href="/guide/">{t("Guide")}</a>
+          <a class={pillLink} href="/guide/">{t("Guide")}</a>
         {/if}
-        <a class={U.buttonClass("secondary", "md")} href="/">
+        <a class={buttonClass("secondary", "md")} href="/">
           {t("Open FoveaFlow")}
         </a>
       </nav>
@@ -109,7 +108,7 @@
           hideLabel
           icon={themeIcon}
           label={t("Theme")}
-          onValueChange={U.selectTheme}
+          onValueChange={selectTheme}
           tip={t("Theme")}
           value={userPrefersMode.current}
         >
@@ -120,7 +119,7 @@
         <Toggle
           class={[
             "text-muted-foreground hover:bg-fill hover:text-foreground inline-flex h-9 items-center rounded-full px-2.5 pointer-coarse:h-11",
-            U.pressable,
+            pressable,
           ]}
           aria-label={t("Sound")}
           data-tip={t("Sound")}
@@ -140,7 +139,7 @@
     {@render children()}
   </main>
 
-  <footer class={[U.pageWidth, "mt-24 pb-6 lg:mt-32"]}>
+  <footer class={[pageWidth, "mt-24 pb-6 lg:mt-32"]}>
     <div
       class="border-border grid grid-cols-2 gap-x-6 gap-y-10 border-t pt-12 pb-10 md:grid-cols-[minmax(0,1fr)_auto_auto] md:gap-16"
     >
@@ -160,7 +159,7 @@
         <h2 id="footer-drills" class="text-xs font-medium">{t("Drills")}</h2>
         {#each drillLinks as link (link.id)}
           <a
-            class={footerLink}
+            class={footerLinkClass}
             aria-current={path === link.href ? "page" : undefined}
             href={link.href}
           >
@@ -175,7 +174,7 @@
         </h2>
         {#each footerLinks as link (link.href)}
           <a
-            class={footerLink}
+            class={footerLinkClass}
             aria-current={path === link.href ? "page" : undefined}
             href={link.href}
           >

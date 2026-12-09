@@ -1,10 +1,10 @@
 <script lang="ts">
+  import { languageState, t } from "$lib/i18n/i18n.svelte";
   import {
+    getLanguageOption,
     isAppLocale,
     languageOptions,
-    languageState,
-    t,
-  } from "$lib/i18n/i18n.svelte";
+  } from "$lib/i18n/locales";
   import { LanguagesIcon } from "@lucide/svelte";
   import { onMount } from "svelte";
 
@@ -50,8 +50,7 @@
       </span>
     {:else}
       <span class="truncate">
-        {languageOptions.find((o) => o.locale === languageState.locale)
-          ?.nativeLabel}
+        {getLanguageOption(languageState.locale).nativeLabel}
       </span>
     {/if}
   {/snippet}

@@ -1,14 +1,30 @@
 ---
 import NoscriptFallback from "$lib/components/site/noscript-fallback.astro";
 import TrainerApp from "$lib/components/trainer/trainer-app.svelte";
-import { siteMetadata } from "$lib/content/content";
+import {
+  indexableDrillRoutes,
+  medicalDisclaimer,
+  siteMetadata,
+} from "$lib/content/content";
 import { inlineScriptHash } from "$lib/csp";
 import { getSiteOrigin, homeStructuredData } from "$lib/seo/head";
 
 import BaseLayout from "../layouts/base-layout.astro";
 
+const routeEntries: readonly (readonly [string, string])[] = [
+  ["guide", "/guide/"],
+  ...indexableDrillRoutes.map((route): readonly [string, string] => [
+    route.slug,
+    route.path,
+  ]),
+];
+
+const publicRoutes = Object.fromEntries(
+  routeEntries.toSorted(([left], [right]) => left.localeCompare(right))
+);
+
 const agentToolsScript = `(() => {
-  const routes = { guide: "/guide/", "lilac-chaser": "/lilac-chaser/", "multiple-distractions": "/multiple-distractions/", "reaction-jumps": "/reaction-jumps/", "smooth-pursuit": "/smooth-pursuit/" };
+  const routes = ${JSON.stringify(publicRoutes)};
   const mc = document.modelContext ?? navigator.modelContext;
   if (!mc?.registerTool) return;
   const reg = (t) => { try { mc.registerTool(t); } catch (e) { if (!(e instanceof DOMException && e.name === "InvalidStateError")) throw e; } };
@@ -23,7 +39,7 @@ const agentToolsScript = `(() => {
     name: "get_foveaflow_resources", title: "Get FoveaFlow Resources",
     description: "Return public FoveaFlow discovery, documentation, and safety resources.",
     inputSchema: { type: "object", additionalProperties: false, properties: {} },
-    execute: () => ({ content: [{ type: "json", json: { app: url("/"), guide: url("/guide/"), llms: url("/llms.txt"), note: "FoveaFlow is practice software, not medical advice, diagnosis, treatment, vision therapy, or a medical device.", sitemap: url("/sitemap.xml") } }] }),
+    execute: () => ({ content: [{ type: "json", json: { app: url("/"), guide: url("/guide/"), llms: url("/llms.txt"), note: ${JSON.stringify(medicalDisclaimer)}, sitemap: url("/sitemap.xml") } }] }),
   });
 })();`;
 

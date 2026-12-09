@@ -3,80 +3,116 @@ import path from "node:path";
 
 import { Glob } from "bun";
 
-const DIST = "dist";
+const DIST_DIR = "dist";
 
-const ISLAND_RE =
+const ISLAND_URL_RE =
   /\s(?:component|renderer)-url="(?<url>\/_astro\/[^"]+\.js)"/gu;
 
-const IMPORT_RE = /import\s*(?:[^"';]*from\s*)?"(?<spec>\.\/[^"]+)";?/guy;
-const cache = new Map<string, string[]>();
+const STATIC_IMPORT_RE =
+  /import\s*(?:[^"';]*from\s*)?"(?<spec>\.\/[^"]+)";?/guy;
 
-const importsOf = (url: string) => {
-  let list = cache.get(url);
+const touchChunkName = readdirSync(path.join(DIST_DIR, "_astro")).find((name) =>
+  /^sheet-presentation\.[\w-]+\.js$/u.test(name)
+);
 
-  if (!list) {
-    const code = readFileSync(path.join(DIST, url), "utf-8");
+const touchImportToken =
+  touchChunkName === undefined ? null : `./${touchChunkName}`;
 
-    const body = code.startsWith("const __vite__mapDeps=")
-      ? code.slice(code.indexOf("\n") + 1)
-      : code;
+interface ModuleInfo {
+  readonly imports: readonly string[];
+  readonly referencesTouchChunk: boolean;
+}
 
-    list = [...body.matchAll(IMPORT_RE)].map(({ groups }) =>
-      path.posix.join(path.posix.dirname(url), groups?.["spec"] ?? "")
-    );
-    cache.set(url, list);
+const moduleCache = new Map<string, ModuleInfo>();
+
+const readModuleInfo = (url: string): ModuleInfo => {
+  const cached = moduleCache.get(url);
+
+  if (cached) {
+    return cached;
   }
 
-  return list;
+  const code = readFileSync(path.join(DIST_DIR, url), "utf-8");
+
+  const body = code.startsWith("const __vite__mapDeps=")
+    ? code.slice(code.indexOf("\n") + 1)
+    : code;
+
+  const imports = [...body.matchAll(STATIC_IMPORT_RE)].map(({ groups }) =>
+    path.posix.join(path.posix.dirname(url), groups?.["spec"] ?? "")
+  );
+
+  const info: ModuleInfo = {
+    imports,
+    referencesTouchChunk:
+      touchImportToken !== null && code.includes(touchImportToken),
+  };
+
+  moduleCache.set(url, info);
+
+  return info;
 };
 
-const collect = (urls: string[], seen = new Set<string>()) => {
+const collectModules = (
+  urls: readonly string[],
+  seen = new Set<string>()
+): Set<string> => {
   for (const url of urls) {
     if (!seen.has(url)) {
       seen.add(url);
-      collect(importsOf(url), seen);
+      collectModules(readModuleInfo(url).imports, seen);
     }
   }
 
   return seen;
 };
 
-const touchChunk = readdirSync(path.join(DIST, "_astro")).find((n) =>
-  /^sheet-presentation\.[\w-]+\.js$/u.test(n)
-);
+const touchModules =
+  touchChunkName === undefined
+    ? []
+    : [...collectModules([`/_astro/${touchChunkName}`])];
 
-const preload = (u: string, media = "") =>
-  `<link rel="modulepreload" href="${u}"${media}>`;
+const preloadTag = (url: string, media = "") =>
+  `<link rel="modulepreload" href="${url}"${media}>`;
 
-let pages = 0;
+let updatedPages = 0;
 
-for (const rel of new Glob("**/*.html").scanSync(DIST)) {
-  const file = path.join(DIST, rel);
-  const html = readFileSync(file, "utf-8");
+for (const relativePath of new Glob("**/*.html").scanSync(DIST_DIR)) {
+  const filePath = path.join(DIST_DIR, relativePath);
+  const html = readFileSync(filePath, "utf-8");
 
-  const roots = [...html.matchAll(ISLAND_RE)].map(
+  const rootUrls = [...html.matchAll(ISLAND_URL_RE)].map(
     ({ groups }) => groups?.["url"] ?? ""
   );
 
-  if (roots.length === 0) {
+  if (rootUrls.length === 0) {
     continue;
   }
 
-  const mods = collect(roots);
+  const startupModules = collectModules(rootUrls);
 
-  const touch =
-    touchChunk !== undefined &&
-    [...mods].some((u) =>
-      readFileSync(path.join(DIST, u), "utf-8").includes(`./${touchChunk}`)
-    )
-      ? [...collect([`/_astro/${touchChunk}`])].flatMap((u) =>
-          mods.has(u) ? [] : [preload(u, ' media="(pointer: coarse)"')]
-        )
-      : [];
+  const needsTouchChunk =
+    touchChunkName !== undefined &&
+    [...startupModules].some((url) => readModuleInfo(url).referencesTouchChunk);
 
-  const tags = [...[...mods].map((u) => preload(u)), ...touch].join("");
-  writeFileSync(file, html.replace("</head>", `${tags}</head>`));
-  pages += 1;
+  const touchTags = needsTouchChunk
+    ? touchModules.flatMap((url) =>
+        startupModules.has(url)
+          ? []
+          : [preloadTag(url, ' media="(pointer: coarse)"')]
+      )
+    : [];
+
+  const tags = [
+    ...[...startupModules].map((url) => preloadTag(url)),
+    ...touchTags,
+  ].join("");
+
+  writeFileSync(
+    filePath,
+    html.replace("</head>", () => `${tags}</head>`)
+  );
+  updatedPages += 1;
 }
 
-process.stdout.write(`Added module preloads to ${pages} page(s).\n`);
+process.stdout.write(`Added module preloads to ${updatedPages} page(s).\n`);

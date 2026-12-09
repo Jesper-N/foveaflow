@@ -1,224 +1,289 @@
 import { TAU, itemAt, positiveModulo, putPoint } from "./core";
 import type { PatternBounds, TargetFrame } from "./core";
 
-type Pt = [number, number];
+type CurveSample = (
+  angle: number,
+  bounds: PatternBounds
+) => readonly [number, number];
 
-type Curve = readonly [number, (a: number, b: PatternBounds) => Pt];
+interface CurveSpec {
+  readonly segments: number;
+  readonly sample: CurveSample;
+}
 
 const curves = {
-  clover: [
-    160,
-    (a, b) => {
-      const r = 0.58 + 0.3 * Math.cos(a * 4);
+  clover: {
+    sample: (angle, bounds) => {
+      const scale = 0.58 + 0.3 * Math.cos(angle * 4);
 
       return [
-        b.centerX + Math.cos(a) * b.radiusX * r,
-        b.centerY + Math.sin(a) * b.radiusY * r,
+        bounds.centerX + Math.cos(angle) * bounds.radiusX * scale,
+        bounds.centerY + Math.sin(angle) * bounds.radiusY * scale,
       ];
     },
-  ],
-  ellipse: [
-    160,
-    (a, b) => [
-      b.centerX + Math.cos(a) * b.radiusX,
-      b.centerY + Math.sin(a) * b.radiusY,
+    segments: 160,
+  },
+  ellipse: {
+    sample: (angle, bounds) => [
+      bounds.centerX + Math.cos(angle) * bounds.radiusX,
+      bounds.centerY + Math.sin(angle) * bounds.radiusY,
     ],
-  ],
-  figureEight: [
-    180,
-    (a, b) => [
-      b.centerX + Math.sin(a) * b.radiusX,
-      b.centerY + Math.sin(a * 2) * b.radiusY * 0.72,
+    segments: 160,
+  },
+  figureEight: {
+    sample: (angle, bounds) => [
+      bounds.centerX + Math.sin(angle) * bounds.radiusX,
+      bounds.centerY + Math.sin(angle * 2) * bounds.radiusY * 0.72,
     ],
-  ],
-  hourglass: [
-    160,
-    (a, b) => {
-      const v = Math.sin(a);
+    segments: 180,
+  },
+  hourglass: {
+    sample: (angle, bounds) => {
+      const vertical = Math.sin(angle);
 
       return [
-        b.centerX + Math.sin(a * 2) * b.radiusX * (0.22 + 0.74 * Math.abs(v)),
-        b.centerY + v * b.radiusY,
+        bounds.centerX +
+          Math.sin(angle * 2) *
+            bounds.radiusX *
+            (0.22 + 0.74 * Math.abs(vertical)),
+        bounds.centerY + vertical * bounds.radiusY,
       ];
     },
-  ],
-  lissajous: [
-    180,
-    (a, b) => [
-      b.centerX + Math.sin(a * 3 + Math.PI / 2) * b.radiusX,
-      b.centerY + Math.sin(a * 2) * b.radiusY,
+    segments: 160,
+  },
+  lissajous: {
+    sample: (angle, bounds) => [
+      bounds.centerX + Math.sin(angle * 3 + Math.PI / 2) * bounds.radiusX,
+      bounds.centerY + Math.sin(angle * 2) * bounds.radiusY,
     ],
-  ],
-  wave: [
-    120,
-    (a, b) => [
-      b.centerX + Math.cos(a) * b.radiusX,
-      b.centerY + Math.sin(a * 3) * b.radiusY * 0.42,
+    segments: 180,
+  },
+  wave: {
+    sample: (angle, bounds) => [
+      bounds.centerX + Math.cos(angle) * bounds.radiusX,
+      bounds.centerY + Math.sin(angle * 3) * bounds.radiusY * 0.42,
     ],
-  ],
-} as const satisfies Record<string, Curve>;
+    segments: 120,
+  },
+} as const satisfies Record<string, CurveSpec>;
 
-const polys = {
+const polygons = {
   cornerTour: [0, 0, 0.82, 0.18, 1, 1, 0.18, 0.82],
   diamondLoop: [0.5, 0, 1, 0.5, 0.5, 1, 0, 0.5],
   perimeterLoop: [0, 0, 1, 0, 1, 1, 0, 1],
-  stairStep: Array.from({ length: 20 }, (_, i) => [
-    (Math.floor(i / 4) % 5) / 4,
-    (i % 4) / 3,
+  stairStep: Array.from({ length: 20 }, (_, index) => [
+    (Math.floor(index / 4) % 5) / 4,
+    (index % 4) / 3,
   ]).flat(),
   zigZag: [0, 0, 1, 0.25, 0, 0.5, 1, 0.75, 0, 1],
 } as const satisfies Record<string, readonly number[]>;
 
 type CurveId = keyof typeof curves;
 
-export type PathPatternId = CurveId | keyof typeof polys;
+export type PathPatternId = CurveId | keyof typeof polygons;
 
 const isCurve = (id: PathPatternId): id is CurveId => Object.hasOwn(curves, id);
 
 export const isPathPattern = (id: string): id is PathPatternId =>
-  Object.hasOwn(curves, id) || Object.hasOwn(polys, id);
+  Object.hasOwn(curves, id) || Object.hasOwn(polygons, id);
 
-interface BuiltPath {
-  key: string;
-  pts: Pt[];
-  lens: number[];
-  cum: number[];
-  total: number;
+interface RoundedBox {
+  readonly left: number;
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
 }
 
-const buildPath = (id: PathPatternId, key: string, b: PatternBounds) => {
-  const pts: Pt[] = [];
+interface BuiltPath {
+  readonly box: RoundedBox | null;
+  readonly xs: Float64Array;
+  readonly ys: Float64Array;
+  readonly lengths: Float64Array;
+  readonly cumulative: Float64Array;
+  readonly totalLength: number;
+}
 
+const sameRoundedBox = (a: RoundedBox | null, b: RoundedBox) =>
+  a !== null &&
+  a.left === b.left &&
+  a.top === b.top &&
+  a.right === b.right &&
+  a.bottom === b.bottom;
+
+const fillVertices = (id: PathPatternId, bounds: PatternBounds) => {
   if (isCurve(id)) {
-    const [n, fn] = curves[id];
+    const { segments, sample } = curves[id];
+    const xs = new Float64Array(segments + 1);
+    const ys = new Float64Array(segments + 1);
 
-    for (let i = 0; i <= n; i += 1) {
-      pts.push(fn((i / n) * TAU, b));
-    }
-  } else {
-    const coords = polys[id];
-
-    for (let i = 0; i < coords.length; i += 2) {
-      pts.push([
-        b.left + itemAt(coords, i) * b.width,
-        b.top + itemAt(coords, i + 1) * b.height,
-      ]);
+    for (let index = 0; index <= segments; index += 1) {
+      const [x, y] = sample((index / segments) * TAU, bounds);
+      xs[index] = x;
+      ys[index] = y;
     }
 
-    pts.push(itemAt(pts, 0));
+    return { xs, ys };
   }
 
-  const lens: number[] = [];
-  const cum = [0];
-  let total = 0;
+  const coords = polygons[id];
+  const vertexCount = coords.length / 2;
+  const xs = new Float64Array(vertexCount + 1);
+  const ys = new Float64Array(vertexCount + 1);
 
-  for (let i = 0; i < pts.length - 1; i += 1) {
-    const [ax, ay] = itemAt(pts, i);
-    const [bx, by] = itemAt(pts, i + 1);
-    const len = Math.hypot(bx - ax, by - ay);
-    lens.push(len);
-    total += len;
-    cum.push(total);
+  for (let index = 0; index < vertexCount; index += 1) {
+    xs[index] = bounds.left + itemAt(coords, index * 2) * bounds.width;
+    ys[index] = bounds.top + itemAt(coords, index * 2 + 1) * bounds.height;
   }
 
-  return { cum, key, lens, pts, total };
+  xs[vertexCount] = itemAt(xs, 0);
+  ys[vertexCount] = itemAt(ys, 0);
+
+  return { xs, ys };
 };
 
-const resizeOffset = (
-  prev: BuiltPath,
+const buildPath = (
+  id: PathPatternId,
+  box: RoundedBox,
+  bounds: PatternBounds
+): BuiltPath => {
+  const { xs, ys } = fillVertices(id, bounds);
+  const segmentCount = xs.length - 1;
+  const lengths = new Float64Array(segmentCount);
+  const cumulative = new Float64Array(segmentCount + 1);
+  let totalLength = 0;
+
+  for (let index = 0; index < segmentCount; index += 1) {
+    const segmentLength = Math.hypot(
+      itemAt(xs, index + 1) - itemAt(xs, index),
+      itemAt(ys, index + 1) - itemAt(ys, index)
+    );
+
+    lengths[index] = segmentLength;
+    totalLength += segmentLength;
+    cumulative[index + 1] = totalLength;
+  }
+
+  return { box, cumulative, lengths, totalLength, xs, ys };
+};
+
+const preserveLapOnResize = (
+  previous: BuiltPath,
   next: BuiltPath,
-  travel: number,
-  off: number
+  travelPx: number,
+  offsetPx: number
 ) => {
-  if (prev.total <= 0 || next.total <= 0) {
+  if (previous.totalLength <= 0 || next.totalLength <= 0) {
     return 0;
   }
 
-  const pt = travel + off;
-  let rem = positiveModulo(pt, prev.total);
-  let nextLap = 0;
+  const position = travelPx + offsetPx;
+  let remaining = positiveModulo(position, previous.totalLength);
+  let mappedLap = 0;
 
-  for (let i = 0; i < prev.lens.length; i += 1) {
-    const pl = itemAt(prev.lens, i);
-    const nl = itemAt(next.lens, i);
+  for (let index = 0; index < previous.lengths.length; index += 1) {
+    const prevLength = itemAt(previous.lengths, index);
+    const nextLength = itemAt(next.lengths, index);
 
-    if (rem <= pl) {
-      nextLap += pl <= 0 ? 0 : nl * (rem / pl);
+    if (remaining <= prevLength) {
+      mappedLap += prevLength <= 0 ? 0 : nextLength * (remaining / prevLength);
       break;
     }
 
-    rem -= pl;
-    nextLap += nl;
+    remaining -= prevLength;
+    mappedLap += nextLength;
   }
 
-  return Math.floor(pt / prev.total) * next.total + nextLap - travel;
+  return (
+    Math.floor(position / previous.totalLength) * next.totalLength +
+    mappedLap -
+    travelPx
+  );
 };
 
 const samplePath = (
   frames: TargetFrame[],
   path: BuiltPath,
-  travel: number,
-  r: number
+  travelPx: number,
+  radiusPx: number
 ) => {
-  if (path.total <= 0) {
-    const [x, y] = itemAt(path.pts, 0);
-
-    return putPoint(frames, x, y, r);
+  if (path.totalLength <= 0) {
+    return putPoint(frames, itemAt(path.xs, 0), itemAt(path.ys, 0), radiusPx);
   }
 
-  const d = positiveModulo(travel, path.total);
-  let lo = 0;
-  let hi = path.lens.length - 1;
+  const distance = positiveModulo(travelPx, path.totalLength);
+  let low = 0;
+  let high = path.lengths.length - 1;
 
-  while (lo < hi) {
-    const mid = Math.floor((lo + hi) / 2);
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
 
-    if (d <= itemAt(path.cum, mid + 1)) {
-      hi = mid;
+    if (distance <= itemAt(path.cumulative, mid + 1)) {
+      high = mid;
     } else {
-      lo = mid + 1;
+      low = mid + 1;
     }
   }
 
-  const len = itemAt(path.lens, lo);
-  const p = len <= 0 ? 0 : (d - itemAt(path.cum, lo)) / len;
-  const [ax, ay] = itemAt(path.pts, lo);
-  const [bx, by] = itemAt(path.pts, lo + 1);
+  const segmentLength = itemAt(path.lengths, low);
 
-  return putPoint(frames, ax + (bx - ax) * p, ay + (by - ay) * p, r);
+  const progress =
+    segmentLength <= 0
+      ? 0
+      : (distance - itemAt(path.cumulative, low)) / segmentLength;
+
+  const startX = itemAt(path.xs, low);
+  const startY = itemAt(path.ys, low);
+
+  return putPoint(
+    frames,
+    startX + (itemAt(path.xs, low + 1) - startX) * progress,
+    startY + (itemAt(path.ys, low + 1) - startY) * progress,
+    radiusPx
+  );
 };
 
 const EMPTY_PATH: BuiltPath = {
-  cum: [0],
-  key: "",
-  lens: [],
-  pts: [],
-  total: 0,
+  box: null,
+  cumulative: new Float64Array(1),
+  lengths: new Float64Array(0),
+  totalLength: 0,
+  xs: new Float64Array(0),
+  ys: new Float64Array(0),
 };
 
 export const createPathSampler = (id: PathPatternId) => {
-  let bounds: PatternBounds | null = null;
+  let cachedBounds: PatternBounds | null = null;
   let path: BuiltPath = EMPTY_PATH;
-  let off = 0;
+  let resizeOffsetPx = 0;
 
   return (
     frames: TargetFrame[],
-    b: PatternBounds,
-    travel: number,
-    r: number
+    bounds: PatternBounds,
+    travelPx: number,
+    radiusPx: number
   ) => {
-    if (bounds !== b) {
-      const key = `${Math.round(b.left)}:${Math.round(b.top)}:${Math.round(b.right)}:${Math.round(b.bottom)}`;
+    if (cachedBounds !== bounds) {
+      const box: RoundedBox = {
+        bottom: Math.round(bounds.bottom),
+        left: Math.round(bounds.left),
+        right: Math.round(bounds.right),
+        top: Math.round(bounds.top),
+      };
 
-      if (path.key !== key) {
-        const next = buildPath(id, key, b);
-        off = resizeOffset(path, next, travel, off);
+      if (!sameRoundedBox(path.box, box)) {
+        const next = buildPath(id, box, bounds);
+        resizeOffsetPx = preserveLapOnResize(
+          path,
+          next,
+          travelPx,
+          resizeOffsetPx
+        );
         path = next;
       }
 
-      bounds = b;
+      cachedBounds = bounds;
     }
 
-    return samplePath(frames, path, travel + off, r);
+    return samplePath(frames, path, travelPx + resizeOffsetPx, radiusPx);
   };
 };

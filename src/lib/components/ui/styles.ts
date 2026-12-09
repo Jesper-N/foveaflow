@@ -1,47 +1,12 @@
-import { createAgent, registerTools } from "@ui-sdk/svelte/agent";
-import { setMode } from "mode-watcher";
-import type { Attachment } from "svelte/attachments";
-
 export interface SelectOption {
-  value: string;
-  label: string;
+  readonly value: string;
+  readonly label: string;
 }
 
 export interface SelectGroup {
-  label?: string;
-  options: readonly SelectOption[];
+  readonly label?: string;
+  readonly options: readonly SelectOption[];
 }
-
-let agentStarted = false;
-
-export const startAgentBridge = () => {
-  if (!agentStarted) {
-    agentStarted = true;
-    registerTools(createAgent(), {
-      allow: (step) => step.confirm === undefined,
-    });
-  }
-};
-
-export const themeOptions = [
-  { label: "Light", value: "light" },
-  { label: "Dark", value: "dark" },
-  { label: "System", value: "system" },
-] as const;
-
-const themeMap = new Map<string, "light" | "dark" | "system">([
-  ["dark", "dark"],
-  ["light", "light"],
-  ["system", "system"],
-]);
-
-export const selectTheme = (value: string) => {
-  const next = themeMap.get(value);
-
-  if (next) {
-    setMode(next);
-  }
-};
 
 export const pressable =
   "select-none transition-[background-color,color,opacity,scale] duration-160 ease-out active:duration-100 motion-safe:active:scale-96";
@@ -76,6 +41,8 @@ export const segmentTrack =
 export const segmentThumb =
   "stretch-indicator absolute rounded-full bg-thumb shadow-thumb";
 
+export const segmentIndicator = `${segmentThumb} top-(--segmented-control-indicator-top) right-[calc(100%-var(--segmented-control-indicator-left)-var(--segmented-control-indicator-width))] left-(--segmented-control-indicator-left) h-(--segmented-control-indicator-height)`;
+
 export const segmentItem =
   "relative z-1 inline-flex h-8 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors duration-160 ease-out outline-none select-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:h-10 [&_svg]:size-4 [&_svg]:shrink-0";
 
@@ -89,6 +56,8 @@ export const textLink =
   "font-medium text-foreground underline decoration-border decoration-1 underline-offset-4 transition-colors duration-160 ease-out hover:decoration-foreground";
 
 export const pillLink = `${ghostHover} inline-flex h-9 items-center rounded-full px-3 text-md font-medium transition-colors duration-160 ease-out aria-[current=page]:text-foreground pointer-coarse:h-11`;
+
+const buttonBase = `inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0 [&_svg]:transition-transform [&_svg]:duration-220 [&_svg]:ease-spring hover:[&_svg]:scale-104 ${pressable}`;
 
 const buttonVariants = {
   ghost: `${ghostHover} data-open:text-foreground data-open:before:scale-100 data-open:before:opacity-100`,
@@ -104,35 +73,30 @@ const buttonSizes = {
 
 export type ButtonVariant = keyof typeof buttonVariants;
 
+export type ButtonSize = keyof typeof buttonSizes;
+
+const joinButton = (variant: ButtonVariant, size: ButtonSize) =>
+  `${buttonBase} ${buttonVariants[variant]} ${buttonSizes[size]}`;
+
+const buttonTable: Record<ButtonVariant, Record<ButtonSize, string>> = {
+  ghost: {
+    icon: joinButton("ghost", "icon"),
+    lg: joinButton("ghost", "lg"),
+    md: joinButton("ghost", "md"),
+  },
+  primary: {
+    icon: joinButton("primary", "icon"),
+    lg: joinButton("primary", "lg"),
+    md: joinButton("primary", "md"),
+  },
+  secondary: {
+    icon: joinButton("secondary", "icon"),
+    lg: joinButton("secondary", "lg"),
+    md: joinButton("secondary", "md"),
+  },
+};
+
 export const buttonClass = (
   variant: ButtonVariant = "secondary",
-  size: keyof typeof buttonSizes = "md"
-) => [
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0 [&_svg]:transition-transform [&_svg]:duration-220 [&_svg]:ease-spring hover:[&_svg]:scale-104",
-  pressable,
-  buttonVariants[variant],
-  buttonSizes[size],
-];
-
-export const prefersReducedMotion = () =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-export const setStyle =
-  (styles: Record<string, string | undefined>): Attachment =>
-  (node) => {
-    if (!(node instanceof HTMLElement || node instanceof SVGElement)) {
-      return;
-    }
-
-    for (const [key, value] of Object.entries(styles)) {
-      const prop = key.startsWith("--")
-        ? key
-        : key.replaceAll(/[A-Z]/gu, (c) => `-${c.toLowerCase()}`);
-
-      if (value === undefined) {
-        node.style.removeProperty(prop);
-      } else {
-        node.style.setProperty(prop, value);
-      }
-    }
-  };
+  size: ButtonSize = "md"
+) => buttonTable[variant][size];

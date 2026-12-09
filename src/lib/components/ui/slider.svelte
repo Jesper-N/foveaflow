@@ -13,7 +13,7 @@
   import type { Attachment } from "svelte/attachments";
   import type { ClassValue } from "svelte/elements";
 
-  import { prefersReducedMotion } from "./styles";
+  import { prefersReducedMotion } from "./browser";
 
   let {
     setting,
@@ -38,6 +38,7 @@
 
   const WAKE_HEIGHT = 1.3;
   const WAKE_DECAY = 6.5;
+  const WAKE_EPSILON = 0.002;
   const KEY_PUSH = 0.3;
   const TICK_PITCH = 7;
   const TICK_WIDTH = 3;
@@ -47,10 +48,11 @@
 
   const bars: (HTMLSpanElement | undefined)[] = [];
   let energy = new Float32Array(0);
-  let frame = 0;
-  let lastX = 0;
-  let lastTime = 0;
-  let speed = 0;
+  let frameId = 0;
+  let lastFrameMs = 0;
+  let lastPointerX = 0;
+  let lastPointerMs = 0;
+  let dragSpeed = 0;
 
   let ownName = $derived(
     thumbLabel === label
@@ -60,28 +62,30 @@
 
   let span = $derived(range.max - range.min || 1);
 
-  let valueIndex = $derived(
-    Math.round(((value - range.min) / span) * (ticks - 1))
-  );
-
-  let indexes = $derived(Array.from({ length: ticks }, (_, index) => index));
-
   const indexOf = (next: number) =>
     Math.round(((next - range.min) / span) * (ticks - 1));
 
+  let valueIndex = $derived(indexOf(value));
+
   const fitTicks: Attachment<HTMLElement> = (row) => {
-    const observer = new ResizeObserver(() => {
-      ticks = Math.max(
+    const observer = new ResizeObserver(([entry]) => {
+      const width = entry?.contentBoxSize[0]?.inlineSize ?? row.clientWidth;
+
+      const nextTicks = Math.max(
         8,
-        Math.floor((row.clientWidth + TICK_PITCH - TICK_WIDTH) / TICK_PITCH)
+        Math.floor((width + TICK_PITCH - TICK_WIDTH) / TICK_PITCH)
       );
+
+      ticks = nextTicks;
+      bars.length = Math.min(bars.length, nextTicks);
     });
 
     observer.observe(row);
 
     return () => {
       observer.disconnect();
-      cancelAnimationFrame(frame);
+      cancelAnimationFrame(frameId);
+      frameId = 0;
     };
   };
 
@@ -91,30 +95,43 @@
       bars[index] = node;
 
       return () => {
-        bars[index] = undefined;
+        if (bars[index] === node) {
+          bars[index] = undefined;
+        }
       };
     };
 
-  const settle = (now: number, previous: number) => {
-    const elapsed = Math.min(0.05, (now - previous) / 1000);
-    const fall = Math.exp(-elapsed * WAKE_DECAY);
+  const settle = (now: number) => {
+    const elapsedSec = Math.min(0.05, Math.max(0, (now - lastFrameMs) / 1000));
+    lastFrameMs = now;
+    const decay = Math.exp(-elapsedSec * WAKE_DECAY);
+    const count = Math.min(ticks, energy.length);
     let moving = false;
 
-    for (const [index, bar] of bars.entries()) {
-      const next = (energy[index] ?? 0) * fall;
-      energy[index] = next < 0.002 ? 0 : next;
-      moving ||= next >= 0.002;
-      bar?.style.setProperty(
-        "scale",
-        `1 ${(1 + (energy[index] ?? 0) * WAKE_HEIGHT).toFixed(3)}`
-      );
+    for (let index = 0; index < count; index += 1) {
+      const current = energy[index] ?? 0;
+
+      if (current === 0) {
+        continue;
+      }
+
+      const next = current * decay;
+      const bar = bars[index];
+
+      if (next < WAKE_EPSILON) {
+        energy[index] = 0;
+        bar?.style.removeProperty("scale");
+      } else {
+        energy[index] = next;
+        moving = true;
+        bar?.style.setProperty(
+          "scale",
+          `1 ${(1 + next * WAKE_HEIGHT).toFixed(3)}`
+        );
+      }
     }
 
-    frame = moving
-      ? requestAnimationFrame((time) => {
-          settle(time, now);
-        })
-      : 0;
+    frameId = moving ? requestAnimationFrame(settle) : 0;
   };
 
   const wake = (from: number, to: number, push: number) => {
@@ -126,19 +143,16 @@
       energy = new Float32Array(ticks);
     }
 
-    for (
-      let index = Math.min(from, to);
-      index <= Math.max(from, to);
-      index += 1
-    ) {
+    const start = Math.max(0, Math.min(from, to));
+    const end = Math.min(ticks - 1, Math.max(from, to));
+
+    for (let index = start; index <= end; index += 1) {
       energy[index] = Math.max(energy[index] ?? 0, push);
     }
 
-    if (frame === 0) {
-      const start = performance.now();
-      frame = requestAnimationFrame((time) => {
-        settle(time, start);
-      });
+    if (frameId === 0) {
+      lastFrameMs = performance.now();
+      frameId = requestAnimationFrame(settle);
     }
   };
 
@@ -148,18 +162,23 @@
     }
 
     const now = performance.now();
-    const elapsed = Math.max(0.008, (now - lastTime) / 1000);
+    const elapsedSec = Math.max(0.008, (now - lastPointerMs) / 1000);
+    dragSpeed =
+      dragSpeed * 0.5 +
+      (Math.abs(event.clientX - lastPointerX) / elapsedSec) * 0.5;
+    lastPointerX = event.clientX;
+    lastPointerMs = now;
+  };
 
-    speed = speed * 0.5 + (Math.abs(event.clientX - lastX) / elapsed) * 0.5;
-    lastX = event.clientX;
-    lastTime = now;
+  const resetDragSpeed = () => {
+    dragSpeed = 0;
   };
 </script>
 
 <Field class={className} data-setting-row>
   <Slider
     class="group/slider grid grid-cols-[1fr_auto] items-center gap-x-3"
-    format={(v) => formatSetting(setting, v)}
+    format={(current) => formatSetting(setting, current)}
     max={range.max}
     min={range.min}
     onValueChange={(next, details) => {
@@ -167,14 +186,19 @@
         return;
       }
 
-      if (isPersonChange(details) && next !== value) {
-        sound.slide((next - range.min) / span);
+      if (isPersonChange(details)) {
+        if (next !== value) {
+          sound.slide((next - range.min) / span);
+        }
+
+        const push =
+          details.reason === "step-key"
+            ? KEY_PUSH
+            : 1 - Math.exp(-dragSpeed / 900);
+
+        wake(valueIndex, indexOf(next), push);
       }
 
-      const push =
-        details.reason === "step-key" ? KEY_PUSH : 1 - Math.exp(-speed / 900);
-
-      wake(valueIndex, indexOf(next), push);
       onValueChange(next);
     }}
     step={range.step}
@@ -196,12 +220,14 @@
     />
     <SliderControl
       class="col-span-2 flex h-10 cursor-pointer touch-pan-y items-center pointer-coarse:h-11"
+      onpointercancel={resetDragSpeed}
       onpointerdown={(event: PointerEvent) => {
-        speed = 0;
-        lastX = event.clientX;
-        lastTime = performance.now();
+        dragSpeed = 0;
+        lastPointerX = event.clientX;
+        lastPointerMs = performance.now();
       }}
       onpointermove={trackSpeed}
+      onpointerup={resetDragSpeed}
     >
       <SliderTrack class="relative h-4 w-full">
         <div
@@ -209,7 +235,7 @@
           {@attach fitTicks}
           aria-hidden="true"
         >
-          {#each indexes as index (index)}
+          {#each { length: ticks }, index (index)}
             <span
               class={[
                 "tick h-4 w-0.75 transition-colors duration-160 ease-out",

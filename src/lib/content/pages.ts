@@ -3,74 +3,79 @@ import type { DrillId } from "$lib/trainer/settings/settings";
 import { legalPageLinks, safetyNote, siteMetadata } from "./content";
 
 export interface DocSection {
-  id: string;
-  heading: string;
-  body?: readonly string[];
-  list?: readonly string[];
-  orderedList?: readonly string[];
-  links?: readonly { label: string; url: string }[];
+  readonly id: string;
+  readonly heading: string;
+  readonly body?: readonly string[];
+  readonly list?: readonly string[];
+  readonly orderedList?: readonly string[];
+  readonly links?: readonly { readonly label: string; readonly url: string }[];
 }
 
 export type PageLead =
-  | { kind: "none" }
+  | { readonly kind: "none" }
   | {
-      kind: "comparison";
-      alternative: string;
-      rows: readonly {
-        feature: string;
-        foveaflow: string;
-        alternative: string;
+      readonly kind: "comparison";
+      readonly alternative: string;
+      readonly rows: readonly {
+        readonly feature: string;
+        readonly foveaflow: string;
+        readonly alternative: string;
       }[];
-      source: { label: string; href: string };
+      readonly source: { readonly label: string; readonly href: string };
     }
   | {
-      kind: "routine";
-      steps: readonly { drillId: DrillId; minutes: number }[];
+      readonly kind: "routine";
+      readonly steps: readonly {
+        readonly drillId: DrillId;
+        readonly minutes: number;
+      }[];
     };
 
 interface PageBase {
-  slug: string;
-  path: `/${string}/`;
-  lastModified: string;
-  metaTitle: string;
-  heading: string;
-  description: string;
-  summary: string;
-  sections: readonly DocSection[];
+  readonly slug: string;
+  readonly path: `/${string}/`;
+  readonly lastModified: string;
+  readonly metaTitle: string;
+  readonly heading: string;
+  readonly description: string;
+  readonly summary: string;
+  readonly sections: readonly DocSection[];
 }
 
 export type Article = PageBase & {
-  kind: "article";
-  kicker: string;
-  primaryCta: { label: string; href: `/${string}` };
-  secondaryCta?: { label: string; href: `/${string}` };
-  lead: PageLead;
+  readonly kind: "article";
+  readonly kicker: string;
+  readonly primaryCta: { readonly label: string; readonly href: `/${string}` };
+  readonly secondaryCta?: {
+    readonly label: string;
+    readonly href: `/${string}`;
+  };
+  readonly lead: PageLead;
 };
 
 export type LegalPage = PageBase & {
-  kind: "legal";
-  label: string;
+  readonly kind: "legal";
+  readonly label: string;
 };
 
 export type ContentPage = Article | LegalPage;
 
-const row = (feature: string, foveaflow: string, alternative: string) => ({
-  alternative,
-  feature,
-  foveaflow,
-});
+const comparisonRow = (
+  feature: string,
+  foveaflow: string,
+  alternative: string
+) => ({ alternative, feature, foveaflow });
 
-const step = (drillId: DrillId, minutes: number) => ({ drillId, minutes });
-const link = (label: string, url: string) => ({ label, url });
-
-const sec = (
+const docSection = (
   id: string,
   heading: string,
   body: readonly string[],
-  links?: readonly { label: string; url: string }[]
+  links?: readonly { readonly label: string; readonly url: string }[]
 ): DocSection => (links ? { body, heading, id, links } : { body, heading, id });
 
-const ghLink = [link("FoveaFlow on GitHub", siteMetadata.repositoryUrl)];
+const githubLinks = [
+  { label: "FoveaFlow on GitHub", url: siteMetadata.repositoryUrl },
+] as const;
 
 export const articles: readonly Article[] = [
   {
@@ -83,10 +88,10 @@ export const articles: readonly Article[] = [
     lead: {
       kind: "routine",
       steps: [
-        step("pursuit", 3),
-        step("reactionTime", 2),
-        step("mot", 1),
-        step("lilacChaser", 1),
+        { drillId: "pursuit", minutes: 3 },
+        { drillId: "reactionTime", minutes: 2 },
+        { drillId: "mot", minutes: 1 },
+        { drillId: "lilacChaser", minutes: 1 },
       ],
     },
     metaTitle: "FPS Eye Training Warmup: Tracking & Refocus | FoveaFlow",
@@ -142,27 +147,27 @@ export const articles: readonly Article[] = [
       alternative: "BlinkCamp",
       kind: "comparison",
       rows: [
-        row(
+        comparisonRow(
           "Getting started",
           "Free in the browser. No account or install.",
           "Free in the browser. No sign-in required."
         ),
-        row(
+        comparisonRow(
           "Speed and size",
           "Speed and size sliders.",
           "Speed and size sliders."
         ),
-        row(
+        comparisonRow(
           "Target appearance",
           "Shape, color, opacity, trails, and letter overlays.",
           "Only size is shown in the public interface."
         ),
-        row(
+        comparisonRow(
           "Motion",
           "Custom motion paths, direction toggle, and speed or size profiles.",
           "A Change Routine button cycles through exercises."
         ),
-        row(
+        comparisonRow(
           "Distractions",
           "Dedicated mode with target count, distractor count, and brightness controls.",
           "No distractor count or brightness controls shown."
@@ -217,22 +222,22 @@ export const articles: readonly Article[] = [
       alternative: "EyeTrainer.gg",
       kind: "comparison",
       rows: [
-        row(
+        comparisonRow(
           "Getting started",
           "Free in the browser. No account or install.",
           "Browser drills start without an account or install."
         ),
-        row(
+        comparisonRow(
           "Drill selection",
           "Smooth Pursuit, Reaction Jumps, Multiple Distractions, and Lilac Chaser.",
           "Cycle through built-in browser patterns."
         ),
-        row(
+        comparisonRow(
           "Target and motion controls",
           "Speed, size, shape, color, opacity, trails, and motion profiles.",
           "Pattern navigation, Show Grid, and Darkmode."
         ),
-        row(
+        comparisonRow(
           "Desktop app",
           "Full app runs in the browser.",
           "Advertises an upcoming Steam app and Exercise Creator."
@@ -287,14 +292,14 @@ export const legalPages = {
     lastModified: "2026-09-26",
     metaTitle: "FoveaFlow - Privacy Policy",
     sections: [
-      sec("data-we-do-not-collect", "Data we do not collect", [
+      docSection("data-we-do-not-collect", "Data we do not collect", [
         "FoveaFlow has no accounts and never asks for your name, email, payment details, or health information.",
       ]),
-      sec("browser-settings", "Settings saved in your browser", [
+      docSection("browser-settings", "Settings saved in your browser", [
         "Your settings stay in local browser storage on this device: language, drill, motion path, speed, target size, color, opacity, trail, and theme.",
         "They never leave your browser unless your browser syncs or backs up site data. Clear site data for foveaflow.com to remove them.",
       ]),
-      sec(
+      docSection(
         "cloudflare",
         "Cloudflare hosting and analytics",
         [
@@ -302,17 +307,17 @@ export const legalPages = {
           "Cloudflare Web Analytics may load a small beacon script to measure page views and performance. According to Cloudflare, it does not collect or use personal data.",
         ],
         [
-          link(
-            "Cloudflare Web Analytics",
-            "https://www.cloudflare.com/web-analytics/"
-          ),
-          link(
-            "Cloudflare data collection docs",
-            "https://developers.cloudflare.com/web-analytics/data-metrics/data-origin-and-collection/"
-          ),
+          {
+            label: "Cloudflare Web Analytics",
+            url: "https://www.cloudflare.com/web-analytics/",
+          },
+          {
+            label: "Cloudflare data collection docs",
+            url: "https://developers.cloudflare.com/web-analytics/data-metrics/data-origin-and-collection/",
+          },
         ]
       ),
-      sec(
+      docSection(
         "cookies",
         "Cookies",
         [
@@ -320,29 +325,29 @@ export const legalPages = {
           "FoveaFlow sets no advertising cookies. Cloudflare may set security cookies when needed to protect the site.",
         ],
         [
-          link(
-            "Cloudflare cookie reference",
-            "https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/"
-          ),
+          {
+            label: "Cloudflare cookie reference",
+            url: "https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/",
+          },
         ]
       ),
-      sec("how-data-is-used", "How data is used", [
+      docSection("how-data-is-used", "How data is used", [
         "Request and analytics data are used to run the site, keep it secure, check that pages load, and see which public pages are visited. FoveaFlow does not sell visitor data.",
       ]),
-      sec("your-choices", "Your choices", [
+      docSection("your-choices", "Your choices", [
         "Clear saved settings from your browser's site data controls, and block optional analytics scripts with your browser or an extension.",
         "Without JavaScript, the interactive trainer will not run, though the guide and policy pages still work.",
       ]),
-      sec("children", "Children", [
+      docSection("children", "Children", [
         "FoveaFlow requires no personal details and is not designed to collect personal information from children.",
       ]),
-      sec(
+      docSection(
         "contact",
         "Contact",
         [
           "Open an issue on GitHub for project questions. Do not share private information in public issues.",
         ],
-        ghLink
+        githubLinks
       ),
     ],
     slug: "privacy",
@@ -358,41 +363,41 @@ export const legalPages = {
     lastModified: "2026-09-26",
     metaTitle: "FoveaFlow - Terms of Use",
     sections: [
-      sec("agreement", "Agreement", [
+      docSection("agreement", "Agreement", [
         "By using FoveaFlow, you agree to these terms. If you do not agree, do not use the site.",
       ]),
-      sec("what-the-app-is", "What the app is", [
+      docSection("what-the-app-is", "What the app is", [
         "FoveaFlow is a free browser tool for visual tracking practice, offering moving targets, reaction jumps, distractor tracking, and Lilac Chaser fixation.",
         "These are screen-based motion and timing drills, not a clinical program. Results vary from person to person.",
       ]),
-      sec("not-medical-care", "Not medical care", [
+      docSection("not-medical-care", "Not medical care", [
         "FoveaFlow is not medical advice, diagnosis, treatment, vision therapy, or a medical device. It does not replace a doctor, optometrist, ophthalmologist, or other qualified professional.",
         safetyNote,
         "If symptoms persist after you stop, consult a qualified professional.",
         "If you have an eye condition, recent eye injury or surgery, neurological symptoms, or any concern about moving targets, ask a qualified professional before using FoveaFlow.",
       ]),
-      sec("use-safely", "Use safely", [
+      docSection("use-safely", "Use safely", [
         "Use FoveaFlow somewhere safe where you can stop at any time. Never use it while driving, walking, operating equipment, or doing anything that needs your full attention.",
         "You control the settings and session length. Start with short sessions and take breaks.",
       ]),
-      sec("free-access", "Free access", [
+      docSection("free-access", "Free access", [
         "FoveaFlow is free. There are no accounts, paid plans, subscriptions, or in-app purchases.",
       ]),
-      sec("acceptable-use", "Acceptable use", [
+      docSection("acceptable-use", "Acceptable use", [
         "Do not attack, overload, scrape aggressively, or try to gain unauthorized access to the site or its infrastructure.",
       ]),
-      sec(
+      docSection(
         "open-source",
         "Source code",
         [
           "The source code is public on GitHub under the license in the repository. These terms cover use of the hosted FoveaFlow site.",
         ],
-        ghLink
+        githubLinks
       ),
-      sec("availability", "Availability and warranty", [
+      docSection("availability", "Availability and warranty", [
         "The site is provided as is. It may change, break, or go offline. To the fullest extent allowed by law, FoveaFlow is provided without warranties of any kind.",
       ]),
-      sec("changes", "Changes to these terms", [
+      docSection("changes", "Changes to these terms", [
         "These terms may change when the site changes. The date at the top reflects the latest version.",
       ]),
     ],
@@ -401,3 +406,8 @@ export const legalPages = {
       "FoveaFlow is a free browser tool. Use it safely, stop if you feel discomfort, and do not treat it as medical care.",
   },
 } as const satisfies Record<keyof typeof legalPageLinks, LegalPage>;
+
+export const contentPages: readonly ContentPage[] = [
+  ...articles,
+  ...Object.values(legalPages),
+];

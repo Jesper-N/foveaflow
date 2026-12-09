@@ -3,10 +3,13 @@ import { describe, expect, test } from "bun:test";
 import {
   behaviorFromProfiles,
   behaviors,
-  profilesForBehavior,
-  getDrill,
   clampSetting,
   createDefaultSettings,
+  fadeHexColor,
+  getDrill,
+  inkOn,
+  isNearlyNeutralEdge,
+  profilesForBehavior,
   resetToDefaults,
   withDrill,
   withPattern,
@@ -63,6 +66,17 @@ describe("settings", () => {
       baseRadiusPx: 55,
       patternId: "wave",
     });
+  });
+
+  test("color helpers fade safely and choose contrasting ink", () => {
+    expect(fadeHexColor("#ffffff", "#000000", 0.5)).toBe("#808080");
+    expect(fadeHexColor("#ffffff", "#000000", 2)).toBe("#ffffff");
+    expect(fadeHexColor("#ffffff", "#000000", -1)).toBe("#000000");
+    expect(inkOn("#ffffff")).toBe("#17181a");
+    expect(inkOn("#111111")).toBe("#ffffff");
+    expect(isNearlyNeutralEdge("#ffffff")).toBe(true);
+    expect(isNearlyNeutralEdge("#000000")).toBe(true);
+    expect(isNearlyNeutralEdge("#2f7bff")).toBe(false);
   });
 });
 

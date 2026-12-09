@@ -12,10 +12,17 @@ export interface Walker {
   advance: (travelPx: number, box: Box) => Readonly<Point>;
 }
 
-const shortAngle = (a: number, b: number) => {
-  const d = b - a;
+const WALK_STEP_PX = 5;
+const WAYPOINT_ATTEMPTS = 24;
+const SWARM_SEED_OFFSET = 120_000;
+const SWARM_SEED_STRIDE = 9973;
 
-  return d > -Math.PI && d < Math.PI ? d : Math.atan2(Math.sin(d), Math.cos(d));
+const shortestAngle = (from: number, to: number) => {
+  const delta = to - from;
+
+  return delta > -Math.PI && delta < Math.PI
+    ? delta
+    : Math.atan2(Math.sin(delta), Math.cos(delta));
 };
 
 interface WalkState {
@@ -23,137 +30,168 @@ interface WalkState {
   x: number;
   y: number;
   heading: number;
-  target: number;
+  targetHeading: number;
   turns: number;
-  nextTurn: number;
-  committed: number;
+  nextTurnPx: number;
+  committedPx: number;
 }
 
-const bounceX = (s: WalkState, b: Box) => {
-  if (b.right - b.left < 1) {
-    s.x = (b.left + b.right) / 2;
+const bounceX = (state: WalkState, box: Box) => {
+  if (box.right - box.left < 1) {
+    state.x = (box.left + box.right) / 2;
 
     return;
   }
 
   let flipped = false;
 
-  while (s.x < b.left || s.x > b.right) {
-    s.x = s.x < b.left ? b.left * 2 - s.x : b.right * 2 - s.x;
+  while (state.x < box.left || state.x > box.right) {
+    state.x =
+      state.x < box.left ? box.left * 2 - state.x : box.right * 2 - state.x;
     flipped = !flipped;
   }
 
   if (flipped) {
-    s.heading = Math.PI - s.heading;
-    s.target = s.heading;
+    state.heading = Math.PI - state.heading;
+    state.targetHeading = state.heading;
   }
 };
 
-const bounceY = (s: WalkState, b: Box) => {
-  if (b.bottom - b.top < 1) {
-    s.y = (b.top + b.bottom) / 2;
+const bounceY = (state: WalkState, box: Box) => {
+  if (box.bottom - box.top < 1) {
+    state.y = (box.top + box.bottom) / 2;
 
     return;
   }
 
   let flipped = false;
 
-  while (s.y < b.top || s.y > b.bottom) {
-    s.y = s.y < b.top ? b.top * 2 - s.y : b.bottom * 2 - s.y;
+  while (state.y < box.top || state.y > box.bottom) {
+    state.y =
+      state.y < box.top ? box.top * 2 - state.y : box.bottom * 2 - state.y;
     flipped = !flipped;
   }
 
   if (flipped) {
-    s.heading = -s.heading;
-    s.target = s.heading;
+    state.heading = -state.heading;
+    state.targetHeading = state.heading;
   }
 };
 
-const reflect = (s: WalkState, b: Box) => {
-  bounceX(s, b);
-  bounceY(s, b);
+const reflectIntoBox = (state: WalkState, box: Box) => {
+  if (state.x < box.left || state.x > box.right || box.right - box.left < 1) {
+    bounceX(state, box);
+  }
+
+  if (state.y < box.top || state.y > box.bottom || box.bottom - box.top < 1) {
+    bounceY(state, box);
+  }
 };
 
-const stepWalk = (s: WalkState, b: Box, t: number, step: number) => {
-  const { rng } = s;
+const stepWalk = (
+  state: WalkState,
+  box: Box,
+  travelPx: number,
+  stepPx: number
+) => {
+  const { rng } = state;
 
-  if (t >= s.nextTurn) {
-    s.turns += 1;
+  if (travelPx >= state.nextTurnPx) {
+    state.turns += 1;
 
-    const w =
-      Math.sin((t + rng.seed * 0.17) / 180) * 0.28 +
-      Math.sin((t + rng.seed * 0.31) / 310) * 0.18;
+    const wave =
+      Math.sin((travelPx + rng.seed * 0.17) / 180) * 0.28 +
+      Math.sin((travelPx + rng.seed * 0.31) / 310) * 0.18;
 
-    const rnd = s.heading + w + rng.rangeAt(91_000 + s.turns, -1.85, 1.85);
-    const cx = (b.left + b.right) / 2;
-    const cy = (b.top + b.bottom) / 2;
-    const rx = Math.max(1, (b.right - b.left) / 2);
-    const ry = Math.max(1, (b.bottom - b.top) / 2);
+    const candidate =
+      state.heading + wave + rng.rangeAt(91_000 + state.turns, -1.85, 1.85);
 
-    const bias =
+    const centerX = (box.left + box.right) / 2;
+    const centerY = (box.top + box.bottom) / 2;
+    const radiusX = Math.max(1, (box.right - box.left) / 2);
+    const radiusY = Math.max(1, (box.bottom - box.top) / 2);
+
+    const centerBias =
       clamp(
-        (Math.hypot((s.x - cx) / rx, (s.y - cy) / ry) - 0.35) / 0.65,
+        (Math.hypot(
+          (state.x - centerX) / radiusX,
+          (state.y - centerY) / radiusY
+        ) -
+          0.35) /
+          0.65,
         0,
         1
       ) * 0.75;
 
-    s.target = rnd + shortAngle(rnd, Math.atan2(cy - s.y, cx - s.x)) * bias;
-    s.nextTurn = t + rng.rangeAt(92_000 + s.turns, 160, 360);
+    state.targetHeading =
+      candidate +
+      shortestAngle(
+        candidate,
+        Math.atan2(centerY - state.y, centerX - state.x)
+      ) *
+        centerBias;
+    state.nextTurnPx = travelPx + rng.rangeAt(92_000 + state.turns, 160, 360);
   }
 
   const drift =
-    Math.sin((t + rng.seed * 0.41) / 220) * 0.0018 +
-    Math.sin((t + rng.seed * 0.73) / 380) * 0.0012;
+    Math.sin((travelPx + rng.seed * 0.41) / 220) * 0.0018 +
+    Math.sin((travelPx + rng.seed * 0.73) / 380) * 0.0012;
 
-  s.heading +=
-    shortAngle(s.heading, s.target) * Math.min(1, step / 150) + drift * step;
-  s.x += Math.cos(s.heading) * step;
-  s.y += Math.sin(s.heading) * step;
-  reflect(s, b);
+  state.heading +=
+    shortestAngle(state.heading, state.targetHeading) *
+      Math.min(1, stepPx / 150) +
+    drift * stepPx;
+  state.x += Math.cos(state.heading) * stepPx;
+  state.y += Math.sin(state.heading) * stepPx;
+  reflectIntoBox(state, box);
 };
 
-export const createRandomWalker = (rng: Rng, travelPx: number, b: Box) => {
+export const createRandomWalker = (
+  rng: Rng,
+  travelPx: number,
+  initialBox: Box
+): Walker => {
   const heading = rng.rangeAt(90_001, 0, TAU);
 
-  const st: WalkState = {
-    committed: travelPx,
+  const state: WalkState = {
+    committedPx: travelPx,
     heading,
-    nextTurn: travelPx + rng.rangeAt(90_004, 150, 340),
+    nextTurnPx: travelPx + rng.rangeAt(90_004, 150, 340),
     rng,
-    target: heading,
+    targetHeading: heading,
     turns: 0,
-    x: rng.rangeAt(90_002, b.left, b.right),
-    y: rng.rangeAt(90_003, b.top, b.bottom),
+    x: rng.rangeAt(90_002, initialBox.left, initialBox.right),
+    y: rng.rangeAt(90_003, initialBox.top, initialBox.bottom),
   };
 
-  const pv: WalkState = { ...st };
+  const preview: WalkState = { ...state };
 
   const walker: Walker = {
     advance(travel, box) {
       walker.lastTravelPx = travel;
-      reflect(st, box);
+      reflectIntoBox(state, box);
 
-      while (st.committed + 5 <= travel) {
-        st.committed += 5;
-        stepWalk(st, box, st.committed, 5);
+      while (state.committedPx + WALK_STEP_PX <= travel) {
+        state.committedPx += WALK_STEP_PX;
+        stepWalk(state, box, state.committedPx, WALK_STEP_PX);
       }
 
-      const rem = travel - st.committed;
+      const remainder = travel - state.committedPx;
 
-      if (rem <= 0) {
-        return st;
+      if (remainder <= 0) {
+        return state;
       }
 
-      pv.x = st.x;
-      pv.y = st.y;
-      pv.heading = st.heading;
-      pv.target = st.target;
-      pv.turns = st.turns;
-      pv.nextTurn = st.nextTurn;
-      pv.committed = st.committed;
-      stepWalk(pv, box, travel, rem);
+      preview.x = state.x;
+      preview.y = state.y;
+      preview.heading = state.heading;
+      preview.targetHeading = state.targetHeading;
+      preview.turns = state.turns;
+      preview.nextTurnPx = state.nextTurnPx;
+      preview.committedPx = state.committedPx;
+      stepWalk(preview, box, travel, remainder);
 
-      return pv;
+      return preview;
     },
     lastTravelPx: travelPx,
     seed: rng.seed,
@@ -162,118 +200,148 @@ export const createRandomWalker = (rng: Rng, travelPx: number, b: Box) => {
   return walker;
 };
 
-const pickWp = (rng: Rng, wp: number, pos: Point, b: Box) => {
-  const minD =
-    Math.min(Math.max(1, b.right - b.left), Math.max(1, b.bottom - b.top)) *
-    0.55;
+const pickWaypoint = (
+  rng: Rng,
+  waypointIndex: number,
+  origin: Point,
+  box: Box
+): readonly [number, number] => {
+  const minDistance =
+    Math.min(
+      Math.max(1, box.right - box.left),
+      Math.max(1, box.bottom - box.top)
+    ) * 0.55;
 
-  let bx = pos.x;
-  let by = pos.y;
-  let best = -1;
+  let bestX = origin.x;
+  let bestY = origin.y;
+  let bestDistance = -1;
 
-  for (let i = 0; i < 24; i += 1) {
-    const idx = 40_000 + wp * 60 + i * 2;
-    const x = rng.rangeAt(idx, b.left, b.right);
-    const y = rng.rangeAt(idx + 1, b.top, b.bottom);
-    const d = Math.hypot(x - pos.x, y - pos.y);
+  for (let attempt = 0; attempt < WAYPOINT_ATTEMPTS; attempt += 1) {
+    const rngIndex = 40_000 + waypointIndex * 60 + attempt * 2;
+    const x = rng.rangeAt(rngIndex, box.left, box.right);
+    const y = rng.rangeAt(rngIndex + 1, box.top, box.bottom);
+    const distance = Math.hypot(x - origin.x, y - origin.y);
 
-    if (d >= minD) {
-      return [x, y] as const;
+    if (distance >= minDistance) {
+      return [x, y];
     }
 
-    if (d > best) {
-      bx = x;
-      by = y;
-      best = d;
+    if (distance > bestDistance) {
+      bestX = x;
+      bestY = y;
+      bestDistance = distance;
     }
   }
 
-  return best <= Number.EPSILON
-    ? ([
-        pos.x <= (b.left + b.right) / 2 ? b.right : b.left,
-        pos.y <= (b.top + b.bottom) / 2 ? b.bottom : b.top,
-      ] as const)
-    : ([bx, by] as const);
+  return bestDistance <= Number.EPSILON
+    ? [
+        origin.x <= (box.left + box.right) / 2 ? box.right : box.left,
+        origin.y <= (box.top + box.bottom) / 2 ? box.bottom : box.top,
+      ]
+    : [bestX, bestY];
 };
 
-const axisEdge = (p: number, d: number, lo: number, hi: number) =>
-  Math.abs(d) > Number.EPSILON
-    ? ((d > 0 ? hi : lo) - p) / d
+const distanceToAxisEdge = (
+  position: number,
+  direction: number,
+  min: number,
+  max: number
+) =>
+  Math.abs(direction) > Number.EPSILON
+    ? ((direction > 0 ? max : min) - position) / direction
     : Number.POSITIVE_INFINITY;
 
-export const createHardTurns = (rng: Rng, travelPx: number, init: Box) => {
-  const pos: Point = {
-    x: rng.rangeAt(40_000, init.left, init.right),
-    y: rng.rangeAt(40_001, init.top, init.bottom),
+const clampPositionAndTarget = (position: Point, target: Point, box: Box) => {
+  const shiftX = clamp(position.x, box.left, box.right) - position.x;
+  const shiftY = clamp(position.y, box.top, box.bottom) - position.y;
+
+  if (shiftX !== 0 || shiftY !== 0) {
+    position.x += shiftX;
+    position.y += shiftY;
+    target.x += shiftX;
+    target.y += shiftY;
+  }
+};
+
+export const createHardTurns = (
+  rng: Rng,
+  travelPx: number,
+  initialBox: Box
+): Walker => {
+  const position: Point = {
+    x: rng.rangeAt(40_000, initialBox.left, initialBox.right),
+    y: rng.rangeAt(40_001, initialBox.top, initialBox.bottom),
   };
 
-  const [tx, ty] = pickWp(rng, 1, pos, init);
-  const target: Point = { x: tx, y: ty };
-  let wp = 2;
-  let cur: Box = init;
+  const [targetX, targetY] = pickWaypoint(rng, 1, position, initialBox);
+  const target: Point = { x: targetX, y: targetY };
+  let waypointIndex = 2;
 
-  const turn = (b: Box) => {
-    [target.x, target.y] = pickWp(rng, wp, pos, b);
-    wp += 1;
+  const chooseNextTarget = (box: Box) => {
+    [target.x, target.y] = pickWaypoint(rng, waypointIndex, position, box);
+    waypointIndex += 1;
   };
 
   const walker: Walker = {
-    advance(travel, b) {
-      if (cur !== b) {
-        const sx = clamp(pos.x, b.left, b.right) - pos.x;
-        const sy = clamp(pos.y, b.top, b.bottom) - pos.y;
-        pos.x += sx;
-        pos.y += sy;
-        target.x += sx;
-        target.y += sy;
-        cur = b;
-      }
+    advance(travel, box) {
+      clampPositionAndTarget(position, target, box);
 
-      if (b.right - b.left < 1 && b.bottom - b.top < 1) {
+      if (box.right - box.left < 1 && box.bottom - box.top < 1) {
         walker.lastTravelPx = travel;
 
-        return pos;
+        return position;
       }
 
-      let rem = travel - walker.lastTravelPx;
+      let remaining = travel - walker.lastTravelPx;
 
-      while (rem > 0) {
-        const len = Math.hypot(target.x - pos.x, target.y - pos.y);
+      while (remaining > 0) {
+        const segmentLength = Math.hypot(
+          target.x - position.x,
+          target.y - position.y
+        );
 
-        if (len <= Number.EPSILON) {
-          turn(b);
+        if (segmentLength <= Number.EPSILON) {
+          chooseNextTarget(box);
           continue;
         }
 
-        const dx = (target.x - pos.x) / len;
-        const dy = (target.y - pos.y) / len;
+        const dirX = (target.x - position.x) / segmentLength;
+        const dirY = (target.y - position.y) / segmentLength;
 
-        const edge = Math.max(
+        const edgeDistance = Math.max(
           0,
           Math.min(
-            axisEdge(pos.x, dx, b.left, b.right),
-            axisEdge(pos.y, dy, b.top, b.bottom)
+            distanceToAxisEdge(position.x, dirX, box.left, box.right),
+            distanceToAxisEdge(position.y, dirY, box.top, box.bottom)
           )
         );
 
-        if (edge <= Number.EPSILON) {
-          turn(b);
+        if (edgeDistance <= Number.EPSILON) {
+          chooseNextTarget(box);
           continue;
         }
 
-        const step = Math.min(rem, len, edge);
-        pos.x = clamp(pos.x + dx * step, b.left, b.right);
-        pos.y = clamp(pos.y + dy * step, b.top, b.bottom);
-        rem -= step;
+        const stepPx = Math.min(remaining, segmentLength, edgeDistance);
 
-        if (edge < len && step >= edge - Number.EPSILON) {
-          turn(b);
+        if (stepPx <= 0) {
+          break;
+        }
+
+        position.x = clamp(position.x + dirX * stepPx, box.left, box.right);
+        position.y = clamp(position.y + dirY * stepPx, box.top, box.bottom);
+        remaining -= stepPx;
+
+        if (
+          edgeDistance < segmentLength &&
+          stepPx >= edgeDistance - Number.EPSILON
+        ) {
+          chooseNextTarget(box);
         }
       }
 
       walker.lastTravelPx = travel;
 
-      return pos;
+      return position;
     },
     lastTravelPx: travelPx,
     seed: rng.seed,
@@ -293,28 +361,33 @@ export const createSwarm = (seed: number, travelPx: number) => {
 
   const swarm = {
     lastTravelPx: travelPx,
-    sample(frames: TargetFrame[], box: Box, input: SwarmInput, r: number) {
+    sample(
+      frames: TargetFrame[],
+      box: Box,
+      input: SwarmInput,
+      radiusPx: number
+    ) {
       const targets = clamp(Math.round(input.targetCount), 1, 12);
       const total = targets + clamp(Math.round(input.distractorCount), 0, 20);
       swarm.lastTravelPx = input.travelPx;
       walkers.length = Math.min(walkers.length, total);
 
-      for (let i = walkers.length; i < total; i += 1) {
+      for (let index = walkers.length; index < total; index += 1) {
         walkers.push(
           createRandomWalker(
-            createRng(seed + 120_000 + i * 9973),
+            createRng(seed + SWARM_SEED_OFFSET + index * SWARM_SEED_STRIDE),
             input.travelPx,
             box
           )
         );
       }
 
-      for (let i = 0; i < total; i += 1) {
-        const { x, y } = itemAt(walkers, i).advance(input.travelPx, box);
-        const f = frameSlot(frames, i, r);
-        f.x = x;
-        f.y = y;
-        f.role = i < targets ? "target" : "distractor";
+      for (let index = 0; index < total; index += 1) {
+        const { x, y } = itemAt(walkers, index).advance(input.travelPx, box);
+        const frame = frameSlot(frames, index, radiusPx);
+        frame.x = x;
+        frame.y = y;
+        frame.role = index < targets ? "target" : "distractor";
       }
 
       return total;

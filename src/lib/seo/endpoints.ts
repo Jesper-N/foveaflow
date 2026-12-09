@@ -5,20 +5,21 @@ import {
   guideMetadata,
   indexableDrillRoutes,
   legalPageLinks,
+  medicalDisclaimer,
   referenceLinks,
   safetyNote,
   siteMetadata,
 } from "$lib/content/content";
-import { articles, legalPages } from "$lib/content/pages";
+import { articles, contentPages } from "$lib/content/pages";
 import type { APIRoute } from "astro";
 
 import { absoluteUrl, getSiteOrigin } from "./head";
 
-const SKILL_DESC =
+const SKILL_DESCRIPTION =
   "Help users pick a FoveaFlow drill, adjust controls, or find the guide and safety notes.";
 
-const esc = (v: string) =>
-  v
+const escapeXml = (value: string) =>
+  value
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
@@ -26,10 +27,10 @@ const esc = (v: string) =>
     .replaceAll("'", "&apos;");
 
 export const serve =
-  (type: string, body: (site: URL) => string): APIRoute =>
+  (contentType: string, render: (site: URL) => string): APIRoute =>
   ({ site }) =>
-    new Response(body(getSiteOrigin(site)), {
-      headers: { "Content-Type": `${type}; charset=utf-8` },
+    new Response(render(getSiteOrigin(site)), {
+      headers: { "Content-Type": `${contentType}; charset=utf-8` },
     });
 
 export const robotsText = (site: URL) =>
@@ -39,13 +40,12 @@ export const sitemapXml = (site: URL) => {
   const urls = [
     { lastModified: siteMetadata.homepageLastModified, path: "/" },
     { lastModified: guideMetadata.lastModified, path: "/guide/" },
-    ...articles,
-    ...Object.values(legalPages),
+    ...contentPages,
     ...indexableDrillRoutes,
   ]
     .map(
       ({ path, lastModified }) =>
-        `  <url>\n    <loc>${esc(absoluteUrl(path, site))}</loc>\n    <lastmod>${esc(lastModified)}</lastmod>\n  </url>`
+        `  <url>\n    <loc>${escapeXml(absoluteUrl(path, site))}</loc>\n    <lastmod>${escapeXml(lastModified)}</lastmod>\n  </url>`
     )
     .join("\n");
 
@@ -73,7 +73,7 @@ export const llmsText = (site: URL) =>
 
 ## Training modes
 
-${drillGuides.map((g) => `- ${g.title}: ${g.summary}`).join("\n")}
+${drillGuides.map((guide) => `- ${guide.title}: ${guide.summary}`).join("\n")}
 
 ## Controls
 
@@ -87,7 +87,7 @@ ${safetyNote}
 
 - [App](${absoluteUrl("/", site)}): Open the FoveaFlow trainer.
 - [Guide](${absoluteUrl("/guide/", site)}): Drills, controls, and safety notes.
-${articles.map((p) => `- [${p.heading}](${absoluteUrl(p.path, site)}): ${p.description}`).join("\n")}
+${articles.map((article) => `- [${article.heading}](${absoluteUrl(article.path, site)}): ${article.description}`).join("\n")}
 - [Pricing](${absoluteUrl("/pricing.md", site)}): Pricing and plan details.
 - [Privacy](${absoluteUrl(legalPageLinks.privacy.path, site)}): Privacy policy.
 - [Terms](${absoluteUrl(legalPageLinks.terms.path, site)}): Terms of use.
@@ -95,18 +95,18 @@ ${articles.map((p) => `- [${p.heading}](${absoluteUrl(p.path, site)}): ${p.descr
 
 ## Direct drill routes
 
-${indexableDrillRoutes.map((r) => `- [${r.label}](${absoluteUrl(r.path, site)}): ${r.description}`).join("\n")}
+${indexableDrillRoutes.map((route) => `- [${route.label}](${absoluteUrl(route.path, site)}): ${route.description}`).join("\n")}
 
 ## Background reading
 
-${referenceLinks.map((r) => `- [${r.label}](${r.url})`).join("\n")}
+${referenceLinks.map((reference) => `- [${reference.label}](${reference.url})`).join("\n")}
 `;
 
 export const pricingMarkdown = (site: URL) =>
   `# Pricing\n\nFoveaFlow is a free browser eye trainer for visual tracking and focus.\n\n## Free\n- Price: $0\n- Account required: no\n- Install required: no\n- Included: Smooth Pursuit, Reaction Jumps, Multiple Distractions, Lilac Chaser, all motion paths, visual settings, and local browser storage\n- Best fit: gamers, IT professionals, developers, sysadmins, support engineers, and people on screens all day\n- Paid plan: none\n\nUse the app: ${absoluteUrl("/", site)}\n`;
 
 export const agentSkillMarkdown = (site: URL) =>
-  `---\nname: foveaflow\ndescription: ${JSON.stringify(SKILL_DESC)}\n---\n\n# FoveaFlow Agent Skill\n\nUse this skill to help users pick a FoveaFlow drill, tune controls, or find safety notes.\n\n## Capabilities\n\n- Explain that FoveaFlow is practice software, not medical advice, diagnosis, treatment, vision therapy, or a medical device.\n- Direct users to the app homepage for the interactive trainer.\n- Use the guide for mode explanations, safety guidance, and drill selection.\n- Use llms.txt for a compact machine-readable route and content summary.\n\n## Public Resources\n\n- App: ${absoluteUrl("/", site)}\n- Guide: ${absoluteUrl("/guide/", site)}\n- Agent summary: ${absoluteUrl("/llms.txt", site)}\n- Sitemap: ${absoluteUrl("/sitemap.xml", site)}\n`;
+  `---\nname: foveaflow\ndescription: ${JSON.stringify(SKILL_DESCRIPTION)}\n---\n\n# FoveaFlow Agent Skill\n\nUse this skill to help users pick a FoveaFlow drill, tune controls, or find safety notes.\n\n## Capabilities\n\n- Explain that ${medicalDisclaimer}\n- Direct users to the app homepage for the interactive trainer.\n- Use the guide for mode explanations, safety guidance, and drill selection.\n- Use llms.txt for a compact machine-readable route and content summary.\n\n## Public Resources\n\n- App: ${absoluteUrl("/", site)}\n- Guide: ${absoluteUrl("/guide/", site)}\n- Agent summary: ${absoluteUrl("/llms.txt", site)}\n- Sitemap: ${absoluteUrl("/sitemap.xml", site)}\n`;
 
 export const agentSkillsIndexJson = (site: URL) =>
   JSON.stringify(
@@ -114,7 +114,7 @@ export const agentSkillsIndexJson = (site: URL) =>
       $schema: "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
       skills: [
         {
-          description: SKILL_DESC,
+          description: SKILL_DESCRIPTION,
           digest: `sha256:${createHash("sha256").update(agentSkillMarkdown(site)).digest("hex")}`,
           name: "foveaflow",
           type: "skill-md",

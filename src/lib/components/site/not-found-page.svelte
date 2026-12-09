@@ -1,14 +1,15 @@
 <script lang="ts">
   import { t } from "$lib/i18n/i18n.svelte";
 
-  import { buttonClass, pageWidth, setStyle } from "../ui/styles";
+  import { setStyle } from "../ui/browser";
+  import { buttonClass, pageWidth } from "../ui/styles";
   import SiteShell from "./site-shell.svelte";
 
   const RUN_PATH = "M14 74C34 26 58 22 74 46S106 74 122 50";
 
   const runnerStyle = {
-    offsetDistance: "100%",
-    offsetPath: `path("${RUN_PATH}")`,
+    "offset-distance": "100%",
+    "offset-path": `path("${RUN_PATH}")`,
   };
 </script>
 

@@ -3,71 +3,90 @@ import { compile } from "svelte/compiler";
 import ts from "typescript";
 import { z } from "zod";
 
-import * as C from "../src/lib/content/content";
-import { articles, legalPages } from "../src/lib/content/pages";
+import {
+  audiences,
+  drillGuides,
+  drillRoutes,
+  homeCopy,
+  referenceLinks,
+  safetyNote,
+} from "../src/lib/content/content";
+import { contentPages } from "../src/lib/content/pages";
 import type { ContentPage } from "../src/lib/content/pages";
 import en from "../src/lib/i18n/dictionaries/en.json";
-import * as S from "../src/lib/trainer/settings/settings";
+import {
+  behaviors,
+  drills,
+  letterWeights,
+  lilacChaserColors,
+  pursuitPatterns,
+  targetForms,
+} from "../src/lib/trainer/settings/settings";
 
-const list = <T>(v: readonly T[] | undefined) => v ?? [];
+const itemsOf = <T>(values: readonly T[] | undefined) => values ?? [];
 
-const pageStrings = (p: ContentPage) => [
-  p.heading,
-  p.description,
-  p.summary,
-  ...(p.kind === "legal"
-    ? [p.label]
+const extractPageStrings = (page: ContentPage) => [
+  page.heading,
+  page.description,
+  page.summary,
+  ...(page.kind === "legal"
+    ? [page.label]
     : [
-        p.metaTitle,
-        p.kicker,
-        p.primaryCta.label,
-        ...(p.secondaryCta ? [p.secondaryCta.label] : []),
-        ...(p.lead.kind === "comparison"
+        page.metaTitle,
+        page.kicker,
+        page.primaryCta.label,
+        ...(page.secondaryCta ? [page.secondaryCta.label] : []),
+        ...(page.lead.kind === "comparison"
           ? [
-              p.lead.alternative,
-              p.lead.source.label,
-              ...p.lead.rows.flatMap((r) => [
-                r.feature,
-                r.foveaflow,
-                r.alternative,
+              page.lead.alternative,
+              page.lead.source.label,
+              ...page.lead.rows.flatMap((row) => [
+                row.feature,
+                row.foveaflow,
+                row.alternative,
               ]),
             ]
           : []),
       ]),
-  ...p.sections.flatMap((s) => [
-    s.heading,
-    ...list(s.body),
-    ...list(s.list),
-    ...list(s.orderedList),
-    ...list(s.links).map((l) => l.label),
+  ...page.sections.flatMap((section) => [
+    section.heading,
+    ...itemsOf(section.body),
+    ...itemsOf(section.list),
+    ...itemsOf(section.orderedList),
+    ...itemsOf(section.links).map((link) => link.label),
   ]),
 ];
 
 const messages = new Set<string>([
-  C.safetyNote,
-  C.homeCopy.heading,
-  C.homeCopy.hero,
-  ...C.audiences.flatMap((a) => [a.title, a.body]),
-  ...C.referenceLinks.map((r) => r.label),
-  ...C.drillGuides.flatMap((g) => [g.title, g.summary, g.benefits, ...g.steps]),
+  safetyNote,
+  homeCopy.heading,
+  homeCopy.hero,
+  ...audiences.flatMap((audience) => [audience.title, audience.body]),
+  ...referenceLinks.map((reference) => reference.label),
+  ...drillGuides.flatMap((guide) => [
+    guide.title,
+    guide.summary,
+    guide.benefits,
+    ...guide.steps,
+  ]),
   ...[
-    ...S.drills,
-    ...S.pursuitPatterns,
-    ...S.behaviors,
-    ...S.targetForms,
-    ...S.letterWeights,
-    ...S.lilacChaserColors,
-  ].map((x) => x.name),
-  ...C.drillRoutes.flatMap(({ label, copy }) => [
+    ...drills,
+    ...pursuitPatterns,
+    ...behaviors,
+    ...targetForms,
+    ...letterWeights,
+    ...lilacChaserColors,
+  ].map((entry) => entry.name),
+  ...drillRoutes.flatMap(({ label, copy }) => [
     label,
     copy.heading,
     copy.hero,
-    ...copy.faq.flatMap((q) => [q.question, q.answer]),
+    ...copy.faq.flatMap((item) => [item.question, item.answer]),
   ]),
-  ...[...articles, ...Object.values(legalPages)].flatMap(pageStrings),
+  ...contentPages.flatMap(extractPageStrings),
 ]);
 
-const visit = (node: ts.Node) => {
+const collectAstMessages = (node: ts.Node) => {
   if (
     ts.isCallExpression(node) &&
     ts.isIdentifier(node.expression) &&
@@ -87,51 +106,58 @@ const visit = (node: ts.Node) => {
     messages.add(node.initializer.text);
   }
 
-  ts.forEachChild(node, visit);
+  ts.forEachChild(node, collectAstMessages);
 };
 
-const files = [
+const sourceFiles = [
   ...new Glob("src/**/*.svelte").scanSync("."),
   ...new Glob("src/lib/components/**/*.ts").scanSync("."),
 ];
 
-for (const { file, src } of await Promise.all(
-  files.map(async (f) => ({ file: f, src: await Bun.file(f).text() }))
+for (const { file, source } of await Promise.all(
+  sourceFiles.map(async (sourceFile) => ({
+    file: sourceFile,
+    source: await Bun.file(sourceFile).text(),
+  }))
 )) {
-  const code = file.endsWith(".svelte")
-    ? compile(src, { filename: file, generate: "server" }).js.code
-    : src;
+  const compiled = file.endsWith(".svelte")
+    ? compile(source, { filename: file, generate: "server" }).js.code
+    : source;
 
-  visit(ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true));
+  collectAstMessages(
+    ts.createSourceFile(file, compiled, ts.ScriptTarget.Latest, true)
+  );
 }
 
-const enSet = new Set(en);
+const englishSet = new Set(en);
 
 const errors = [
   ...messages
     .values()
-    .filter((m) => !enSet.has(m))
-    .map((m) => `Unregistered message: ${m}`),
-  ...en.flatMap((m) => (messages.has(m) ? [] : [`Unused message: ${m}`])),
+    .filter((message) => !englishSet.has(message))
+    .map((message) => `Unregistered message: ${message}`),
+  ...en.flatMap((message) =>
+    messages.has(message) ? [] : [`Unused message: ${message}`]
+  ),
 ];
 
 const listSchema = z.array(z.string());
 
-for (const { path, entries } of await Promise.all(
+for (const { filePath, entries } of await Promise.all(
   [...new Glob("src/lib/i18n/dictionaries/*.json").scanSync(".")].map(
-    async (file) => ({
-      entries: listSchema.parse(await Bun.file(file).json()),
-      path: file,
+    async (dictionaryFile) => ({
+      entries: listSchema.parse(await Bun.file(dictionaryFile).json()),
+      filePath: dictionaryFile,
     })
   )
 )) {
   if (entries.length !== en.length) {
-    errors.push(`${path}: expected ${en.length}, got ${entries.length}`);
+    errors.push(`${filePath}: expected ${en.length}, got ${entries.length}`);
   }
 
-  for (const [i, msg] of en.entries()) {
-    if ((entries[i]?.trim() ?? "") === "") {
-      errors.push(`${path}: missing ${msg}`);
+  for (const [index, message] of en.entries()) {
+    if ((entries[index]?.trim() ?? "") === "") {
+      errors.push(`${filePath}: missing ${message}`);
     }
   }
 }

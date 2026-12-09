@@ -8,7 +8,11 @@ import {
   indexableDrillRoutes,
   safetyNote,
 } from "../../src/lib/content/content";
-import { articles, legalPages } from "../../src/lib/content/pages";
+import {
+  articles,
+  contentPages,
+  legalPages,
+} from "../../src/lib/content/pages";
 import {
   agentSkillMarkdown,
   agentSkillsIndexJson,
@@ -22,6 +26,7 @@ import {
   drillRouteStructuredData,
   guideStructuredData,
   homeStructuredData,
+  serializeJsonLd,
 } from "../../src/lib/seo/head";
 
 const SITE = new URL("https://foveaflow.com");
@@ -54,9 +59,8 @@ describe("SEO and machine endpoints", () => {
     for (const path of [
       "/",
       "/guide/",
-      ...articles.map((p) => p.path),
-      ...Object.values(legalPages).map((p) => p.path),
-      ...indexableDrillRoutes.map((r) => r.path),
+      ...contentPages.map((page) => page.path),
+      ...indexableDrillRoutes.map((route) => route.path),
     ]) {
       expect(xml).toContain(`<loc>https://foveaflow.com${path}</loc>`);
     }
@@ -138,5 +142,15 @@ describe("SEO and machine endpoints", () => {
       "WebPage",
       "BreadcrumbList",
     ]);
+  });
+
+  test("serializeJsonLd escapes closing script sequences", () => {
+    const serialized = serializeJsonLd({
+      "@context": "https://schema.org",
+      "@graph": [{ name: "</script><script>alert(1)</script>" }],
+    });
+
+    expect(serialized).not.toContain("</script>");
+    expect(serialized).toContain(String.raw`\u003c/script>`);
   });
 });

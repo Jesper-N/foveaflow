@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t } from "$lib/i18n/i18n.svelte";
-  import { cuePanel } from "$lib/sound/sound.svelte";
+  import { cuePanel, cueSelect } from "$lib/sound/sound.svelte";
   import {
     ColorPicker,
     ColorPickerArea,
@@ -18,7 +18,6 @@
     PopoverContent,
     PopoverTrigger,
   } from "@ui-sdk/svelte/popover";
-  import { play } from "cuelume";
 
   import { popupSurface, pressable } from "./styles";
   import SwatchDot from "./swatch-dot.svelte";
@@ -44,7 +43,7 @@
   format="hex"
   onValueChange={(next, details) => {
     if (details.reason === "item-press" && next !== value) {
-      play("select");
+      cueSelect();
     }
   }}
   space="hsv"

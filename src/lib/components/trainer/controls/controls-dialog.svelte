@@ -3,12 +3,24 @@
   import { t } from "$lib/i18n/i18n.svelte";
   import {
     cuePanel,
+    cueSelect,
     cueToggle,
     isPersonChange,
     onPick,
     sound,
   } from "$lib/sound/sound.svelte";
-  import * as S from "$lib/trainer/settings/settings";
+  import {
+    behaviors,
+    drills,
+    isPursuitPattern,
+    letterWeights,
+    settingRanges,
+    targetForms,
+  } from "$lib/trainer/settings/settings";
+  import type {
+    RangedSetting,
+    TargetForm,
+  } from "$lib/trainer/settings/settings";
   import { MonitorIcon, MoonIcon, SunIcon, XIcon } from "@lucide/svelte";
   import {
     AlertDialog,
@@ -45,6 +57,7 @@
 
   import DrillIcon from "../../icons/drill-icon.svelte";
   import PatternGlyph from "../../icons/pattern-glyph.svelte";
+  import { selectTheme, setStyle, themeOptions } from "../../ui/browser";
   import ColorField from "../../ui/color-field.svelte";
   import {
     followIndicator,
@@ -53,45 +66,81 @@
   } from "../../ui/motion";
   import Select from "../../ui/select.svelte";
   import Slider from "../../ui/slider.svelte";
-  import * as U from "../../ui/styles";
-  import * as T from "../trainer.svelte";
+  import {
+    backdrop,
+    buttonClass,
+    dialogSurface,
+    pressable,
+    segmentIndicator,
+    segmentItem,
+    segmentThumb,
+    segmentTrack,
+    settingsGroup,
+    sheetPresentation,
+  } from "../../ui/styles";
+  import type { SelectOption } from "../../ui/styles";
+  import { getTrainer, toGroup } from "../trainer.svelte";
   import LilacColorSwatches from "./lilac-color-swatches.svelte";
 
-  const trainer = T.getTrainer();
+  const trainer = getTrainer();
 
-  const ballPresets =
-    "#1a1b1e #edeef0 #ff8a00 #ff3b6b #c86bff #2f7bff #00d7ff #34d17a".split(
-      " "
-    );
+  const ballPresets = [
+    "#1a1b1e",
+    "#edeef0",
+    "#ff8a00",
+    "#ff3b6b",
+    "#c86bff",
+    "#2f7bff",
+    "#00d7ff",
+    "#34d17a",
+  ] as const;
 
-  const letterPresets =
-    "#000000 #17181a #5c5b56 #ffffff #ff8a00 #ff3b6b #2f7bff #34d17a".split(
-      " "
-    );
+  const letterPresets = [
+    "#000000",
+    "#17181a",
+    "#5c5b56",
+    "#ffffff",
+    "#ff8a00",
+    "#ff3b6b",
+    "#2f7bff",
+    "#34d17a",
+  ] as const;
 
   const tabs = [
     { label: "Targets", value: "targets" },
     { label: "Drill", value: "drill" },
     { label: "General", value: "general" },
-  ];
+  ] as const;
 
   const formPaths: Record<
-    S.TargetForm,
-    { d: string; fill: "none" | "currentColor"; sw?: number }
+    TargetForm,
+    {
+      readonly d: string;
+      readonly fill: "none" | "currentColor";
+      readonly strokeWidth?: number;
+    }
   > = {
     circle: { d: "M12 5a7 7 0 1 0 0 14 7 7 0 1 0 0-14Z", fill: "currentColor" },
-    cross: { d: "M12 5.5v13M5.5 12h13", fill: "none", sw: 3 },
+    cross: { d: "M12 5.5v13M5.5 12h13", fill: "none", strokeWidth: 3 },
     diamond: {
       d: "M12 4.5 19.5 12 12 19.5 4.5 12Z",
       fill: "currentColor",
-      sw: 1,
+      strokeWidth: 1,
     },
-    ring: { d: "M12 6a6 6 0 1 0 0 12 6 6 0 1 0 0-12Z", fill: "none", sw: 2.5 },
+    ring: {
+      d: "M12 6a6 6 0 1 0 0 12 6 6 0 1 0 0-12Z",
+      fill: "none",
+      strokeWidth: 2.5,
+    },
     square: {
       d: "M6.5 5.5h11a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1Z",
       fill: "currentColor",
     },
-    triangle: { d: "M12 5 19.5 18.5h-15Z", fill: "currentColor", sw: 1 },
+    triangle: {
+      d: "M12 5 19.5 18.5h-15Z",
+      fill: "currentColor",
+      strokeWidth: 1,
+    },
   };
 
   const themeIcons = new Map<string, typeof SunIcon>([
@@ -100,9 +149,15 @@
     ["system", MonitorIcon],
   ]);
 
-  const tabIds = tabs.map((x) => x.value);
-  const formIds = S.targetForms.map((c) => c.id);
-  const segTracks: Record<string, HTMLElement | undefined> = {};
+  const tabIds: readonly string[] = tabs.map((item) => item.value);
+  const formIds: readonly string[] = targetForms.map((form) => form.id);
+
+  const segmentTracks: Record<"direction" | "theme", HTMLElement | undefined> =
+    {
+      direction: undefined,
+      theme: undefined,
+    };
+
   let tab = $state("targets");
   let tabList: HTMLElement | undefined;
 
@@ -120,34 +175,52 @@
     }
   );
 
+  const pickForm = onPick(
+    formIds,
+    () => trainer.settings.targetForm,
+    trainer.setForm
+  );
+
   let sizeScale = $derived(
     0.45 +
-      ((trainer.settings.baseRadiusPx - S.settingRanges.baseRadiusPx.min) /
-        (S.settingRanges.baseRadiusPx.max - S.settingRanges.baseRadiusPx.min)) *
+      ((trainer.settings.baseRadiusPx - settingRanges.baseRadiusPx.min) /
+        (settingRanges.baseRadiusPx.max - settingRanges.baseRadiusPx.min)) *
         0.55
   );
 
-  let resetDesc = $derived(
+  let resetDescription = $derived(
     t(
       "Reset this drill's motion, visuals, and saved settings to their defaults."
     )
   );
 
-  let themeChoices = $derived(
-    U.themeOptions.map((o) => ({ label: t(o.label), value: o.value }))
+  let drillGroups = $derived([toGroup(drills)]);
+  let behaviorGroups = $derived([toGroup(behaviors)]);
+  let weightGroups = $derived([toGroup(letterWeights)]);
+
+  let directionChoices = $derived<readonly SelectOption[]>([
+    { label: t("Forward"), value: "forward" },
+    { label: t("Reverse"), value: "reverse" },
+  ]);
+
+  let themeChoices = $derived<readonly SelectOption[]>(
+    themeOptions.map((option) => ({
+      label: t(option.label),
+      value: option.value,
+    }))
   );
 </script>
 
-{#snippet formGlyph(form: S.TargetForm, className: string)}
+{#snippet formGlyph(form: TargetForm, className: string)}
   {const spec = $derived(formPaths[form])}
   <svg class={className} aria-hidden="true" viewBox="0 0 24 24">
     <path
       d={spec.d}
       fill={spec.fill}
-      stroke={spec.sw === undefined ? undefined : "currentColor"}
+      stroke={spec.strokeWidth === undefined ? undefined : "currentColor"}
       stroke-linecap="round"
       stroke-linejoin="round"
-      stroke-width={spec.sw}
+      stroke-width={spec.strokeWidth}
     />
   </svg>
 {/snippet}
@@ -166,10 +239,7 @@
       class="bg-popover data-checked:bg-primary inset-ring-border relative inline-flex h-7 w-12 shrink-0 items-center rounded-full p-1 inset-ring transition-[background-color,box-shadow] duration-300 ease-out data-checked:inset-ring-0"
       {checked}
       onCheckedChange={(next, details) => {
-        if (isPersonChange(details)) {
-          cueToggle(next);
-        }
-
+        cueToggle(next, details);
         onChange(next);
       }}
     >
@@ -181,14 +251,14 @@
 {/snippet}
 
 {#snippet settingSlider(
-  setting: S.RangedSetting,
+  setting: RangedSetting,
   label: string,
   thumbLabel = label
 )}
   <Slider
     {label}
-    onValueChange={(v) => {
-      trainer.setRanged(setting, v);
+    onValueChange={(next) => {
+      trainer.setRanged(setting, next);
     }}
     {setting}
     {thumbLabel}
@@ -197,42 +267,45 @@
 {/snippet}
 
 {#snippet segmented(
+  trackKey: "direction" | "theme",
   label: string,
-  options: readonly U.SelectOption[],
+  options: readonly SelectOption[],
   value: string,
   onChange: (next: string) => void,
   icons?: ReadonlyMap<string, typeof SunIcon>
 )}
-  {const values = $derived(options.map((o) => o.value))}
-  {const pick = $derived(onPick(values, () => value, onChange))}
   <SegmentedControl
-    class={U.segmentTrack}
+    class={segmentTrack}
     {@attach (node: HTMLElement) => {
-      segTracks[label] = node;
+      segmentTracks[trackKey] = node;
+
+      return () => {
+        segmentTracks[trackKey] = undefined;
+      };
     }}
     aria-label={label}
     onValueChange={(next, details) => {
-      if (typeof next === "string") {
-        setTravelDirection(
-          segTracks[label],
-          values.indexOf(value),
-          values.indexOf(next)
-        );
-        pick(next, details);
+      if (typeof next !== "string") {
+        return;
       }
+
+      const from = options.findIndex((option) => option.value === value);
+      const to = options.findIndex((option) => option.value === next);
+      setTravelDirection(segmentTracks[trackKey], from, to);
+
+      if (isPersonChange(details) && from !== to) {
+        cueSelect(to < from ? "back" : "forward");
+      }
+
+      onChange(next);
     }}
     {value}
   >
-    <SegmentedControlIndicator
-      class={[
-        U.segmentThumb,
-        "top-(--segmented-control-indicator-top) right-[calc(100%-var(--segmented-control-indicator-left)-var(--segmented-control-indicator-width))] left-(--segmented-control-indicator-left) h-(--segmented-control-indicator-height)",
-      ]}
-    />
+    <SegmentedControlIndicator class={segmentIndicator} />
     {#each options as option (option.value)}
       {const Icon = $derived(icons?.get(option.value))}
       <SegmentedControlItem
-        class={[U.segmentItem, "data-checked:text-foreground"]}
+        class={[segmentItem, "data-checked:text-foreground"]}
         value={option.value}
       >
         {#if Icon}
@@ -255,11 +328,11 @@
     }
   }
 >
-  <DialogBackdrop class={[U.backdrop, "bg-black/8 dark:bg-black/32"]} />
+  <DialogBackdrop class={[backdrop, "bg-black/8 dark:bg-black/32"]} />
   <DialogContent
     class={[
-      U.dialogSurface,
-      U.sheetPresentation,
+      dialogSurface,
+      sheetPresentation,
       "data-[presentation=dialog]:fixed data-[presentation=dialog]:inset-y-2 data-[presentation=dialog]:inset-s-auto data-[presentation=dialog]:inset-e-2 data-[presentation=dialog]:h-auto data-[presentation=dialog]:max-h-none data-[presentation=dialog]:w-104 data-[presentation=dialog]:max-w-[calc(100vw-1rem)] data-[presentation=dialog]:rounded-4xl",
       "data-[presentation=dialog]:ease-drawer data-[presentation=dialog]:transition-[opacity,translate] data-[presentation=dialog]:duration-300 data-[presentation=dialog]:data-ending-style:translate-x-6 data-[presentation=dialog]:data-ending-style:opacity-0 data-[presentation=dialog]:data-ending-style:duration-200 data-[presentation=dialog]:data-starting-style:translate-x-6 data-[presentation=dialog]:data-starting-style:opacity-0 rtl:data-[presentation=dialog]:data-ending-style:-translate-x-6 rtl:data-[presentation=dialog]:data-starting-style:-translate-x-6",
     ]}
@@ -269,10 +342,7 @@
       class="short:py-2 flex items-center justify-between gap-4 px-4 pt-4 pb-3"
     >
       <DialogTitle class="text-lg font-semibold">{t("Controls")}</DialogTitle>
-      <DialogClose
-        class={U.buttonClass("ghost", "icon")}
-        aria-label={t("Close")}
-      >
+      <DialogClose class={buttonClass("ghost", "icon")} aria-label={t("Close")}>
         <XIcon aria-hidden="true" />
       </DialogClose>
     </header>
@@ -292,21 +362,25 @@
       value={tab}
     >
       <TabsList
-        class={[U.segmentTrack, "mx-4"]}
+        class={[segmentTrack, "mx-4"]}
         {@attach (node: HTMLElement) => {
           tabList = node;
+
+          return () => {
+            tabList = undefined;
+          };
         }}
         aria-label={t("Controls")}
       >
         <TabsIndicator
           class={[
-            U.segmentThumb,
+            segmentThumb,
             "top-(--active-tab-top) right-[calc(100%-var(--active-tab-left)-var(--active-tab-width))] left-(--active-tab-left) h-(--active-tab-height)",
           ]}
         />
         {#each tabs as item (item.value)}
           <TabsTab
-            class={[U.segmentItem, "data-selected:text-foreground"]}
+            class={[segmentItem, "data-selected:text-foreground"]}
             value={item.value}
           >
             {t(item.label)}
@@ -320,7 +394,7 @@
         <TabsPanel class="grid gap-5 outline-none" value="targets">
           {#if trainer.isLilacChaser}
             <div class="overflow-clip rounded-2xl" {@attach smoothResize()}>
-              <div class={U.settingsGroup}>
+              <div class={settingsGroup}>
                 <LilacColorSwatches />
                 {@render settingSlider(
                   "lilacChaserScale",
@@ -336,7 +410,7 @@
             >
               <span
                 class="ease-spring relative grid size-32 place-items-center transition-[scale,opacity,color] duration-260"
-                {@attach U.setStyle({
+                {@attach setStyle({
                   color: trainer.targetColor,
                   opacity: String(trainer.settings.targetOpacity),
                   scale: String(sizeScale),
@@ -346,10 +420,10 @@
                 {#if trainer.settings.letterEnabled}
                   <span
                     class="absolute leading-none"
-                    {@attach U.setStyle({
+                    {@attach setStyle({
                       color: trainer.letterColor,
-                      fontSize: `${Math.round(trainer.settings.letterScale * 84)}px`,
-                      fontWeight: String(trainer.settings.letterWeight),
+                      "font-size": `${Math.round(trainer.settings.letterScale * 84)}px`,
+                      "font-weight": String(trainer.settings.letterWeight),
                     })}
                   >
                     K
@@ -359,11 +433,11 @@
             </div>
 
             <div class="overflow-clip rounded-2xl" {@attach smoothResize()}>
-              <div class={U.settingsGroup}>
+              <div class={settingsGroup}>
                 <ColorField
                   label={t("Target color")}
-                  onValueChange={(c) => {
-                    trainer.setColor("ballColor", c);
+                  onValueChange={(color) => {
+                    trainer.setColor("ballColor", color);
                   }}
                   presets={ballPresets}
                   value={trainer.targetColor}
@@ -375,11 +449,7 @@
                   <RadioGroup
                     class="relative grid grid-cols-3 gap-1 sm:grid-cols-6"
                     {@attach followChecked}
-                    onValueChange={onPick(
-                      formIds,
-                      () => trainer.settings.targetForm,
-                      trainer.setForm
-                    )}
+                    onValueChange={pickForm}
                     value={trainer.settings.targetForm}
                   >
                     <span
@@ -387,11 +457,11 @@
                       aria-hidden="true"
                       data-indicator
                     ></span>
-                    {#each S.targetForms as form (form.id)}
+                    {#each targetForms as form (form.id)}
                       <Radio
                         class={[
                           "group/form text-2xs text-muted-foreground hover:text-foreground not-data-checked:hover:bg-fill data-checked:text-primary-foreground relative z-1 grid cursor-pointer justify-items-center gap-1 rounded-xl py-2 font-medium transition-colors duration-160 ease-out data-checked:delay-100",
-                          U.pressable,
+                          pressable,
                         ]}
                         value={form.id}
                       >
@@ -406,32 +476,39 @@
                     {/each}
                   </RadioGroup>
                 </Field>
-                {#each [["baseRadiusPx", t("Size"), t("Target size")], ["targetOpacity", t("Opacity"), t("Target opacity")]] as const as [setting, label, thumbLabel] (setting)}
-                  {@render settingSlider(setting, label, thumbLabel)}
-                {/each}
+                {@render settingSlider(
+                  "baseRadiusPx",
+                  t("Size"),
+                  t("Target size")
+                )}
+                {@render settingSlider(
+                  "targetOpacity",
+                  t("Opacity"),
+                  t("Target opacity")
+                )}
               </div>
             </div>
 
             <div class="overflow-clip rounded-2xl" {@attach smoothResize()}>
-              <div class={U.settingsGroup}>
+              <div class={settingsGroup}>
                 {@render switchRow(
                   t("Show target letters"),
                   trainer.settings.letterEnabled,
-                  (v) => {
-                    trainer.settings.letterEnabled = v;
+                  (enabled) => {
+                    trainer.settings.letterEnabled = enabled;
                   }
                 )}
                 {#if trainer.settings.letterEnabled}
                   <ColorField
                     label={t("Letter color")}
-                    onValueChange={(c) => {
-                      trainer.setColor("letterColor", c);
+                    onValueChange={(color) => {
+                      trainer.setColor("letterColor", color);
                     }}
                     presets={letterPresets}
                     value={trainer.letterColor}
                   />
                   <Select
-                    groups={[T.toGroup(S.letterWeights)]}
+                    groups={weightGroups}
                     label={t("Weight")}
                     onValueChange={trainer.setWeight}
                     triggerLabel={t("Letter weight")}
@@ -456,10 +533,14 @@
                 {t("Distractions")}
               </h3>
               <div class="overflow-clip rounded-2xl" {@attach smoothResize()}>
-                <div class={U.settingsGroup}>
-                  {#each [["targetCount", t("Targets"), t("Targets")], ["distractorCount", t("Distractors"), t("Distractors")], ["distractorBrightness", t("Brightness"), t("Distractor brightness")]] as const as [setting, label, thumbLabel] (setting)}
-                    {@render settingSlider(setting, label, thumbLabel)}
-                  {/each}
+                <div class={settingsGroup}>
+                  {@render settingSlider("targetCount", t("Targets"))}
+                  {@render settingSlider("distractorCount", t("Distractors"))}
+                  {@render settingSlider(
+                    "distractorBrightness",
+                    t("Brightness"),
+                    t("Distractor brightness")
+                  )}
                 </div>
               </div>
             </section>
@@ -468,9 +549,9 @@
 
         <TabsPanel class="grid gap-5 outline-none" value="drill">
           <div class="overflow-clip rounded-2xl" {@attach smoothResize()}>
-            <div class={U.settingsGroup}>
+            <div class={settingsGroup}>
               <Select
-                groups={[T.toGroup(S.drills)]}
+                groups={drillGroups}
                 label={t("Drill")}
                 onValueChange={trainer.selectDrill}
                 value={trainer.settings.drillId}
@@ -481,13 +562,13 @@
               </Select>
               {#if trainer.isPursuit}
                 <Select
-                  groups={T.patternGroups()}
+                  groups={trainer.patternGroups}
                   label={t("Motion path")}
                   onValueChange={trainer.selectPattern}
                   value={trainer.settings.patternId}
                 >
                   {#snippet icon(patternId)}
-                    {#if S.isPursuitPattern(patternId)}
+                    {#if isPursuitPattern(patternId)}
                       <PatternGlyph class="h-4 w-5.5" {patternId} />
                     {/if}
                   {/snippet}
@@ -505,9 +586,9 @@
                 {t("Motion")}
               </h3>
               <div class="overflow-clip rounded-2xl" {@attach smoothResize()}>
-                <div class={U.settingsGroup}>
+                <div class={settingsGroup}>
                   <Select
-                    groups={[T.toGroup(S.behaviors)]}
+                    groups={behaviorGroups}
                     label={t("Motion feel")}
                     onValueChange={trainer.selectBehavior}
                     value={trainer.behavior}
@@ -525,11 +606,9 @@
                         {t("Direction")}
                       </span>
                       {@render segmented(
+                        "direction",
                         t("Direction"),
-                        [
-                          { label: t("Forward"), value: "forward" },
-                          { label: t("Reverse"), value: "reverse" },
-                        ],
+                        directionChoices,
                         trainer.settings.motionDirection === 1
                           ? "forward"
                           : "reverse",
@@ -539,8 +618,8 @@
                     {@render switchRow(
                       t("Show trail"),
                       trainer.settings.showTrail,
-                      (v) => {
-                        trainer.settings.showTrail = v;
+                      (enabled) => {
+                        trainer.settings.showTrail = enabled;
                       }
                     )}
                   {/if}
@@ -551,33 +630,34 @@
         </TabsPanel>
 
         <TabsPanel class="grid gap-5 outline-none" value="general">
-          <div class={U.settingsGroup}>
+          <div class={settingsGroup}>
             <LanguageSelect />
             <div class="grid gap-3" data-setting-row>
               <span class="text-md truncate font-medium" aria-hidden="true">
                 {t("Theme")}
               </span>
               {@render segmented(
+                "theme",
                 t("Theme"),
                 themeChoices,
                 userPrefersMode.current,
-                U.selectTheme,
+                selectTheme,
                 themeIcons
               )}
             </div>
             {@render switchRow(t("Sound"), sound.enabled, sound.setEnabled)}
           </div>
 
-          <div class={U.settingsGroup}>
+          <div class={settingsGroup}>
             <div class="flex" data-setting-row>
               <AlertDialog onOpenChange={cuePanel}>
-                <AlertDialogTrigger class={U.buttonClass("secondary", "md")}>
+                <AlertDialogTrigger class={buttonClass("secondary", "md")}>
                   {t("Reset to defaults")}
                 </AlertDialogTrigger>
-                <AlertDialogBackdrop class={U.backdrop} />
+                <AlertDialogBackdrop class={backdrop} />
                 <AlertDialogContent
                   class={[
-                    U.dialogSurface,
+                    dialogSurface,
                     "fixed inset-0 m-auto h-fit w-88 max-w-[calc(100vw-2rem)] gap-5 rounded-4xl p-6 transition-[opacity,scale] duration-220 ease-out data-ending-style:scale-96 data-ending-style:opacity-0 data-ending-style:duration-160 data-starting-style:scale-96 data-starting-style:opacity-0",
                   ]}
                 >
@@ -588,17 +668,17 @@
                     <AlertDialogDescription
                       class="text-muted-foreground text-sm"
                     >
-                      {resetDesc}
+                      {resetDescription}
                     </AlertDialogDescription>
                   </div>
                   <div class="grid grid-cols-2 gap-2">
-                    <AlertDialogClose class={U.buttonClass("secondary", "lg")}>
+                    <AlertDialogClose class={buttonClass("secondary", "lg")}>
                       {t("Cancel")}
                     </AlertDialogClose>
                     <AlertDialogClose
-                      class={U.buttonClass("primary", "lg")}
+                      class={buttonClass("primary", "lg")}
                       action={trainer.resetSettings}
-                      data-agent-confirm={resetDesc}
+                      data-agent-confirm={resetDescription}
                       value="confirm"
                     >
                       {t("Reset to defaults")}
@@ -615,7 +695,7 @@
     <footer
       class="short:hidden flex items-center justify-end gap-4 px-4 pt-3 pb-5"
     >
-      <DialogClose class={U.buttonClass("primary", "md")}>
+      <DialogClose class={buttonClass("primary", "md")}>
         {t("Done")}
       </DialogClose>
     </footer>

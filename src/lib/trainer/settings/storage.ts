@@ -2,67 +2,82 @@ import * as z from "zod/mini";
 
 import { centimetersPerSecondToSpeed } from "../engine/core";
 import type { SizeProfile, SpeedProfile } from "../engine/profiles";
-import * as S from "./settings";
-import type { RangedSetting, TrainerSettings } from "./settings";
+import {
+  clampSetting,
+  createDefaultSettings,
+  defaultDrill,
+  getDrill,
+  isHexColor,
+  isLetterWeight,
+  isLilacChaserColor,
+  isPursuitPattern,
+  isReversible,
+  isTargetForm,
+  rangedSettings,
+} from "./settings";
+import type { TrainerSettings } from "./settings";
 
-const KEYS = [
-  "foveaflow.settings.v4",
-  "foveaflow.settings.v3",
-  "foveaflow.settings.v2",
-] as const;
+const CURRENT_KEY = "foveaflow.settings.v4";
+const LEGACY_KEYS = ["foveaflow.settings.v3", "foveaflow.settings.v2"] as const;
+const ALL_KEYS = [CURRENT_KEY, ...LEGACY_KEYS] as const;
+const SAVE_DEBOUNCE_MS = 250;
 
-const mul = z.number().check(z.minimum(0), z.maximum(4));
-const pos = z.number().check(z.positive());
-const min0 = z.number().check(z.minimum(0));
+const multiplierSchema = z.number().check(z.minimum(0), z.maximum(4));
+const positiveNumber = z.number().check(z.positive());
+const nonNegativeNumber = z.number().check(z.minimum(0));
 
-const waveSchema = <K extends "sine" | "pulse">(kind: K) =>
+const createOscillatingSchema = <K extends "sine" | "pulse">(kind: K) =>
   z
     .object({
       kind: z.literal(kind),
-      maxMultiplier: mul,
-      minMultiplier: mul,
-      periodSec: pos,
+      maxMultiplier: multiplierSchema,
+      minMultiplier: multiplierSchema,
+      periodSec: positiveNumber,
     })
-    .check(z.refine((p) => p.minMultiplier <= p.maxMultiplier));
+    .check(
+      z.refine((profile) => profile.minMultiplier <= profile.maxMultiplier)
+    );
 
-const speedSchema = z.discriminatedUnion("kind", [
+const speedProfileSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("constant") }),
-  waveSchema("sine"),
+  createOscillatingSchema("sine"),
   z.object({
-    intervalSec: pos,
+    intervalSec: positiveNumber,
     kind: z.literal("steps"),
-    multipliers: z.array(mul).check(z.minLength(1), z.maxLength(32)),
-    transitionSec: min0,
+    multipliers: z
+      .array(multiplierSchema)
+      .check(z.minLength(1), z.maxLength(32)),
+    transitionSec: nonNegativeNumber,
   }),
   z.object({
-    fromMultiplier: mul,
+    fromMultiplier: multiplierSchema,
     kind: z.literal("loopRamp"),
-    periodSec: pos,
-    resetSec: min0,
-    toMultiplier: mul,
+    periodSec: positiveNumber,
+    resetSec: nonNegativeNumber,
+    toMultiplier: multiplierSchema,
   }),
 ]) satisfies z.ZodMiniType<SpeedProfile>;
 
-const sizeSchema = z.discriminatedUnion("kind", [
+const sizeProfileSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("constant") }),
-  waveSchema("pulse"),
+  createOscillatingSchema("pulse"),
 ]) satisfies z.ZodMiniType<SizeProfile>;
 
-const legacyUnits: Record<
+const legacySpeedConverters: Record<
   "cm/s" | "deg/s" | "screen/s",
-  (v: number) => number | null
+  (value: number) => number | null
 > = {
   "cm/s": centimetersPerSecondToSpeed,
-  "deg/s": (v) => v,
+  "deg/s": (value) => value,
   "screen/s": () => null,
 };
 
-const legacySpeed = z.pipe(
+const legacySpeedSchema = z.pipe(
   z.object({ unit: z.enum(["cm/s", "deg/s", "screen/s"]), value: z.number() }),
-  z.transform(({ unit, value }) => legacyUnits[unit](value))
+  z.transform(({ unit, value }) => legacySpeedConverters[unit](value))
 );
 
-const storedSchema = z.partial(
+const storedSettingsSchema = z.partial(
   z.object({
     ballColor: z.nullable(z.string()),
     baseRadiusPx: z.number(),
@@ -78,94 +93,98 @@ const storedSchema = z.partial(
     patternId: z.string(),
     presetId: z.string(),
     showTrail: z.boolean(),
-    sizeProfile: sizeSchema,
-    speed: z.union([z.number(), legacySpeed]),
-    speedProfile: speedSchema,
+    sizeProfile: sizeProfileSchema,
+    speed: z.union([z.number(), legacySpeedSchema]),
+    speedProfile: speedProfileSchema,
     targetCount: z.number(),
     targetForm: z.string(),
     targetOpacity: z.number(),
   })
 );
 
-type Stored = z.infer<typeof storedSchema>;
+type StoredSettings = z.infer<typeof storedSettingsSchema>;
 
-const RANGED: readonly RangedSetting[] = [
-  "baseRadiusPx",
-  "distractorBrightness",
-  "distractorCount",
-  "letterScale",
-  "lilacChaserScale",
-  "speed",
-  "targetCount",
-  "targetOpacity",
-];
+const validOr = <I, O extends I>(
+  value: I,
+  predicate: (candidate: I) => candidate is O,
+  fallback: O
+): O => (predicate(value) ? value : fallback);
 
-const valid = <I, O extends I>(v: I, check: (x: I) => x is O, fallback: O): O =>
-  check(v) ? v : fallback;
+const isFiniteNumber = (value: number | null | undefined): value is number =>
+  Number.isFinite(value);
 
-const isNum = (v: number | null | undefined): v is number => Number.isFinite(v);
+const applyRangedSettings = (
+  target: TrainerSettings,
+  stored: StoredSettings
+) => {
+  for (const key of rangedSettings) {
+    const value = stored[key];
 
-const applyRanges = (out: TrainerSettings, s: Stored) => {
-  for (const k of RANGED) {
-    const v = s[k];
-
-    if (isNum(v)) {
-      out[k] = S.clampSetting(k, v);
+    if (isFiniteNumber(value)) {
+      target[key] = clampSetting(key, value);
     }
   }
 };
 
-const fromStored = (s: Stored): TrainerSettings => {
-  const drill = S.getDrill(s.presetId ?? S.defaultDrill.id);
-  const out = S.createDefaultSettings(drill);
-  applyRanges(out, s);
-  out.ballColor = valid(s.ballColor, S.isHexColor, null);
-  out.letterColor = valid(s.letterColor, S.isHexColor, null);
-  out.letterEnabled = s.letterEnabled === true;
-  out.showTrail = s.showTrail === true;
-  out.letterWeight = valid(s.letterWeight, S.isLetterWeight, out.letterWeight);
-
-  out.lilacChaserBallColor = valid(
-    s.lilacChaserBallColor,
-    S.isLilacChaserColor,
-    out.lilacChaserBallColor
+const hydrateSettings = (stored: StoredSettings): TrainerSettings => {
+  const drill = getDrill(stored.presetId ?? defaultDrill.id);
+  const next = createDefaultSettings(drill);
+  applyRangedSettings(next, stored);
+  next.ballColor = validOr(stored.ballColor, isHexColor, null);
+  next.letterColor = validOr(stored.letterColor, isHexColor, null);
+  next.letterEnabled = stored.letterEnabled === true;
+  next.showTrail = stored.showTrail === true;
+  next.letterWeight = validOr(
+    stored.letterWeight,
+    isLetterWeight,
+    next.letterWeight
   );
 
-  out.targetForm = valid(s.targetForm, S.isTargetForm, out.targetForm);
+  next.lilacChaserBallColor = validOr(
+    stored.lilacChaserBallColor,
+    isLilacChaserColor,
+    next.lilacChaserBallColor
+  );
+
+  next.targetForm = validOr(stored.targetForm, isTargetForm, next.targetForm);
 
   if (drill.id === "pursuit") {
-    out.patternId = valid(s.patternId, S.isPursuitPattern, out.patternId);
+    next.patternId = validOr(
+      stored.patternId,
+      isPursuitPattern,
+      next.patternId
+    );
   }
 
-  out.motionDirection = S.isReversible(out.patternId)
-    ? (s.motionDirection ?? 1)
+  next.motionDirection = isReversible(next.patternId)
+    ? (stored.motionDirection ?? 1)
     : 1;
 
-  out.sizeProfile = s.sizeProfile ?? out.sizeProfile;
-  out.speedProfile =
-    out.sizeProfile.kind === "pulse"
-      ? out.speedProfile
-      : (s.speedProfile ?? out.speedProfile);
+  next.sizeProfile = stored.sizeProfile ?? next.sizeProfile;
+  next.speedProfile =
+    next.sizeProfile.kind === "pulse"
+      ? next.speedProfile
+      : (stored.speedProfile ?? next.speedProfile);
 
-  return out;
+  return next;
 };
 
-const stripLegacy = (s: Stored) => {
-  if (s.ballColor?.toLowerCase() === "#76d900") {
-    s.ballColor = null;
+const clearLegacyDefaults = (stored: StoredSettings) => {
+  if (stored.ballColor?.toLowerCase() === "#76d900") {
+    stored.ballColor = null;
   }
 
-  if (s.letterColor?.toLowerCase() === "#000000") {
-    s.letterColor = null;
+  if (stored.letterColor?.toLowerCase() === "#000000") {
+    stored.letterColor = null;
   }
 };
 
-const findRaw = (store: Storage | undefined) => {
-  for (const key of KEYS) {
+const readStoredEntry = (store: Storage | undefined) => {
+  for (const key of ALL_KEYS) {
     const raw = store?.getItem(key) ?? "";
 
     if (raw !== "") {
-      return { isLegacy: key !== KEYS[0], raw };
+      return { isLegacy: key !== CURRENT_KEY, raw };
     }
   }
 
@@ -174,19 +193,23 @@ const findRaw = (store: Storage | undefined) => {
 
 export const loadSettings = (): TrainerSettings | null => {
   try {
-    const hit = findRaw(globalThis.localStorage);
+    const entry = readStoredEntry(globalThis.localStorage);
 
-    if (!hit) {
+    if (!entry) {
       return null;
     }
 
-    const parsed = storedSchema.parse(JSON.parse(hit.raw));
+    const parsed = storedSettingsSchema.safeParse(JSON.parse(entry.raw));
 
-    if (hit.isLegacy) {
-      stripLegacy(parsed);
+    if (!parsed.success) {
+      return null;
     }
 
-    return fromStored(parsed);
+    if (entry.isLegacy) {
+      clearLegacyDefaults(parsed.data);
+    }
+
+    return hydrateSettings(parsed.data);
   } catch {
     return null;
   }
@@ -195,11 +218,12 @@ export const loadSettings = (): TrainerSettings | null => {
 export class SettingsSaver {
   #timer: ReturnType<typeof setTimeout> | undefined;
   #pending: TrainerSettings | undefined;
+  #removedLegacyKeys = false;
 
   schedule(settings: TrainerSettings) {
     this.#pending = settings;
     globalThis.clearTimeout(this.#timer);
-    this.#timer = globalThis.setTimeout(this.flush, 250);
+    this.#timer = globalThis.setTimeout(this.flush, SAVE_DEBOUNCE_MS);
   }
 
   flush = () => {
@@ -215,9 +239,18 @@ export class SettingsSaver {
 
     try {
       const store = globalThis.localStorage;
-      store?.setItem(KEYS[0], JSON.stringify({ ...rest, presetId: drillId }));
-      store?.removeItem(KEYS[1]);
-      store?.removeItem(KEYS[2]);
+      store?.setItem(
+        CURRENT_KEY,
+        JSON.stringify({ ...rest, presetId: drillId })
+      );
+
+      if (!this.#removedLegacyKeys) {
+        for (const legacyKey of LEGACY_KEYS) {
+          store?.removeItem(legacyKey);
+        }
+
+        this.#removedLegacyKeys = true;
+      }
     } catch {
       // Storage blocked.
     }

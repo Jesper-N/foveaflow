@@ -1,6 +1,7 @@
 <script lang="ts">
   import { homeCopy } from "$lib/content/content";
   import { languageState, t } from "$lib/i18n/i18n.svelte";
+  import { themeColors } from "$lib/trainer/settings/settings";
   import { useShortcut } from "@ui-sdk/svelte/shortcuts";
   import { ModeWatcher } from "mode-watcher";
   import { onMount, untrack } from "svelte";
@@ -31,15 +32,11 @@
   }
 </script>
 
-<ModeWatcher
-  defaultMode="system"
-  themeColors={{ dark: "#111111", light: "#f4f4f5" }}
-  track={false}
-/>
+<ModeWatcher disableHeadScriptInjection {themeColors} />
 <svelte:window
   onpagehide={trainer.flushSettings}
-  onpointermove={(e) => {
-    if (e.pointerType !== "touch") {
+  onpointermove={(event) => {
+    if (event.pointerType !== "touch") {
       trainer.wakeCursor();
     }
   }}

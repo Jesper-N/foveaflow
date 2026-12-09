@@ -7,8 +7,8 @@ import { Glob } from "bun";
 import enhancedResolve from "enhanced-resolve";
 import { __unstable__loadDesignSystem } from "tailwindcss";
 
-const root = fileURLToPath(new URL("..", import.meta.url));
-const cssFile = path.resolve(root, "src/styles/global.css");
+const rootDir = fileURLToPath(new URL("..", import.meta.url));
+const cssFile = path.resolve(rootDir, "src/styles/global.css");
 
 const resolveCss = enhancedResolve.create.sync({
   conditionNames: ["style", "import", "default"],
@@ -16,7 +16,7 @@ const resolveCss = enhancedResolve.create.sync({
   mainFields: ["style", "main"],
 });
 
-const system = await __unstable__loadDesignSystem(
+const designSystem = await __unstable__loadDesignSystem(
   readFileSync(cssFile, "utf-8"),
   {
     base: path.dirname(cssFile),
@@ -25,7 +25,7 @@ const system = await __unstable__loadDesignSystem(
       const target =
         id.startsWith(".") || id.startsWith("/")
           ? path.resolve(base, id)
-          : resolveCss(root, id);
+          : resolveCss(rootDir, id);
 
       if (target === false) {
         throw new Error(`Cannot resolve stylesheet: ${id}`);
@@ -40,56 +40,68 @@ const system = await __unstable__loadDesignSystem(
   }
 );
 
-const STR_RE = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`/gu;
-const TOK_RE = /(?:[^\s"'`[\]()]+|\[[^\]]*\]|\([^)]*\)|"[^"]*"|'[^']*')+/gu;
+const STRING_LITERAL_RE =
+  /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`/gu;
+
+const CLASS_TOKEN_RE =
+  /(?:[^\s"'`[\]()]+|\[[^\]]*\]|\([^)]*\)|"[^"]*"|'[^']*')+/gu;
 
 const extractTokens = (text: string) => {
-  const out: { start: number; value: string }[] = [];
+  const tokens: { start: number; value: string }[] = [];
 
-  for (const s of text.matchAll(STR_RE)) {
-    const body = s[0].slice(1, -1);
+  for (const literal of text.matchAll(STRING_LITERAL_RE)) {
+    const body = literal[0].slice(1, -1);
 
-    for (const m of body.matchAll(TOK_RE)) {
-      const [value] = m;
+    for (const match of body.matchAll(CLASS_TOKEN_RE)) {
+      const [value] = match;
 
       if (!value.includes("${") && /[\w\][\]():!@*/.-]/u.test(value)) {
-        out.push({ start: s.index + 1 + m.index, value });
+        tokens.push({ start: literal.index + 1 + match.index, value });
       }
     }
   }
 
-  return out;
+  return tokens;
 };
 
 const sources = [
-  ...new Glob("src/**/*.{astro,css,html,js,jsx,svelte,ts,tsx}").scanSync(root),
-].map((rel) => {
-  const text = readFileSync(path.resolve(root, rel), "utf-8");
+  ...new Glob("src/**/*.{astro,css,html,js,jsx,svelte,ts,tsx}").scanSync(
+    rootDir
+  ),
+].map((relativePath) => {
+  const text = readFileSync(path.resolve(rootDir, relativePath), "utf-8");
 
-  return { rel, text, tokens: extractTokens(text) };
+  return { relativePath, text, tokens: extractTokens(text) };
 });
 
-const canonical = new Map(
-  [...new Set(sources.flatMap((s) => s.tokens.map((t) => t.value)))].map(
-    (t) => [t, system.canonicalizeCandidates([t], { rem: 16 })[0]]
-  )
+const canonicalByToken = new Map(
+  [
+    ...new Set(
+      sources.flatMap((source) => source.tokens.map((token) => token.value))
+    ),
+  ].map((token) => [
+    token,
+    designSystem.canonicalizeCandidates([token], { rem: 16 })[0],
+  ])
 );
 
-const edits = sources.flatMap(({ rel, text, tokens }) =>
+const diagnostics = sources.flatMap(({ relativePath, text, tokens }) =>
   tokens.flatMap(({ start, value }) => {
-    const to = canonical.get(value);
+    const canonical = canonicalByToken.get(value);
 
-    return to !== undefined && to !== value
-      ? [`${rel}:${text.slice(0, start).split("\n").length} ${value} -> ${to}`]
+    return canonical !== undefined && canonical !== value
+      ? [
+          `${relativePath}:${text.slice(0, start).split("\n").length} ${value} -> ${canonical}`,
+        ]
       : [];
   })
 );
 
-if (edits.length === 0) {
+if (diagnostics.length === 0) {
   process.stdout.write("No suggestCanonicalClasses diagnostics found.\n");
   process.exit(0);
 }
 
-process.stdout.write(`${edits.join("\n")}\n`);
+process.stdout.write(`${diagnostics.join("\n")}\n`);
 
 process.exit(1);

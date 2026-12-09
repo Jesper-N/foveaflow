@@ -2,12 +2,11 @@ import { expect, test as base } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { z } from "zod";
 
-import { articles, legalPages } from "../src/lib/content/pages";
+import { contentPages as allContentPages } from "../src/lib/content/pages";
 
 export const contentPages = [
   "/guide/",
-  ...Object.values(legalPages).map(({ path }) => path),
-  ...articles.map(({ path }) => path),
+  ...allContentPages.map(({ path }) => path),
 ];
 
 /**

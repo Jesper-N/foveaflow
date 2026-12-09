@@ -6,7 +6,7 @@
   import { on } from "svelte/events";
   import { fly } from "svelte/transition";
 
-  import { prefersReducedMotion } from "./styles";
+  import { prefersReducedMotion } from "./browser";
 
   let {
     side = "top",
@@ -25,10 +25,8 @@
   const OPEN_DELAY_MS = 420;
   const HIDE_GRACE_MS = 140;
   const REOPEN_WINDOW_MS = 400;
-  const EDGE = 8;
+  const EDGE_PADDING_PX = 8;
 
-  let tip = $state.raw<HTMLDivElement>();
-  let measure = $state.raw<HTMLSpanElement>();
   let tipText = $state("");
   let shortcut = $state<string | undefined>();
   let serial = $state(0);
@@ -36,54 +34,99 @@
   let open = $state(false);
   let snap = $state(true);
 
-  let current: HTMLElement | null = null;
-  let closedAt = 0;
+  let tipElement: HTMLDivElement | undefined;
+  let measureElement: HTMLSpanElement | undefined;
+  let currentTrigger: HTMLElement | null = null;
+  let lastTriggerLeft: number | null = null;
+  let lastTipLeft: number | null = null;
+  let closedAtMs = 0;
+  let revealToken = 0;
+  let snapFrame = 0;
   let openTimer: number | undefined;
   let hideTimer: number | undefined;
 
-  const place = async (trigger: HTMLElement, group: HTMLElement) => {
-    await tick();
+  const trackTip: Attachment<HTMLDivElement> = (node) => {
+    tipElement = node;
+    node.showPopover();
 
-    if (!tip || !measure) {
+    return () => {
+      if (node.matches(":popover-open")) {
+        node.hidePopover();
+      }
+
+      tipElement = undefined;
+    };
+  };
+
+  const trackMeasure: Attachment<HTMLSpanElement> = (node) => {
+    measureElement = node;
+
+    return () => {
+      measureElement = undefined;
+    };
+  };
+
+  const place = (trigger: HTMLElement, group: HTMLElement) => {
+    if (!tipElement || !measureElement) {
       return;
     }
 
-    const box = trigger.getBoundingClientRect();
-    const width = measure.offsetWidth;
-    const center = box.left + box.width / 2;
+    const triggerRect = trigger.getBoundingClientRect();
+
+    const clearRect =
+      clearOf === undefined
+        ? triggerRect
+        : (trigger.closest(clearOf)?.getBoundingClientRect() ?? triggerRect);
+
+    const width = measureElement.offsetWidth;
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const center = triggerRect.left + triggerRect.width / 2;
 
     const left = Math.min(
-      Math.max(EDGE, center - width / 2),
-      window.innerWidth - EDGE - width
+      Math.max(EDGE_PADDING_PX, center - width / 2),
+      viewportWidth - EDGE_PADDING_PX - width
     );
 
-    group.dataset["direction"] =
-      left >= Number(tip.dataset["left"] ?? left) ? "right" : "left";
-    tip.dataset["left"] = String(left);
-    tip.style.setProperty("left", `${left}px`);
-    tip.style.setProperty("right", `${window.innerWidth - left - width}px`);
+    const previousLeft = lastTipLeft ?? left;
 
-    const clearBox =
-      clearOf === undefined
-        ? box
-        : (trigger.closest(clearOf)?.getBoundingClientRect() ?? box);
+    lastTriggerLeft = triggerRect.left;
+    lastTipLeft = left;
+    group.dataset["direction"] = left >= previousLeft ? "right" : "left";
+    tipElement.style.setProperty("left", `${left}px`);
+    tipElement.style.setProperty("right", `${viewportWidth - left - width}px`);
 
     if (side === "bottom") {
-      tip.style.setProperty("top", `${clearBox.bottom + offset}px`);
+      tipElement.style.setProperty("top", `${clearRect.bottom + offset}px`);
     } else {
-      tip.style.setProperty(
+      tipElement.style.setProperty(
         "bottom",
-        `${window.innerHeight - box.top + offset}px`
+        `${viewportHeight - clearRect.top + offset}px`
       );
     }
   };
 
-  const reveal = async (trigger: HTMLElement, group: HTMLElement) => {
+  const reveal = async (
+    trigger: HTMLElement,
+    group: HTMLElement,
+    token: number
+  ) => {
     snap = !open;
-    await place(trigger, group);
+    await tick();
+
+    if (token !== revealToken || !trigger.isConnected) {
+      return;
+    }
+
+    place(trigger, group);
     open = true;
-    requestAnimationFrame(() => {
-      snap = false;
+    cancelAnimationFrame(snapFrame);
+    snapFrame = requestAnimationFrame(() => {
+      snapFrame = 0;
+
+      if (token === revealToken) {
+        snap = false;
+      }
     });
   };
 
@@ -91,40 +134,48 @@
     window.clearTimeout(hideTimer);
     window.clearTimeout(openTimer);
 
-    if (trigger === current && open) {
+    if (trigger === currentTrigger && open) {
       return;
     }
 
-    const travelling = open || performance.now() - closedAt < REOPEN_WINDOW_MS;
-    const previous = current;
-    current = trigger;
+    const travelling =
+      open || performance.now() - closedAtMs < REOPEN_WINDOW_MS;
+
+    const nextLeft = trigger.getBoundingClientRect().left;
     shift =
-      previous === null
+      currentTrigger === null || lastTriggerLeft === null
         ? 0
-        : Math.sign(
-            trigger.getBoundingClientRect().left -
-              previous.getBoundingClientRect().left
-          );
+        : Math.sign(nextLeft - lastTriggerLeft);
+    currentTrigger = trigger;
+    lastTriggerLeft = nextLeft;
     tipText = trigger.dataset["tip"] ?? "";
     shortcut = trigger.dataset["tipKey"];
     serial += 1;
+    revealToken += 1;
+    const token = revealToken;
 
     if (travelling) {
-      void reveal(trigger, group);
+      void reveal(trigger, group, token);
     } else {
       openTimer = window.setTimeout(() => {
-        void reveal(trigger, group);
+        void reveal(trigger, group, token);
       }, OPEN_DELAY_MS);
     }
   };
 
   const close = () => {
+    revealToken += 1;
+    cancelAnimationFrame(snapFrame);
+    snapFrame = 0;
+
     if (open) {
-      closedAt = performance.now();
+      closedAtMs = performance.now();
     }
 
     open = false;
-    current = null;
+    currentTrigger = null;
+    lastTriggerLeft = null;
+    lastTipLeft = null;
   };
 
   const hide = (immediately = false) => {
@@ -138,32 +189,34 @@
     }
   };
 
-  const triggerOf = (target: EventTarget | null) =>
-    target instanceof Element
-      ? target.closest<HTMLElement>("[data-tip]")
-      : null;
+  const triggerInside = (target: EventTarget | null, group: HTMLElement) => {
+    const candidate =
+      target instanceof Element
+        ? target.closest<HTMLElement>("[data-tip]")
+        : null;
+
+    return candidate && group.contains(candidate) ? candidate : null;
+  };
 
   const follow: Attachment<HTMLElement> = (group) => {
-    tip?.showPopover();
-
     const stops = [
       on(group, "pointerover", (event) => {
-        const trigger = triggerOf(event.target);
+        const trigger = triggerInside(event.target, group);
 
         if (event.pointerType !== "touch" && trigger) {
           show(trigger, group);
         }
       }),
       on(group, "pointerout", (event) => {
-        if (triggerOf(event.relatedTarget) === null) {
+        if (triggerInside(event.relatedTarget, group) === null) {
           hide();
         }
       }),
       on(group, "focusin", (event) => {
-        const trigger = triggerOf(event.target);
+        const trigger = triggerInside(event.target, group);
 
         if (trigger?.matches(":focus-visible") === true) {
-          closedAt = performance.now();
+          closedAtMs = performance.now();
           show(trigger, group);
         }
       }),
@@ -185,6 +238,9 @@
         stop();
       }
 
+      revealToken += 1;
+      cancelAnimationFrame(snapFrame);
+      snapFrame = 0;
       window.clearTimeout(openTimer);
       window.clearTimeout(hideTimer);
     };
@@ -209,8 +265,8 @@
   {@render children()}
 
   <div
-    bind:this={tip}
     class="morph-tip bg-primary text-primary-foreground pointer-events-none m-0 h-7 overflow-hidden rounded-md border-0 p-0"
+    {@attach trackTip}
     aria-hidden="true"
     data-open={open ? "" : undefined}
     data-side={side}
@@ -235,8 +291,8 @@
     {/key}
   </div>
   <span
-    bind:this={measure}
     class="pointer-events-none invisible fixed top-0 left-0 flex items-center gap-2 ps-2.5 pe-1.5 text-xs font-medium whitespace-nowrap"
+    {@attach trackMeasure}
     aria-hidden="true"
   >
     {tipText}

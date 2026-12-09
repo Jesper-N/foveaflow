@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { cuePanel, onPick } from "$lib/sound/sound.svelte";
+  import { cuePanel, cueSelect, isPersonChange } from "$lib/sound/sound.svelte";
   import { CheckIcon, ChevronDownIcon } from "@lucide/svelte";
   import {
     Select,
@@ -12,18 +12,13 @@
     SelectTrigger,
   } from "@ui-sdk/svelte/select";
   import type { ComponentProps, Snippet } from "svelte";
+  import type { Attachment } from "svelte/attachments";
   import type { ClassValue } from "svelte/elements";
   import { fly } from "svelte/transition";
 
+  import { prefersReducedMotion, setStyle } from "./browser";
   import { followIndicator, smoothResize } from "./motion";
-  import {
-    listGroupLabel,
-    listItem,
-    popupSurface,
-    prefersReducedMotion,
-    pressable,
-    setStyle,
-  } from "./styles";
+  import { listGroupLabel, listItem, popupSurface, pressable } from "./styles";
   import type { SelectGroup, SelectOption } from "./styles";
 
   let {
@@ -60,20 +55,24 @@
     "data-hud-select"?: string | undefined;
   } = $props();
 
-  let allOptions = $derived(groups.flatMap((g) => g.options));
-  let optionValues = $derived(allOptions.map((o) => o.value));
+  let allOptions = $derived(groups.flatMap((group) => group.options));
+  let optionValues = $derived(allOptions.map((option) => option.value));
 
   let selectedLabel = $derived(
-    allOptions.find((o) => o.value === value)?.label ?? ""
+    allOptions.find((option) => option.value === value)?.label ?? ""
   );
 
-  let offsets = $derived(
-    groups.map((_, index) =>
-      groups
-        .slice(0, index)
-        .reduce((total, group) => total + group.options.length, 0)
-    )
-  );
+  let groupOffsets = $derived.by(() => {
+    const offsets: number[] = [];
+    let running = 0;
+
+    for (const group of groups) {
+      offsets.push(running);
+      running += group.options.length;
+    }
+
+    return offsets;
+  });
 
   const followHighlight = followIndicator({
     axis: "y",
@@ -83,17 +82,36 @@
 
   const rollDistance = () => (prefersReducedMotion() ? 0 : 10);
 
+  let rootRow: HTMLDivElement | undefined;
   let blurAfterClose = false;
+  let blurFrame = 0;
 
-  const blurTrigger = () => {
-    const el = document.activeElement;
+  const trackRoot: Attachment<HTMLDivElement> = (node) => {
+    rootRow = node;
+
+    return () => {
+      rootRow = undefined;
+      cancelAnimationFrame(blurFrame);
+      blurFrame = 0;
+    };
+  };
+
+  const blurOwnTrigger = () => {
+    blurFrame = 0;
+    const active = document.activeElement;
 
     if (
-      el instanceof HTMLElement &&
-      el.matches("[data-slot='select-trigger']")
+      active instanceof HTMLElement &&
+      rootRow?.contains(active) === true &&
+      active.matches("[data-slot='select-trigger']")
     ) {
-      el.blur();
+      active.blur();
     }
+  };
+
+  const scheduleBlur = () => {
+    cancelAnimationFrame(blurFrame);
+    blurFrame = requestAnimationFrame(blurOwnTrigger);
   };
 
   const handleOpenChange: NonNullable<
@@ -101,20 +119,40 @@
   > = (open, details) => {
     if (open) {
       blurAfterClose = false;
-      cuePanel(true);
+      cancelAnimationFrame(blurFrame);
+      blurFrame = 0;
+      cuePanel(true, details);
     } else if (details.reason !== "item-press") {
-      cuePanel(false);
+      cuePanel(false, details);
     } else if (!(details.event instanceof KeyboardEvent)) {
       blurAfterClose = true;
-      requestAnimationFrame(blurTrigger);
+      scheduleBlur();
     }
   };
 
   const handleOpenChangeComplete = (open: boolean) => {
     if (!open && blurAfterClose) {
       blurAfterClose = false;
-      requestAnimationFrame(blurTrigger);
+      scheduleBlur();
     }
+  };
+
+  const handleValueChange = (
+    next: string | null,
+    details: { readonly reason: string }
+  ) => {
+    if (next === null) {
+      return;
+    }
+
+    const from = optionValues.indexOf(value);
+    const to = optionValues.indexOf(next);
+
+    if (isPersonChange(details) && from !== to) {
+      cueSelect(to < from ? "back" : "forward");
+    }
+
+    onValueChange(next);
   };
 
   let compactUi = $derived(
@@ -139,26 +177,20 @@
       : { cls: "text-md min-w-0 truncate font-medium", row: "" }
   );
 
-  let selectProps = $derived.by(() => {
-    const base: ComponentProps<typeof Select<string>> = {
-      onOpenChange: handleOpenChange,
-      onOpenChangeComplete: handleOpenChangeComplete,
-      onValueChange: onPick(optionValues, () => value, onValueChange),
-      presentation: compactUi.presentation,
-      value,
-    };
-
-    if (controller) {
-      base.controller = controller;
-    }
-
-    return base;
-  });
+  let controllerProp = $derived(controller ? { controller } : {});
 </script>
 
-<Select {...selectProps}>
+<Select
+  {...controllerProp}
+  onOpenChange={handleOpenChange}
+  onOpenChangeComplete={handleOpenChangeComplete}
+  onValueChange={handleValueChange}
+  presentation={compactUi.presentation}
+  {value}
+>
   <div
     class={["flex items-center justify-between gap-3", className]}
+    {@attach trackRoot}
     data-setting-row={labelUi.row}
   >
     <SelectLabel class={labelUi.cls}>
@@ -234,10 +266,10 @@
           <SelectGroupLabel class={listGroupLabel}>
             {group.label}
           </SelectGroupLabel>
-          {@render options(group.options, offsets[index] ?? 0)}
+          {@render options(group.options, groupOffsets[index] ?? 0)}
         </UiSelectGroup>
       {:else}
-        {@render options(group.options, offsets[index] ?? 0)}
+        {@render options(group.options, groupOffsets[index] ?? 0)}
       {/if}
     {/each}
   </SelectContent>

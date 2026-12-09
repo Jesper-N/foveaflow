@@ -26,43 +26,48 @@ export const robotsMeta = {
   noindex: "noindex,follow",
 } as const;
 
-const id = (site: URL, hash: string) => `${absoluteUrl("/", site)}#${hash}`;
+const schemaId = (site: URL, fragment: string) =>
+  `${absoluteUrl("/", site)}#${fragment}`;
 
-const graph = (nodes: readonly unknown[]) => ({
+const createGraph = (nodes: readonly unknown[]) => ({
   "@context": "https://schema.org",
   "@graph": nodes,
 });
 
-export type StructuredData = ReturnType<typeof graph>;
+export type StructuredData = ReturnType<typeof createGraph>;
 
-interface PageSpec {
-  url: string;
-  name: string;
-  headline: string;
-  description: string;
-  image?: string;
-  citation?: readonly string[];
-  aboutApp?: boolean;
-  mainEntity?: Record<string, string>;
+export const serializeJsonLd = (data: StructuredData) =>
+  JSON.stringify(data).replaceAll("<", String.raw`\u003c`);
+
+interface WebPageSpec {
+  readonly url: string;
+  readonly name: string;
+  readonly headline: string;
+  readonly description: string;
+  readonly image?: string;
+  readonly citation?: readonly string[];
+  readonly aboutApp?: boolean;
+  readonly mainEntity?: Record<string, string>;
 }
 
-const webPage = (site: URL, s: PageSpec) => ({
-  "@id": `${s.url}#webpage`,
+const createWebPage = (site: URL, spec: WebPageSpec) => ({
+  "@id": `${spec.url}#webpage`,
   "@type": "WebPage",
-  about: s.aboutApp === false ? undefined : { "@id": id(site, "software") },
-  citation: s.citation,
-  description: s.description,
-  headline: s.headline,
-  image: s.image,
+  about:
+    spec.aboutApp === false ? undefined : { "@id": schemaId(site, "software") },
+  citation: spec.citation,
+  description: spec.description,
+  headline: spec.headline,
+  image: spec.image,
   inLanguage: "en",
-  isPartOf: { "@id": id(site, "website") },
-  mainEntity: s.mainEntity,
-  name: s.name,
-  publisher: { "@id": id(site, "organization") },
-  url: s.url,
+  isPartOf: { "@id": schemaId(site, "website") },
+  mainEntity: spec.mainEntity,
+  name: spec.name,
+  publisher: { "@id": schemaId(site, "organization") },
+  url: spec.url,
 });
 
-const crumb = (site: URL, url: string, name: string) => ({
+const createBreadcrumb = (site: URL, url: string, name: string) => ({
   "@id": `${url}#breadcrumb`,
   "@type": "BreadcrumbList",
   itemListElement: [
@@ -76,62 +81,64 @@ const crumb = (site: URL, url: string, name: string) => ({
   ],
 });
 
-const pageGraph = (
+const createPageGraph = (
   site: URL,
-  spec: Omit<PageSpec, "url"> & { path: string; crumbName: string }
+  spec: Omit<WebPageSpec, "url"> & {
+    readonly path: string;
+    readonly crumbName: string;
+  }
 ) => {
   const url = absoluteUrl(spec.path, site);
 
-  return graph([
-    webPage(site, { ...spec, url }),
-    crumb(site, url, spec.crumbName),
+  return createGraph([
+    createWebPage(site, { ...spec, url }),
+    createBreadcrumb(site, url, spec.crumbName),
   ]);
 };
 
 export const homeStructuredData = (site: URL) => {
-  const s = siteMetadata;
-  const home = absoluteUrl("/", site);
-  const img = absoluteUrl(s.imagePath, site);
-  const org = { "@id": id(site, "organization") };
+  const homeUrl = absoluteUrl("/", site);
+  const imageUrl = absoluteUrl(siteMetadata.imagePath, site);
+  const organizationRef = { "@id": schemaId(site, "organization") };
 
-  return graph([
+  return createGraph([
     {
-      "@id": id(site, "website"),
+      "@id": schemaId(site, "website"),
       "@type": "WebSite",
-      alternateName: s.alternateName,
-      description: s.shortDescription,
+      alternateName: siteMetadata.alternateName,
+      description: siteMetadata.shortDescription,
       inLanguage: "en",
-      name: s.name,
-      publisher: org,
-      url: home,
+      name: siteMetadata.name,
+      publisher: organizationRef,
+      url: homeUrl,
     },
     {
-      "@id": id(site, "organization"),
+      "@id": schemaId(site, "organization"),
       "@type": "Organization",
-      alternateName: s.alternateName,
-      description: s.entityDescription,
-      image: img,
+      alternateName: siteMetadata.alternateName,
+      description: siteMetadata.entityDescription,
+      image: imageUrl,
       logo: {
         "@type": "ImageObject",
         height: 192,
         url: absoluteUrl("/metadata/android-chrome-192x192.png", site),
         width: 192,
       },
-      name: s.name,
-      sameAs: s.sameAs,
-      url: home,
+      name: siteMetadata.name,
+      sameAs: siteMetadata.sameAs,
+      url: homeUrl,
     },
     {
-      "@id": id(site, "software"),
+      "@id": schemaId(site, "software"),
       "@type": "WebApplication",
       applicationCategory: "HealthApplication",
-      audience: audiences.map((a) => ({
+      audience: audiences.map((audience) => ({
         "@type": "Audience",
-        audienceType: a.title,
+        audienceType: audience.title,
       })),
       browserRequirements: "Requires JavaScript and a modern browser.",
-      creator: org,
-      description: s.description,
+      creator: organizationRef,
+      description: siteMetadata.description,
       featureList: [
         "Smooth Pursuit visual tracking drill",
         "Reaction Jumps quick refocus drill",
@@ -139,10 +146,10 @@ export const homeStructuredData = (site: URL) => {
         "Lilac Chaser fixation and peripheral awareness drill",
         "Adjustable speed, target size, color, opacity, trail, shape, and path",
       ],
-      image: img,
+      image: imageUrl,
       isAccessibleForFree: true,
-      license: s.licenseUrl,
-      name: s.name,
+      license: siteMetadata.licenseUrl,
+      name: siteMetadata.name,
       offers: {
         "@type": "Offer",
         availability: "https://schema.org/InStock",
@@ -151,18 +158,18 @@ export const homeStructuredData = (site: URL) => {
         url: absoluteUrl("/pricing.md", site),
       },
       operatingSystem: "Any modern browser",
-      publisher: org,
-      sameAs: s.sameAs,
-      url: home,
+      publisher: organizationRef,
+      sameAs: siteMetadata.sameAs,
+      url: homeUrl,
     },
-    webPage(site, {
+    createWebPage(site, {
       aboutApp: false,
-      description: s.description,
-      headline: s.title,
-      image: img,
-      mainEntity: { "@id": id(site, "software") },
-      name: s.title,
-      url: home,
+      description: siteMetadata.description,
+      headline: siteMetadata.title,
+      image: imageUrl,
+      mainEntity: { "@id": schemaId(site, "software") },
+      name: siteMetadata.title,
+      url: homeUrl,
     }),
   ]);
 };
@@ -170,9 +177,9 @@ export const homeStructuredData = (site: URL) => {
 export const guideStructuredData = (site: URL) => {
   const url = absoluteUrl("/guide/", site);
 
-  return graph([
-    webPage(site, {
-      citation: referenceLinks.map((r) => r.url),
+  return createGraph([
+    createWebPage(site, {
+      citation: referenceLinks.map((reference) => reference.url),
       description: guideMetadata.description,
       headline: guideMetadata.title,
       image: absoluteUrl(siteMetadata.imagePath, site),
@@ -182,22 +189,22 @@ export const guideStructuredData = (site: URL) => {
     {
       "@id": `${url}#routes`,
       "@type": "ItemList",
-      itemListElement: indexableDrillRoutes.map((r, i) => ({
+      itemListElement: indexableDrillRoutes.map((route, index) => ({
         "@type": "ListItem",
-        description: r.description,
-        name: r.label,
-        position: i + 1,
-        url: absoluteUrl(r.path, site),
+        description: route.description,
+        name: route.label,
+        position: index + 1,
+        url: absoluteUrl(route.path, site),
       })),
       name: "FoveaFlow practice routes",
     },
-    crumb(site, url, "Guide"),
+    createBreadcrumb(site, url, "Guide"),
   ]);
 };
 
 export const contentStructuredData = (page: ContentPage, site: URL) => {
   if (page.kind === "legal") {
-    return pageGraph(site, {
+    return createPageGraph(site, {
       crumbName: page.label,
       description: page.description,
       headline: page.heading,
@@ -215,7 +222,7 @@ export const contentStructuredData = (page: ContentPage, site: URL) => {
     path: page.path,
   };
 
-  return pageGraph(
+  return createPageGraph(
     site,
     page.lead.kind === "comparison"
       ? { ...base, citation: [page.lead.source.href] }
@@ -223,81 +230,83 @@ export const contentStructuredData = (page: ContentPage, site: URL) => {
   );
 };
 
-export const drillRouteStructuredData = (r: DrillRoute, site: URL) =>
-  pageGraph(site, {
-    crumbName: r.label,
-    description: r.description,
-    headline: r.title,
+export const drillRouteStructuredData = (route: DrillRoute, site: URL) =>
+  createPageGraph(site, {
+    crumbName: route.label,
+    description: route.description,
+    headline: route.title,
     image: absoluteUrl(siteMetadata.imagePath, site),
-    name: r.title,
-    path: r.path,
+    name: route.title,
+    path: route.path,
   });
 
 const setJsonLd = (data: StructuredData | undefined) => {
-  let el = document.head.querySelector<HTMLScriptElement>(
+  let script = document.head.querySelector<HTMLScriptElement>(
     "script[data-seo-structured-data]"
   );
 
   if (!data) {
-    el?.remove();
+    script?.remove();
 
     return;
   }
 
-  if (!el) {
-    el = document.createElement("script");
-    el.type = "application/ld+json";
-    el.dataset["seoStructuredData"] = "";
-    document.head.append(el);
+  if (!script) {
+    script = document.createElement("script");
+    script.type = "application/ld+json";
+    script.dataset["seoStructuredData"] = "";
+    document.head.append(script);
   }
 
-  el.textContent = JSON.stringify(data);
+  script.textContent = JSON.stringify(data);
 };
 
-const headFor = (path: string, site: URL) => {
+const headForPath = (path: string, site: URL) => {
   const route = findDrillRoute(slugFromPath(path));
 
   if (!route) {
     return {
-      desc: siteMetadata.description,
-      ld: homeStructuredData(site),
-      ogDesc: siteMetadata.ogDescription,
+      description: siteMetadata.description,
+      ogDescription: siteMetadata.ogDescription,
       robots: robotsMeta.index,
+      structuredData: homeStructuredData(site),
       title: siteMetadata.title,
-      twDesc: siteMetadata.twitterDescription,
+      twitterDescription: siteMetadata.twitterDescription,
       url: absoluteUrl("/", site),
     };
   }
 
   return {
-    desc: route.description,
-    ld: route.indexable ? drillRouteStructuredData(route, site) : undefined,
-    ogDesc: route.description,
+    description: route.description,
+    ogDescription: route.description,
     robots: route.indexable ? robotsMeta.index : robotsMeta.noindex,
+    structuredData: route.indexable
+      ? drillRouteStructuredData(route, site)
+      : undefined,
     title: route.title,
-    twDesc: route.description,
+    twitterDescription: route.description,
     url: absoluteUrl(route.path, site),
   };
 };
 
 export const syncDocumentHead = (path: string) => {
-  const h = headFor(path, new URL(window.location.origin));
-  document.title = h.title;
+  const head = headForPath(path, new URL(window.location.origin));
+  document.title = head.title;
   document.head
     .querySelector('link[rel="canonical"]')
-    ?.setAttribute("href", h.url);
+    ?.setAttribute("href", head.url);
 
-  for (const [sel, val] of [
-    ['meta[name="description"]', h.desc],
-    ['meta[name="robots"]', h.robots],
-    ['meta[property="og:title"]', h.title],
-    ['meta[property="og:description"]', h.ogDesc],
-    ['meta[property="og:url"]', h.url],
-    ['meta[name="twitter:title"]', h.title],
-    ['meta[name="twitter:description"]', h.twDesc],
+  for (const [selector, content] of [
+    ['meta[name="description"]', head.description],
+    ['meta[name="robots"]', head.robots],
+    ['meta[property="og:title"]', head.title],
+    ['meta[property="og:description"]', head.ogDescription],
+    ['meta[property="og:url"]', head.url],
+    ['meta[name="twitter:title"]', head.title],
+    ['meta[name="twitter:description"]', head.twitterDescription],
   ] as const) {
-    document.head.querySelector(sel)?.setAttribute("content", val);
+    document.head.querySelector(selector)?.setAttribute("content", content);
   }
 
-  setJsonLd(h.ld);
+  setJsonLd(head.structuredData);
 };

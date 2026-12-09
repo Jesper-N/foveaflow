@@ -29,31 +29,31 @@
   import { setTravelDirection } from "../../ui/motion";
   import Select from "../../ui/select.svelte";
   import Slider from "../../ui/slider.svelte";
-  import { buttonClass, segmentThumb } from "../../ui/styles";
+  import { buttonClass, segmentIndicator } from "../../ui/styles";
   import type { ButtonVariant } from "../../ui/styles";
   import TooltipGroup from "../../ui/tooltip-group.svelte";
   import LilacColorSwatches from "../controls/lilac-color-swatches.svelte";
-  import { getTrainer, patternGroups } from "../trainer.svelte";
+  import { getTrainer } from "../trainer.svelte";
 
   const HOVER_INTENT_MS = 30;
   const COLLAPSE_DELAY_MS = 220;
   const INTRO_MS = 3000;
 
-  const POPUP_SEL =
+  const POPUP_SELECTOR =
     "[data-slot='select-content'],[data-slot='popover-content'],[data-slot='tooltip-content']";
 
   const trainer = getTrainer();
-  const drillIds: readonly string[] = drills.map((d) => d.id);
+  const drillIds: readonly string[] = drills.map((drill) => drill.id);
   let island: HTMLElement | undefined;
   let drillTrack: HTMLElement | undefined;
   let expandTimer: number | undefined;
   let collapseTimer: number | undefined;
   let introFrame = 0;
   let openedByKeyboard = false;
-  let lastPointer = "mouse";
+  let lastPointerType = "mouse";
   let expanded = $derived(trainer.islandExpanded);
 
-  let pauseBtn = $derived(
+  let pauseButton = $derived(
     trainer.motionPaused
       ? {
           icon: PlayIcon,
@@ -67,7 +67,7 @@
         }
   );
 
-  let dirBtn = $derived(
+  let directionButton = $derived(
     trainer.settings.motionDirection === 1
       ? { active: "", label: t("Reverse direction") }
       : {
@@ -88,6 +88,7 @@
   };
 
   const expand = (quiet = false) => {
+    window.clearTimeout(expandTimer);
     window.clearTimeout(collapseTimer);
     setExpanded(true, quiet);
   };
@@ -122,37 +123,42 @@
     });
 
     const stops = [
-      on(node, "pointerenter", (e) => {
-        if (e.pointerType !== "touch") {
+      on(node, "pointerenter", (event) => {
+        if (event.pointerType !== "touch") {
           window.clearTimeout(collapseTimer);
+          window.clearTimeout(expandTimer);
           expandTimer = window.setTimeout(() => {
             expand();
           }, HOVER_INTENT_MS);
         }
       }),
-      on(node, "pointerleave", (e) => {
-        if (e.pointerType !== "touch" && lastPointer !== "touch") {
+      on(node, "pointerleave", (event) => {
+        if (event.pointerType !== "touch" && lastPointerType !== "touch") {
           scheduleCollapse();
         }
       }),
-      on(node, "focusin", (e) => {
-        if (e.target instanceof Element && e.target.matches(":focus-visible")) {
+      on(node, "focusin", (event) => {
+        if (
+          event.target instanceof Element &&
+          event.target.matches(":focus-visible")
+        ) {
           openedByKeyboard = true;
           expand();
         }
       }),
-      on(node, "focusout", (e) => {
+      on(node, "focusout", (event) => {
+        const nextFocus = event.relatedTarget;
+
         if (
           openedByKeyboard &&
-          e.relatedTarget instanceof Element &&
-          !node.contains(e.relatedTarget)
+          !(nextFocus instanceof Node && node.contains(nextFocus))
         ) {
           openedByKeyboard = false;
           scheduleCollapse();
         }
       }),
-      on(node, "keydown", (e) => {
-        if (e.key === "Escape" && expanded && !isBusy()) {
+      on(node, "keydown", (event) => {
+        if (event.key === "Escape" && expanded && !isBusy()) {
           collapse();
         }
       }),
@@ -173,12 +179,20 @@
   const measurePanel: Attachment<HTMLElement> = (panel) => {
     const notch = panel.closest<HTMLElement>(".notch");
 
-    const observer = new ResizeObserver(() => {
-      notch?.style.setProperty("--open-height", `${panel.offsetHeight}px`);
+    const syncHeight = (entry?: ResizeObserverEntry) => {
+      const height = Math.round(
+        entry?.borderBoxSize[0]?.blockSize ?? panel.offsetHeight
+      );
+
+      notch?.style.setProperty("--open-height", `${height}px`);
+    };
+
+    const observer = new ResizeObserver(([entry]) => {
+      syncHeight(entry);
     });
 
     observer.observe(panel);
-    notch?.style.setProperty("--open-height", `${panel.offsetHeight}px`);
+    syncHeight();
 
     return () => {
       observer.disconnect();
@@ -196,8 +210,8 @@
   <Slider
     {label}
     mutedLabel
-    onValueChange={(v) => {
-      trainer.setRanged(setting, v);
+    onValueChange={(next) => {
+      trainer.setRanged(setting, next);
     }}
     {setting}
     {thumbLabel}
@@ -233,14 +247,14 @@
 {/snippet}
 
 <svelte:document
-  onpointerdown={(e: PointerEvent) => {
-    lastPointer = e.pointerType;
+  onpointerdown={(event: PointerEvent) => {
+    lastPointerType = event.pointerType;
 
     if (
       expanded &&
-      e.target instanceof Element &&
-      island?.contains(e.target) !== true &&
-      e.target.closest(POPUP_SEL) === null
+      event.target instanceof Element &&
+      island?.contains(event.target) !== true &&
+      event.target.closest(POPUP_SELECTOR) === null
     ) {
       collapse();
     }
@@ -260,7 +274,10 @@
     data-expanded={expanded}
   >
     <Button
-      class="absolute inset-0 z-1 cursor-pointer rounded-[inherit] outline-none"
+      class={[
+        "absolute inset-0 z-1 cursor-pointer rounded-[inherit] outline-none",
+        expanded && "pointer-events-none",
+      ]}
       aria-expanded={expanded}
       aria-label={t("Trainer controls")}
       onclick={() => {
@@ -279,6 +296,10 @@
             class="bg-fill relative flex w-max items-center rounded-full p-0.5"
             {@attach (node: HTMLElement) => {
               drillTrack = node;
+
+              return () => {
+                drillTrack = undefined;
+              };
             }}
             aria-label={t("Drill")}
             data-island-drills
@@ -294,12 +315,7 @@
             }}
             value={trainer.settings.drillId}
           >
-            <SegmentedControlIndicator
-              class={[
-                segmentThumb,
-                "top-(--segmented-control-indicator-top) right-[calc(100%-var(--segmented-control-indicator-left)-var(--segmented-control-indicator-width))] left-(--segmented-control-indicator-left) h-(--segmented-control-indicator-height)",
-              ]}
-            />
+            <SegmentedControlIndicator class={segmentIndicator} />
             {#each drills as drill (drill.id)}
               <SegmentedControlItem
                 class="group/drill text-muted-foreground hover:text-foreground data-checked:text-foreground relative z-1 flex h-8 cursor-pointer items-center rounded-full px-2.5 text-sm font-medium transition-colors duration-160 ease-out outline-none select-none focus-visible:outline-2 pointer-coarse:h-10"
@@ -363,7 +379,7 @@
                 class="min-w-0"
                 controller={trainer.patternSelect}
                 data-hud-select="pattern"
-                groups={patternGroups()}
+                groups={trainer.patternGroups}
                 hideLabel
                 label={t("Motion path")}
                 onValueChange={trainer.selectPattern}
@@ -407,13 +423,13 @@
             side="bottom"
           >
             {@render iconBtn(
-              pauseBtn.label,
+              pauseButton.label,
               trainer.togglePaused,
-              pauseBtn.icon,
+              pauseButton.icon,
               {
                 class: "size-12 rounded-full [&_svg]:size-5",
                 describedBy: "trainer-motion-status",
-                iconClass: pauseBtn.iconClass,
+                iconClass: pauseButton.iconClass,
                 shortcut: "Space",
                 variant: "primary",
               }
@@ -427,7 +443,7 @@
             >
               <div class="min-h-0">
                 {@render iconBtn(
-                  dirBtn.label,
+                  directionButton.label,
                   trainer.toggleDirection,
                   ArrowLeftRightIcon,
                   {
@@ -435,7 +451,7 @@
                       "mt-1 transition-[opacity,scale,visibility] duration-200 ease-out",
                       !trainer.canReverse &&
                         "invisible opacity-0 motion-safe:scale-75",
-                      dirBtn.active,
+                      directionButton.active,
                     ],
                     describedBy: "trainer-motion-status",
                   }
@@ -543,10 +559,6 @@
     .notch-clip {
       corner-shape: squircle;
     }
-  }
-
-  .notch[data-expanded="true"] :global(button.absolute.inset-0) {
-    pointer-events: none;
   }
 
   .notch-panel {

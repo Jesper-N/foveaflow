@@ -3,9 +3,9 @@ import type { PatternId, TargetFrame } from "../engine/core";
 import { PatternSampler } from "../engine/pattern-sampler";
 import { pursuitPatterns } from "../settings/settings";
 
-type Pt = [number, number];
+type Point = readonly [number, number];
 
-const openPx: Partial<Record<PatternId, number>> = {
+const openTravelPx: Partial<Record<PatternId, number>> = {
   bounce: 1500,
   diagonal: 1900,
   downLeftSweep: 900,
@@ -14,75 +14,102 @@ const openPx: Partial<Record<PatternId, number>> = {
   verticalSweep: 420,
 };
 
-const drawn: Partial<Record<PatternId, string>> = {
+const handDrawnGlyphs: Partial<Record<PatternId, string>> = {
   directionChange: "M5 17L10.5 7L15.5 16L21 6.5L27 14",
   randomWalk: "M5 16C7 9 11 6.5 13.5 9.5S15 17 19 17 23.5 9 27 8",
 };
 
-const simplify = (pts: Pt[]): Pt[] => {
-  if (pts.length < 3) {
-    return pts;
-  }
+const SIMPLIFY_TOLERANCE = 0.12;
+const SAMPLE_ARENA = { height: 240, width: 320 } as const;
 
-  const a = itemAt(pts, 0);
-  const b = itemAt(pts, pts.length - 1);
-  const dx = b[0] - a[0];
-  const dy = b[1] - a[1];
-  const l2 = dx * dx + dy * dy;
-  let far = 0;
-  let idx = 0;
+const simplifyRange = (
+  points: readonly Point[],
+  startIndex: number,
+  endIndex: number,
+  output: Point[]
+) => {
+  const start = itemAt(points, startIndex);
+  const end = itemAt(points, endIndex);
+  const dx = end[0] - start[0];
+  const dy = end[1] - start[1];
+  const lengthSq = dx * dx + dy * dy;
+  let maxDistance = 0;
+  let splitIndex = startIndex;
 
-  for (let i = 1; i < pts.length - 1; i += 1) {
-    const p = itemAt(pts, i);
+  for (let index = startIndex + 1; index < endIndex; index += 1) {
+    const point = itemAt(points, index);
 
-    const t =
-      l2 === 0
+    const projection =
+      lengthSq === 0
         ? 0
-        : clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2, 0, 1);
+        : clamp(
+            ((point[0] - start[0]) * dx + (point[1] - start[1]) * dy) /
+              lengthSq,
+            0,
+            1
+          );
 
-    const d = Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy));
+    const distance = Math.hypot(
+      point[0] - (start[0] + projection * dx),
+      point[1] - (start[1] + projection * dy)
+    );
 
-    if (d > far) {
-      far = d;
-      idx = i;
+    if (distance > maxDistance) {
+      maxDistance = distance;
+      splitIndex = index;
     }
   }
 
-  return far <= 0.12
-    ? [a, b]
-    : [
-        ...simplify(pts.slice(0, idx + 1)).slice(0, -1),
-        ...simplify(pts.slice(idx)),
-      ];
+  if (maxDistance <= SIMPLIFY_TOLERANCE) {
+    output.push(end);
+
+    return;
+  }
+
+  simplifyRange(points, startIndex, splitIndex, output);
+  simplifyRange(points, splitIndex, endIndex, output);
 };
 
-const closedLoop = (pts: readonly Pt[], pt: Pt) => {
-  const s0 = itemAt(pts, 0);
+const simplifyPolyline = (points: readonly Point[]): Point[] => {
+  if (points.length < 3) {
+    return [...points];
+  }
 
-  if (Math.hypot(pt[0] - s0[0], pt[1] - s0[1]) >= 0.3) {
+  const output: Point[] = [itemAt(points, 0)];
+  simplifyRange(points, 0, points.length - 1, output);
+
+  return output;
+};
+
+const isClosedLoop = (points: readonly Point[], current: Point) => {
+  const start = itemAt(points, 0);
+
+  if (Math.hypot(current[0] - start[0], current[1] - start[1]) >= 0.3) {
     return false;
   }
 
-  const s1 = itemAt(pts, 1);
-  const prev = itemAt(pts, pts.length - 2);
-  const ux = pt[0] - prev[0];
-  const uy = pt[1] - prev[1];
-  const vx = s1[0] - s0[0];
-  const vy = s1[1] - s0[1];
-  const den = Math.hypot(ux, uy) * Math.hypot(vx, vy);
+  const next = itemAt(points, 1);
+  const previous = itemAt(points, points.length - 2);
+  const inX = current[0] - previous[0];
+  const inY = current[1] - previous[1];
+  const outX = next[0] - start[0];
+  const outY = next[1] - start[1];
+  const denominator = Math.hypot(inX, inY) * Math.hypot(outX, outY);
 
-  return den > 0 && (ux * vx + uy * vy) / den > 0.95;
+  return denominator > 0 && (inX * outX + inY * outY) / denominator > 0.95;
 };
 
 export const buildPatternGlyph = (id: PatternId) => {
-  if (drawn[id] !== undefined) {
-    return drawn[id];
+  const handDrawn = handDrawnGlyphs[id];
+
+  if (handDrawn !== undefined) {
+    return handDrawn;
   }
 
   const sampler = new PatternSampler();
   const frames: TargetFrame[] = [];
-  const open = openPx[id];
-  const pts: Pt[] = [];
+  const fixedTravel = openTravelPx[id];
+  const points: Point[] = [];
 
   const params = {
     distractorCount: 0,
@@ -93,20 +120,24 @@ export const buildPatternGlyph = (id: PatternId) => {
     travelPx: 0,
   };
 
-  for (let px = 0; px <= (open ?? 6000); px += 4) {
-    params.travelPx = px;
-    sampler.sample(frames, id, { height: 240, width: 320 }, params);
-    const f = itemAt(frames, 0);
-    const pt: Pt = [f.x * 0.1, f.y * 0.1];
-    pts.push(pt);
+  for (let travelPx = 0; travelPx <= (fixedTravel ?? 6000); travelPx += 4) {
+    params.travelPx = travelPx;
+    sampler.sample(frames, id, SAMPLE_ARENA, params);
+    const frame = itemAt(frames, 0);
+    const point: Point = [frame.x * 0.1, frame.y * 0.1];
+    points.push(point);
 
-    if (open === undefined && px > 300 && closedLoop(pts, pt)) {
-      pts.push(itemAt(pts, 0));
+    if (
+      fixedTravel === undefined &&
+      travelPx > 300 &&
+      isClosedLoop(points, point)
+    ) {
+      points.push(itemAt(points, 0));
       break;
     }
   }
 
-  return `M${simplify(pts)
+  return `M${simplifyPolyline(points)
     .map(([x, y]) => `${Math.round(x * 10) / 10} ${Math.round(y * 10) / 10}`)
     .join("L")}`;
 };

@@ -1,18 +1,52 @@
 import { bind, play, setEnabled, setTheme, unlock } from "cuelume";
 import { on } from "svelte/events";
 
-export const cueToggle = (forward: boolean) => {
-  play("toggle", { direction: forward ? "forward" : "back" });
+const STORAGE_KEY = "foveaflow-sound";
+const MUTE_DELAY_MS = 400;
+const SLIDE_THROTTLE_MS = 150;
+
+const SILENT_REASONS: ReadonlySet<string> = new Set([
+  "imperative",
+  "reset",
+  "restore",
+]);
+
+export const isPersonChange = (details: { readonly reason: string }) =>
+  !SILENT_REASONS.has(details.reason);
+
+const shouldCue = (details?: { readonly reason: string }) =>
+  details === undefined || isPersonChange(details);
+
+export const cueToggle = (
+  forward: boolean,
+  details?: { readonly reason: string }
+) => {
+  if (shouldCue(details)) {
+    play("toggle", { direction: forward ? "forward" : "back" });
+  }
 };
 
-export const cuePanel = (open: boolean) => {
-  play(open ? "open" : "close", { emphasis: "subtle" });
+export const cuePanel = (
+  open: boolean,
+  details?: { readonly reason: string }
+) => {
+  if (shouldCue(details)) {
+    play(open ? "open" : "close", { emphasis: "subtle" });
+  }
 };
 
-const KEY = "foveaflow-sound";
-const silent = new Set(["imperative", "reset", "restore"]);
+export const cueSelect = (direction?: "forward" | "back") => {
+  play("select", direction ? { direction } : undefined);
+};
 
-const tryLocal = <T>(fn: (s: Storage) => T): T | null => {
+export const cueNavigate = (forward: boolean) => {
+  play("navigate", {
+    direction: forward ? "forward" : "back",
+    emphasis: "subtle",
+  });
+};
+
+const tryLocalStorage = <T>(fn: (storage: Storage) => T): T | null => {
   try {
     return fn(globalThis.localStorage);
   } catch {
@@ -20,12 +54,16 @@ const tryLocal = <T>(fn: (s: Storage) => T): T | null => {
   }
 };
 
+const ignoreAudioError = () => {
+  // Audio playback may be blocked until a user gesture.
+};
+
 class Sound {
   enabled = $state(true);
   #started = false;
-  #lastSlide = Number.NEGATIVE_INFINITY;
+  #lastSlideMs = Number.NEGATIVE_INFINITY;
   #muteTimer: number | undefined;
-  #ctx: AudioContext | undefined;
+  #audioContext: AudioContext | undefined;
 
   start() {
     if (this.#started) {
@@ -33,7 +71,8 @@ class Sound {
     }
 
     this.#started = true;
-    this.enabled = tryLocal((s) => s.getItem(KEY)) !== "off";
+    this.enabled =
+      tryLocalStorage((storage) => storage.getItem(STORAGE_KEY)) !== "off";
     setEnabled(this.enabled);
     setTheme("bubble");
     bind();
@@ -46,9 +85,9 @@ class Sound {
       }
 
       if (this.enabled) {
-        void unlock();
-        this.#ctx ??= new AudioContext();
-        void this.#ctx.resume();
+        void unlock().catch(ignoreAudioError);
+        const ctx = this.#ensureContext();
+        void ctx?.resume().catch(ignoreAudioError);
       }
     };
 
@@ -59,62 +98,93 @@ class Sound {
   }
 
   setEnabled = (enabled: boolean) => {
+    if (this.enabled === enabled) {
+      return;
+    }
+
     this.enabled = enabled;
     window.clearTimeout(this.#muteTimer);
 
     if (enabled) {
       setEnabled(true);
-      void unlock();
+      void unlock().catch(ignoreAudioError);
       play("toggle");
     } else {
       this.#muteTimer = window.setTimeout(() => {
         setEnabled(false);
-      }, 400);
+      }, MUTE_DELAY_MS);
     }
 
-    tryLocal((s) => {
-      s.setItem(KEY, enabled ? "on" : "off");
+    tryLocalStorage((storage) => {
+      storage.setItem(STORAGE_KEY, enabled ? "on" : "off");
     });
   };
 
-  slide = (pos: number) => {
+  slide = (position: number) => {
     const now = performance.now();
 
-    if (!this.enabled || now - this.#lastSlide < 150) {
+    if (!this.enabled || now - this.#lastSlideMs < SLIDE_THROTTLE_MS) {
       return;
     }
 
-    this.#lastSlide = now;
-    const bend = 0.75 + Math.min(1, Math.max(0, pos)) * 0.75;
-    this.#ctx ??= new AudioContext();
-    const ctx = this.#ctx;
+    const ctx = this.#ensureContext();
 
-    if (ctx.state !== "running") {
-      void ctx.resume();
+    if (!ctx) {
+      return;
     }
 
-    const t0 = ctx.currentTime;
-    const t1 = t0 + 0.25;
-    const osc = ctx.createOscillator();
-    const lp = ctx.createBiquadFilter();
+    this.#lastSlideMs = now;
+    const pitchScale = 0.75 + Math.min(1, Math.max(0, position)) * 0.75;
+
+    if (ctx.state !== "running") {
+      void ctx.resume().catch(ignoreAudioError);
+    }
+
+    const startTime = ctx.currentTime;
+    const endTime = startTime + 0.25;
+    const oscillator = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
     const gain = ctx.createGain();
-    osc.frequency.setValueAtTime(174 * bend, t0);
-    osc.frequency.exponentialRampToValueAtTime(155 * bend, t1);
-    lp.type = "lowpass";
-    lp.frequency.value = 640;
-    gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.exponentialRampToValueAtTime(0.0408, t0 + 0.028);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t1);
-    osc.connect(lp).connect(gain).connect(ctx.destination);
-    osc.start(t0);
-    osc.stop(t1 + 0.02);
+    oscillator.frequency.setValueAtTime(174 * pitchScale, startTime);
+    oscillator.frequency.exponentialRampToValueAtTime(
+      155 * pitchScale,
+      endTime
+    );
+    filter.type = "lowpass";
+    filter.frequency.value = 640;
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.exponentialRampToValueAtTime(0.0408, startTime + 0.028);
+    gain.gain.exponentialRampToValueAtTime(0.0001, endTime);
+    oscillator.connect(filter).connect(gain).connect(ctx.destination);
+    oscillator.addEventListener(
+      "ended",
+      () => {
+        oscillator.disconnect();
+        filter.disconnect();
+        gain.disconnect();
+      },
+      { once: true }
+    );
+    oscillator.start(startTime);
+    oscillator.stop(endTime + 0.02);
   };
+
+  #ensureContext(): AudioContext | null {
+    if (this.#audioContext) {
+      return this.#audioContext;
+    }
+
+    try {
+      this.#audioContext = new AudioContext();
+
+      return this.#audioContext;
+    } catch {
+      return null;
+    }
+  }
 }
 
 export const sound = new Sound();
-
-export const isPersonChange = (details: { reason: string }) =>
-  !silent.has(details.reason);
 
 export const onPick =
   (
@@ -122,7 +192,7 @@ export const onPick =
     current: () => string,
     apply: (next: string) => void
   ) =>
-  (next: string | null, details: { reason: string }) => {
+  (next: string | null, details: { readonly reason: string }) => {
     if (next === null) {
       return;
     }
@@ -131,7 +201,7 @@ export const onPick =
     const to = values.indexOf(next);
 
     if (isPersonChange(details) && from !== to) {
-      play("select", { direction: to < from ? "back" : "forward" });
+      cueSelect(to < from ? "back" : "forward");
     }
 
     apply(next);

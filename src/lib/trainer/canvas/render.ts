@@ -16,7 +16,7 @@ import {
   maxSizeProfileRadius,
   sampleSizeProfile,
 } from "../engine/profiles";
-import { isReversible } from "../settings/settings";
+import { isReversible, themeColors } from "../settings/settings";
 import type { TargetForm, TrainerSettings } from "../settings/settings";
 
 export type ColorMode = "light" | "dark";
@@ -30,53 +30,59 @@ export interface CanvasScene {
   letterColor: string;
 }
 
-const themes = {
+const canvasThemes = {
   dark: {
-    canvasColor: "#111111",
+    canvasColor: themeColors.dark,
     targetColor: "#edeef0",
     trailFadeAlpha: 0.35,
   },
   light: {
-    canvasColor: "#f4f4f5",
+    canvasColor: themeColors.light,
     targetColor: "#1a1b1e",
     trailFadeAlpha: 0.38,
   },
 } as const;
 
-export const getCanvasTheme = (mode: ColorMode) => themes[mode];
+export const getCanvasTheme = (mode: ColorMode) => canvasThemes[mode];
 
-type DrawFn = (
+type FormDrawer = (
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
-  r: number
+  radiusPx: number
 ) => void;
 
-const poly =
-  (pts: readonly number[]): DrawFn =>
-  (ctx, x, y, r) => {
+const polygonDrawer =
+  (vertices: readonly number[]): FormDrawer =>
+  (ctx, x, y, radiusPx) => {
     ctx.beginPath();
-    ctx.moveTo(x + itemAt(pts, 0) * r, y + itemAt(pts, 1) * r);
+    ctx.moveTo(
+      x + itemAt(vertices, 0) * radiusPx,
+      y + itemAt(vertices, 1) * radiusPx
+    );
 
-    for (let i = 2; i < pts.length; i += 2) {
-      ctx.lineTo(x + itemAt(pts, i) * r, y + itemAt(pts, i + 1) * r);
+    for (let index = 2; index < vertices.length; index += 2) {
+      ctx.lineTo(
+        x + itemAt(vertices, index) * radiusPx,
+        y + itemAt(vertices, index + 1) * radiusPx
+      );
     }
 
     ctx.closePath();
     ctx.fill();
   };
 
-const stroke =
-  (factor: number, trace: DrawFn): DrawFn =>
-  (ctx, x, y, r) => {
+const strokeDrawer =
+  (widthFactor: number, trace: FormDrawer): FormDrawer =>
+  (ctx, x, y, radiusPx) => {
     ctx.beginPath();
-    ctx.lineWidth = Math.max(3, r * factor);
+    ctx.lineWidth = Math.max(3, radiusPx * widthFactor);
     ctx.strokeStyle = ctx.fillStyle;
-    trace(ctx, x, y, r);
+    trace(ctx, x, y, radiusPx);
     ctx.stroke();
   };
 
-const letterScale: Record<TargetForm, number> = {
+const letterScaleByForm: Record<TargetForm, number> = {
   circle: 1,
   cross: 0.72,
   diamond: 0.86,
@@ -85,45 +91,54 @@ const letterScale: Record<TargetForm, number> = {
   triangle: 0.76,
 };
 
-const formExtent: Record<TargetForm, (r: number) => number> = {
-  circle: (r) => r,
-  cross: (r) => r + Math.max(3, r * 0.45) / 2,
-  diamond: (r) => r * 1.25,
-  ring: (r) => r + Math.max(3, r * 0.28) / 2,
-  square: (r) => r,
-  triangle: (r) => r * 1.25,
+const formExtent: Record<TargetForm, (radiusPx: number) => number> = {
+  circle: (radiusPx) => radiusPx,
+  cross: (radiusPx) => radiusPx + Math.max(3, radiusPx * 0.45) / 2,
+  diamond: (radiusPx) => radiusPx * 1.25,
+  ring: (radiusPx) => radiusPx + Math.max(3, radiusPx * 0.28) / 2,
+  square: (radiusPx) => radiusPx,
+  triangle: (radiusPx) => radiusPx * 1.25,
 };
 
-const drawForm: Record<TargetForm, DrawFn> = {
-  circle: (ctx, x, y, r) => {
+const drawForm: Record<TargetForm, FormDrawer> = {
+  circle: (ctx, x, y, radiusPx) => {
     ctx.beginPath();
-    ctx.arc(x, y, r, 0, TAU);
+    ctx.arc(x, y, radiusPx, 0, TAU);
     ctx.fill();
   },
-  cross: stroke(0.45, (ctx, x, y, r) => {
+  cross: strokeDrawer(0.45, (ctx, x, y, radiusPx) => {
     ctx.lineCap = "round";
-    ctx.moveTo(x - r, y);
-    ctx.lineTo(x + r, y);
-    ctx.moveTo(x, y - r);
-    ctx.lineTo(x, y + r);
+    ctx.moveTo(x - radiusPx, y);
+    ctx.lineTo(x + radiusPx, y);
+    ctx.moveTo(x, y - radiusPx);
+    ctx.lineTo(x, y + radiusPx);
   }),
-  diamond: poly([0, -1.25, 1.25, 0, 0, 1.25, -1.25, 0]),
-  ring: stroke(0.28, (ctx, x, y, r) => {
-    ctx.arc(x, y, r, 0, TAU);
+  diamond: polygonDrawer([0, -1.25, 1.25, 0, 0, 1.25, -1.25, 0]),
+  ring: strokeDrawer(0.28, (ctx, x, y, radiusPx) => {
+    ctx.arc(x, y, radiusPx, 0, TAU);
   }),
-  square: (ctx, x, y, r) => {
-    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  square: (ctx, x, y, radiusPx) => {
+    ctx.fillRect(x - radiusPx, y - radiusPx, radiusPx * 2, radiusPx * 2);
   },
-  triangle: poly([0, -1.25, 1.15, 1, -1.15, 1]),
+  triangle: polygonDrawer([0, -1.25, 1.15, 1, -1.15, 1]),
 };
 
-const LILAC_DIRS = Array.from({ length: 12 }, (_, i) => {
-  const a = -Math.PI / 2 + (i / 12) * TAU;
+const LILAC_DOT_COUNT = 12;
+const LILAC_STEP_SEC = 0.1;
+const LILAC_STAGE_COLOR = "#d8d8da";
+const LILAC_CROSS_COLOR = "#050505";
 
-  return [Math.cos(a), Math.sin(a)] as const;
+const LILAC_DIRECTIONS = Array.from({ length: LILAC_DOT_COUNT }, (_, index) => {
+  const angle = -Math.PI / 2 + (index / LILAC_DOT_COUNT) * TAU;
+
+  return { x: Math.cos(angle), y: Math.sin(angle) };
 });
 
-const lilacDot = (t: number) => Math.floor(t / 0.1) % 12;
+const lilacHiddenDot = (elapsedSec: number) =>
+  Math.floor(elapsedSec / LILAC_STEP_SEC) % LILAC_DOT_COUNT;
+
+const MAX_CANVAS_PIXELS = 6_000_000;
+const MAX_DPR = 2.5;
 
 export interface ClockSample {
   elapsedSec: number;
@@ -132,7 +147,7 @@ export interface ClockSample {
 
 export class FrameSampler {
   readonly #patterns = new PatternSampler();
-  readonly #p: PatternParams = {
+  readonly #params: PatternParams = {
     distractorCount: 0,
     pathMarginPx: 0,
     radiusPx: 1,
@@ -141,214 +156,269 @@ export class FrameSampler {
     travelPx: 0,
   };
   readonly #frames: TargetFrame[] = [];
-  readonly #s = { count: 0, frames: this.#frames, letterBucket: 0, seed: 0 };
+  readonly #output = {
+    count: 0,
+    frames: this.#frames,
+    letterBucket: 0,
+    seed: 0,
+  };
 
   reset() {
     this.#patterns.reset();
   }
 
-  sample(s: TrainerSettings, arena: Arena, clock: ClockSample, rng: Rng) {
-    const p = this.#p;
-    const peak = maxSizeProfileRadius(s.sizeProfile, s.baseRadiusPx);
-    p.radiusPx = sampleSizeProfile(
-      s.sizeProfile,
-      clock.elapsedSec,
-      s.baseRadiusPx
-    );
-    p.pathMarginPx = resolvePathMargin(formExtent[s.targetForm](peak));
-    p.travelPx = clock.travelPx;
-    p.targetCount = s.targetCount;
-    p.distractorCount = s.distractorCount;
-    p.rng = rng;
+  sample(
+    settings: TrainerSettings,
+    arena: Arena,
+    clock: ClockSample,
+    rng: Rng
+  ) {
+    const params = this.#params;
 
-    const out = this.#s;
-    out.count = this.#patterns.sample(out.frames, s.patternId, arena, p);
-    out.seed = rng.seed;
-    out.letterBucket =
-      s.patternId === "teleport"
+    const peakRadiusPx = maxSizeProfileRadius(
+      settings.sizeProfile,
+      settings.baseRadiusPx
+    );
+
+    params.radiusPx = sampleSizeProfile(
+      settings.sizeProfile,
+      clock.elapsedSec,
+      settings.baseRadiusPx
+    );
+    params.pathMarginPx = resolvePathMargin(
+      formExtent[settings.targetForm](peakRadiusPx)
+    );
+    params.travelPx = clock.travelPx;
+    params.targetCount = settings.targetCount;
+    params.distractorCount = settings.distractorCount;
+    params.rng = rng;
+
+    const output = this.#output;
+    output.count = this.#patterns.sample(
+      output.frames,
+      settings.patternId,
+      arena,
+      params
+    );
+    output.seed = rng.seed;
+    output.letterBucket =
+      settings.patternId === "teleport"
         ? this.#patterns.jumpIndex
         : timeLetterBucket(clock.elapsedSec);
 
-    return out;
+    return output;
   }
+}
+
+interface CanvasView {
+  canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
+  resizeObserver: ResizeObserver;
+  fontFamily: string;
+  appliedFont: string;
+  arena: Arena;
+  canvasWidth: number;
+  canvasHeight: number;
+  scale: number;
 }
 
 const drawTargets = (
-  ctx: CanvasRenderingContext2D,
+  view: CanvasView,
   sample: ReturnType<FrameSampler["sample"]>,
-  scene: CanvasScene,
-  fontFamily: string
+  scene: CanvasScene
 ) => {
-  const s = scene.settings;
-  const draw = drawForm[s.targetForm];
-  const scale = letterScale[s.targetForm] * s.letterScale;
-  let font = "";
-  ctx.save();
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
+  const { ctx } = view;
+  const { settings } = scene;
+  const drawTargetForm = drawForm[settings.targetForm];
 
-  for (let i = 0; i < sample.count; i += 1) {
-    const { x, y, radiusPx, role, alpha } = itemAt(sample.frames, i);
-    const op = alpha * s.targetOpacity;
+  const letterScale =
+    letterScaleByForm[settings.targetForm] * settings.letterScale;
 
-    if (op <= 0) {
+  let lastAlpha = -1;
+  let lastFill = "";
+
+  for (let index = 0; index < sample.count; index += 1) {
+    const { x, y, radiusPx, role, alpha } = itemAt(sample.frames, index);
+    const opacity = alpha * settings.targetOpacity;
+
+    if (opacity <= 0) {
       continue;
     }
 
-    ctx.globalAlpha = op;
-    ctx.fillStyle =
-      role === "target" ? scene.targetColor : scene.distractorColor;
-    draw(ctx, x, y, radiusPx);
+    if (opacity !== lastAlpha) {
+      lastAlpha = opacity;
+      ctx.globalAlpha = opacity;
+    }
 
-    if (s.letterEnabled) {
-      const sz = Math.max(6, radiusPx * scale);
-      const next = `${s.letterWeight} ${sz}px ${fontFamily}`;
+    const fill = role === "target" ? scene.targetColor : scene.distractorColor;
 
-      if (next !== font) {
-        font = next;
-        ctx.font = font;
+    if (fill !== lastFill) {
+      lastFill = fill;
+      ctx.fillStyle = fill;
+    }
+
+    drawTargetForm(ctx, x, y, radiusPx);
+
+    if (settings.letterEnabled) {
+      const fontSize = Math.max(6, radiusPx * letterScale);
+      const nextFont = `${settings.letterWeight} ${fontSize}px ${view.fontFamily}`;
+
+      if (nextFont !== view.appliedFont) {
+        view.appliedFont = nextFont;
+        ctx.font = nextFont;
       }
 
-      ctx.fillStyle = scene.letterColor;
+      if (scene.letterColor !== lastFill) {
+        lastFill = scene.letterColor;
+        ctx.fillStyle = scene.letterColor;
+      }
+
       ctx.fillText(
-        letterAt(sample.seed, i, sample.letterBucket),
+        letterAt(sample.seed, index, sample.letterBucket),
         x,
-        y + sz * 0.04
+        y + fontSize * 0.04
       );
     }
   }
 
-  ctx.restore();
+  if (lastAlpha !== 1) {
+    ctx.globalAlpha = 1;
+  }
 };
 
-const drawLilac = (
+const drawLilacChaser = (
   ctx: CanvasRenderingContext2D,
   arena: Arena,
-  s: TrainerSettings,
-  hidden: number
+  settings: TrainerSettings,
+  hiddenIndex: number
 ) => {
-  const side = Math.min(arena.width, arena.height) * s.lilacChaserScale;
-  const cx = arena.width / 2;
-  const cy = arena.height / 2;
-  const arm = side * 0.0132;
-  ctx.fillStyle = "#d8d8da";
-  ctx.fillRect(0, 0, arena.width, arena.height);
-  ctx.fillStyle = s.lilacChaserBallColor;
+  const side = Math.min(arena.width, arena.height) * settings.lilacChaserScale;
+  const centerX = arena.width / 2;
+  const centerY = arena.height / 2;
+  const orbitRadius = side * 0.3381;
+  const dotRadius = side * 0.0399;
+  const armLength = side * 0.0132;
 
-  for (let i = 0; i < 12; i += 1) {
-    if (i !== hidden) {
-      const [dx, dy] = itemAt(LILAC_DIRS, i);
-      ctx.beginPath();
-      ctx.arc(
-        cx + dx * side * 0.3381,
-        cy + dy * side * 0.3381,
-        side * 0.0399,
-        0,
-        TAU
-      );
-      ctx.fill();
+  ctx.fillStyle = LILAC_STAGE_COLOR;
+  ctx.fillRect(0, 0, arena.width, arena.height);
+  ctx.fillStyle = settings.lilacChaserBallColor;
+  ctx.beginPath();
+
+  for (let index = 0; index < LILAC_DOT_COUNT; index += 1) {
+    if (index === hiddenIndex) {
+      continue;
     }
+
+    const dir = itemAt(LILAC_DIRECTIONS, index);
+    const dotX = centerX + dir.x * orbitRadius;
+    const dotY = centerY + dir.y * orbitRadius;
+    ctx.moveTo(dotX + dotRadius, dotY);
+    ctx.arc(dotX, dotY, dotRadius, 0, TAU);
   }
 
-  ctx.strokeStyle = "#050505";
+  ctx.fill();
+  ctx.strokeStyle = LILAC_CROSS_COLOR;
   ctx.lineWidth = side * 0.0125;
   ctx.lineCap = "round";
   ctx.beginPath();
-  ctx.moveTo(cx - arm, cy);
-  ctx.lineTo(cx + arm, cy);
-  ctx.moveTo(cx, cy - arm);
-  ctx.lineTo(cx, cy + arm);
+  ctx.moveTo(centerX - armLength, centerY);
+  ctx.lineTo(centerX + armLength, centerY);
+  ctx.moveTo(centerX, centerY - armLength);
+  ctx.lineTo(centerX, centerY + armLength);
   ctx.stroke();
 };
 
-interface View {
-  canvas: HTMLCanvasElement;
-  ctx: CanvasRenderingContext2D;
-  ro: ResizeObserver;
-  font: string;
-  arena: Arena;
-  sizeKey: string;
-}
+type SurfaceState = "clear" | "trail" | "solid" | number;
 
-type Surface = "clear" | "trail" | "solid" | number;
+const fitCanvas = (view: CanvasView): boolean => {
+  const rect = view.canvas.getBoundingClientRect();
+  const width = Math.max(1, rect.width);
+  const height = Math.max(1, rect.height);
 
-const fitCanvas = (v: View): boolean => {
-  const rect = v.canvas.getBoundingClientRect();
-  const w = Math.max(1, rect.width);
-  const h = Math.max(1, rect.height);
-
-  const raw = Math.min(
+  const pixelRatio = Math.min(
     Math.max(1, window.devicePixelRatio),
-    2.5,
-    Math.sqrt(6_000_000 / (w * h))
+    MAX_DPR,
+    Math.sqrt(MAX_CANVAS_PIXELS / (width * height))
   );
 
-  const cw = Math.max(1, Math.floor(w * raw));
-  const ch = Math.max(1, Math.floor(h * raw));
-  const scale = Math.min(cw / w, ch / h);
-  const sizeKey = `${w}x${h}@${cw}x${ch}:${scale}`;
+  const canvasWidth = Math.max(1, Math.floor(width * pixelRatio));
+  const canvasHeight = Math.max(1, Math.floor(height * pixelRatio));
+  const scale = Math.min(canvasWidth / width, canvasHeight / height);
 
-  if (sizeKey === v.sizeKey) {
+  if (
+    width === view.arena.width &&
+    height === view.arena.height &&
+    canvasWidth === view.canvasWidth &&
+    canvasHeight === view.canvasHeight &&
+    scale === view.scale
+  ) {
     return false;
   }
 
-  v.sizeKey = sizeKey;
-  v.arena = { height: h, width: w };
-  v.canvas.width = cw;
-  v.canvas.height = ch;
-  v.ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  view.arena = { height, width };
+  view.canvasWidth = canvasWidth;
+  view.canvasHeight = canvasHeight;
+  view.scale = scale;
+  view.appliedFont = "";
+  view.canvas.width = canvasWidth;
+  view.canvas.height = canvasHeight;
+  view.ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  view.ctx.textAlign = "center";
+  view.ctx.textBaseline = "middle";
 
   return true;
 };
 
 export const createTrainerCanvas = (getScene: () => CanvasScene) => {
-  let view: View | null = null;
-  let raf = 0;
+  let view: CanvasView | null = null;
+  let frameId = 0;
   let dirty = false;
-  let surface: Surface = "clear";
+  let surface: SurfaceState = "clear";
   let rng = createRng(createSessionSeed());
   const clock = new MotionClock();
   const sampler = new FrameSampler();
 
   const stop = () => {
-    cancelAnimationFrame(raf);
-    raf = 0;
+    cancelAnimationFrame(frameId);
+    frameId = 0;
     clock.stop();
   };
 
-  const render = (v: View, scene: CanvasScene, force: boolean) => {
+  const render = (current: CanvasView, scene: CanvasScene, force: boolean) => {
     const { settings } = scene;
 
     if (settings.drillId === "lilacChaser") {
-      const dot = lilacDot(clock.elapsedSec);
+      const hiddenDot = lilacHiddenDot(clock.elapsedSec);
 
-      if (force || surface !== dot) {
-        drawLilac(v.ctx, v.arena, settings, dot);
-        surface = dot;
+      if (force || surface !== hiddenDot) {
+        drawLilacChaser(current.ctx, current.arena, settings, hiddenDot);
+        surface = hiddenDot;
       }
 
       return;
     }
 
     const trail = settings.showTrail && isReversible(settings.patternId);
-    const sample = sampler.sample(settings, v.arena, clock, rng);
+    const sample = sampler.sample(settings, current.arena, clock, rng);
 
     if (trail && surface === "trail") {
-      v.ctx.save();
-      v.ctx.globalCompositeOperation = "destination-out";
-      v.ctx.globalAlpha = themes[scene.colorMode].trailFadeAlpha;
-      v.ctx.fillRect(0, 0, v.arena.width, v.arena.height);
-      v.ctx.restore();
+      const { ctx, arena } = current;
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.globalAlpha = canvasThemes[scene.colorMode].trailFadeAlpha;
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, arena.width, arena.height);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
     } else {
-      v.ctx.clearRect(0, 0, v.arena.width, v.arena.height);
+      current.ctx.clearRect(0, 0, current.arena.width, current.arena.height);
     }
 
-    drawTargets(v.ctx, sample, scene, v.font);
+    drawTargets(current, sample, scene);
     surface = trail ? "trail" : "solid";
   };
 
-  const tick = (ts: number) => {
-    raf = 0;
+  const tick = (timestampMs: number) => {
+    frameId = 0;
 
     if (!view || document.hidden) {
       stop();
@@ -370,10 +440,10 @@ export const createTrainerCanvas = (getScene: () => CanvasScene) => {
     const { settings } = scene;
 
     if (settings.drillId === "lilacChaser") {
-      clock.advanceTime(ts);
+      clock.advanceTime(timestampMs);
     } else {
       clock.advance(
-        ts,
+        timestampMs,
         speedToPixelsPerSecond(settings.speed),
         settings.speedProfile,
         settings.motionDirection
@@ -382,12 +452,12 @@ export const createTrainerCanvas = (getScene: () => CanvasScene) => {
 
     render(view, scene, dirty);
     dirty = false;
-    raf = requestAnimationFrame(tick);
+    frameId = requestAnimationFrame(tick);
   };
 
-  const kick = () => {
-    if (view && raf === 0 && !document.hidden) {
-      raf = requestAnimationFrame(tick);
+  const scheduleFrame = () => {
+    if (view && frameId === 0 && !document.hidden) {
+      frameId = requestAnimationFrame(tick);
     }
   };
 
@@ -397,13 +467,13 @@ export const createTrainerCanvas = (getScene: () => CanvasScene) => {
     }
 
     dirty = true;
-    kick();
+    scheduleFrame();
   };
 
   const detach = () => {
     stop();
     dirty = false;
-    view?.ro.disconnect();
+    view?.resizeObserver.disconnect();
     view = null;
   };
 
@@ -414,28 +484,31 @@ export const createTrainerCanvas = (getScene: () => CanvasScene) => {
   };
 
   return {
-    attach(el: HTMLCanvasElement) {
+    attach(canvas: HTMLCanvasElement) {
       detach();
-      const ctx = el.getContext("2d", { alpha: true });
+      const ctx = canvas.getContext("2d", { alpha: true });
 
       if (ctx) {
-        const ro = new ResizeObserver(() => {
+        const resizeObserver = new ResizeObserver(() => {
           if (fitCanvas(next)) {
             requestDraw(true);
           }
         });
 
-        const next: View = {
-          arena: { height: 1, width: 1 },
-          canvas: el,
+        const next: CanvasView = {
+          appliedFont: "",
+          arena: { height: 0, width: 0 },
+          canvas,
+          canvasHeight: 0,
+          canvasWidth: 0,
           ctx,
-          font: getComputedStyle(el).fontFamily,
-          ro,
-          sizeKey: "",
+          fontFamily: getComputedStyle(canvas).fontFamily,
+          resizeObserver,
+          scale: 0,
         };
 
         view = next;
-        ro.observe(el);
+        resizeObserver.observe(canvas);
         fitCanvas(next);
         requestDraw(true);
       }

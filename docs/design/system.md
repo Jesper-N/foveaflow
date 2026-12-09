@@ -213,7 +213,8 @@ Never: a cue per animation frame or per drill event, hover sounds, a cue for pag
 
 | Component | Built on | Use |
 | --- | --- | --- |
-| `styles.ts` | ui-sdk Agent | Shared class groups (`buttonClass`, `pressable`, `popupSurface`, `listItem`, `listGroupLabel`, `dialogSurface`, `sheetPresentation`, `settingsGroup`, `segmentTrack`/`Thumb`/`Item`, `backdrop`, site layout tokens), `setStyle` attachment, theme helpers, and `startAgentBridge` |
+| `styles.ts` | — | Shared class groups (`buttonClass`, `pressable`, `popupSurface`, `listItem`, `listGroupLabel`, `dialogSurface`, `sheetPresentation`, `settingsGroup`, `segmentTrack`/`Thumb`/`Indicator`/`Item`, `backdrop`, site layout tokens) |
+| `browser.ts` | ui-sdk Agent | `setStyle` attachment, cached `prefersReducedMotion`, theme helpers (`themeOptions`, `selectTheme`), and `startAgentBridge` |
 | `motion.ts` | — | Shared motion attachments: `followIndicator` (two-edge travelling highlight), `smoothResize` (animated height/width transitions), and `setTravelDirection` (RTL-aware direction tagging) |
 | `tooltip-group.svelte` | Popover API | Wraps a toolbar; every descendant with `data-tip` (and optional `data-tip-key`) shares one morph tooltip in the top layer with two-edge travel and sliding labels. Triggers carry `aria-label` and `aria-keyshortcuts`, so the tooltip itself is `aria-hidden` |
 | `select.svelte` | ui-sdk Select | Every choice from a list. Groups, leading icon, rolling value with `smoothResize("width")`, 40 px rows (48 on touch) dealt via `list-deal`, shared `stretch-indicator-y` highlight, 18 px filled check badge. Sheet on touch; `compact` renders as a ghost popover and hides the chevron on phones |
@@ -237,7 +238,7 @@ Usage rules:
 
 ### Agents
 
-`startAgentBridge()` in `src/lib/components/ui/styles.ts` creates one ui-sdk agent bridge per page and registers its `snapshot`, `act`, and `query` tools with WebMCP when the browser has it. Steps marked for a person are refused. The site's own WebMCP tools live in `src/pages/index.astro`.
+`startAgentBridge()` in `src/lib/components/ui/browser.ts` creates one ui-sdk agent bridge per page and registers its `snapshot`, `act`, and `query` tools with WebMCP when the browser has it. Steps marked for a person are refused. The site's own WebMCP tools live in `src/pages/index.astro`.
 
 ## References per surface
 

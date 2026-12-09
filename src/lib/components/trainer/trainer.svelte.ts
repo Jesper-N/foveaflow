@@ -11,7 +11,27 @@ import {
   getCanvasTheme,
 } from "$lib/trainer/canvas/render";
 import type { CanvasScene, ColorMode } from "$lib/trainer/canvas/render";
-import * as S from "$lib/trainer/settings/settings";
+import {
+  behaviorFromProfiles,
+  clampSetting,
+  createDefaultSettings,
+  fadeHexColor,
+  isBehaviorId,
+  isHexColor,
+  isLetterWeight,
+  isLilacChaserColor,
+  isPursuitPattern,
+  isReversible,
+  isTargetForm,
+  predictablePatterns,
+  profilesForBehavior,
+  resetToDefaults,
+  settingRanges,
+  unpredictablePatterns,
+  withDrill,
+  withPattern,
+  withRoute,
+} from "$lib/trainer/settings/settings";
 import type {
   RangedSetting,
   TrainerSettings,
@@ -22,7 +42,7 @@ import { mode, setMode } from "mode-watcher";
 import { createContext, tick, untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
 
-import { startAgentBridge } from "../ui/styles";
+import { getReducedMotionQuery, startAgentBridge } from "../ui/browser";
 import type { SelectGroup } from "../ui/styles";
 import type { ShortcutAction } from "./shortcuts";
 
@@ -30,16 +50,17 @@ export type ActivePanel = "none" | "controls" | "guide";
 
 export const [getTrainer, setTrainer] = createContext<Trainer>();
 
-const guard =
-  <I, O extends I>(check: (v: I) => v is O, fn: (v: O) => void) =>
-  (v: I) => {
-    if (check(v)) {
-      fn(v);
-    }
-  };
+const CURSOR_IDLE_MS = 2000;
+
+const focusActiveDrill = async () => {
+  await tick();
+  document
+    .querySelector<HTMLElement>("[data-island-drills] [data-checked]")
+    ?.focus();
+};
 
 export const toGroup = (
-  items: readonly { id: string | number; name: string }[],
+  items: readonly { readonly id: string | number; readonly name: string }[],
   label?: string
 ): SelectGroup => {
   const options = items.map(({ id, name }) => ({
@@ -50,13 +71,8 @@ export const toGroup = (
   return label === undefined ? { options } : { label, options };
 };
 
-export const patternGroups = () => [
-  toGroup(S.unpredictablePatterns, t("Unpredictable")),
-  toGroup(S.predictablePatterns, t("Predictable")),
-];
-
 export class Trainer {
-  settings = $state<TrainerSettings>(S.createDefaultSettings());
+  settings = $state<TrainerSettings>(createDefaultSettings());
   routeSlug = $state("");
   motionPaused = $state(false);
   panel = $state<ActivePanel>("none");
@@ -68,6 +84,7 @@ export class Trainer {
 
   #loaded = $state(false);
   #idleTimer: number | undefined;
+  #lastMoveMs = 0;
   readonly #saver = new SettingsSaver();
   readonly #canvas = createTrainerCanvas(() => this.#scene);
 
@@ -85,7 +102,7 @@ export class Trainer {
     this.settings.letterColor ?? getCanvasTheme(this.colorMode).canvasColor
   );
   distractorColor = $derived(
-    S.fadeHexColor(
+    fadeHexColor(
       this.targetColor,
       getCanvasTheme(this.colorMode).canvasColor,
       this.settings.distractorBrightness
@@ -94,14 +111,16 @@ export class Trainer {
 
   route = $derived(findDrillRoute(this.routeSlug));
   behavior = $derived(
-    S.behaviorFromProfiles(
-      this.settings.speedProfile,
-      this.settings.sizeProfile
-    )
+    behaviorFromProfiles(this.settings.speedProfile, this.settings.sizeProfile)
   );
-  canReverse = $derived(S.isReversible(this.settings.patternId));
+  canReverse = $derived(isReversible(this.settings.patternId));
   isPursuit = $derived(this.settings.drillId === "pursuit");
   isLilacChaser = $derived(this.settings.drillId === "lilacChaser");
+
+  patternGroups = $derived<readonly SelectGroup[]>([
+    toGroup(unpredictablePatterns, t("Unpredictable")),
+    toGroup(predictablePatterns, t("Predictable")),
+  ]);
 
   readonly #canvasPaused = $derived(this.motionPaused || this.panel !== "none");
   readonly #snapshot = $derived($state.snapshot(this.settings));
@@ -127,12 +146,7 @@ export class Trainer {
       }
 
       this.islandExpanded = true;
-      void (async () => {
-        await tick();
-        document
-          .querySelector<HTMLElement>("[data-island-drills] [data-checked]")
-          ?.focus();
-      })();
+      void focusActiveDrill();
     },
     openGuide: () => {
       this.openPanel("guide");
@@ -164,7 +178,7 @@ export class Trainer {
 
   constructor(routeSlug: string) {
     this.routeSlug = routeSlug;
-    this.settings = S.withRoute(this.settings, findDrillRoute(routeSlug));
+    this.settings = withRoute(this.settings, findDrillRoute(routeSlug));
 
     $effect(() => {
       if (this.#loaded) {
@@ -202,75 +216,90 @@ export class Trainer {
     startAgentBridge();
     this.wakeCursor();
 
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reducedMotion = getReducedMotionQuery();
 
-    const pause = () => {
-      if (mq.matches) {
+    const pauseOnReducedMotion = () => {
+      if (reducedMotion.matches) {
         this.motionPaused = true;
       }
     };
 
-    pause();
-    mq.addEventListener("change", pause);
+    pauseOnReducedMotion();
+    reducedMotion.addEventListener("change", pauseOnReducedMotion);
 
     return () => {
-      mq.removeEventListener("change", pause);
+      reducedMotion.removeEventListener("change", pauseOnReducedMotion);
       this.#saver.flush();
       window.clearTimeout(this.#idleTimer);
+      this.#idleTimer = undefined;
     };
   }
 
-  attachCanvas: Attachment<HTMLCanvasElement> = (el) =>
-    untrack(() => this.#canvas.attach(el));
+  attachCanvas: Attachment<HTMLCanvasElement> = (canvas) =>
+    untrack(() => this.#canvas.attach(canvas));
 
   wakeCursor = () => {
-    this.cursorHidden = false;
-    window.clearTimeout(this.#idleTimer);
-    this.#idleTimer = window.setTimeout(() => {
-      this.cursorHidden = true;
-    }, 2000);
+    this.#lastMoveMs = performance.now();
+
+    if (this.cursorHidden) {
+      this.cursorHidden = false;
+    }
+
+    if (this.#idleTimer === undefined) {
+      this.#scheduleIdleHide(CURSOR_IDLE_MS);
+    }
   };
 
   selectDrill = (id: string) => {
-    this.settings = S.withDrill(this.settings, id);
+    this.settings = withDrill(this.settings, id);
     this.#resetAndPush();
   };
 
-  selectPattern = guard(S.isPursuitPattern, (id) => {
-    this.settings = S.withPattern(this.settings, id);
-    this.#resetAndPush();
-  });
-
-  selectBehavior = guard(S.isBehaviorId, (id) => {
-    Object.assign(this.settings, S.profilesForBehavior(id));
-  });
-
-  setRanged = (k: RangedSetting, v: number) => {
-    this.settings[k] = S.clampSetting(k, v);
+  selectPattern = (id: string) => {
+    if (isPursuitPattern(id)) {
+      this.settings = withPattern(this.settings, id);
+      this.#resetAndPush();
+    }
   };
 
-  setColor = (k: "ballColor" | "letterColor", c: string) => {
-    guard(S.isHexColor, (hex) => {
-      this.settings[k] = hex;
-    })(c);
+  selectBehavior = (id: string) => {
+    if (isBehaviorId(id)) {
+      Object.assign(this.settings, profilesForBehavior(id));
+    }
   };
 
-  setForm = guard(S.isTargetForm, (v) => {
-    this.settings.targetForm = v;
-  });
-
-  setWeight = (v: string) => {
-    guard(S.isLetterWeight, (n) => {
-      this.settings.letterWeight = n;
-    })(Number(v));
+  setRanged = (setting: RangedSetting, value: number) => {
+    this.settings[setting] = clampSetting(setting, value);
   };
 
-  setLilacColor = guard(S.isLilacChaserColor, (v) => {
-    this.settings.lilacChaserBallColor = v;
-  });
+  setColor = (field: "ballColor" | "letterColor", color: string) => {
+    if (isHexColor(color)) {
+      this.settings[field] = color;
+    }
+  };
 
-  setDirection = (v: string) => {
-    this.settings.motionDirection = v === "reverse" ? -1 : 1;
+  setForm = (form: string) => {
+    if (isTargetForm(form)) {
+      this.settings.targetForm = form;
+    }
+  };
+
+  setWeight = (value: string) => {
+    const parsed = Number(value);
+
+    if (isLetterWeight(parsed)) {
+      this.settings.letterWeight = parsed;
+    }
+  };
+
+  setLilacColor = (color: string) => {
+    if (isLilacChaserColor(color)) {
+      this.settings.lilacChaserBallColor = color;
+    }
+  };
+
+  setDirection = (direction: string) => {
+    this.settings.motionDirection = direction === "reverse" ? -1 : 1;
   };
 
   toggleDirection = () => {
@@ -285,7 +314,7 @@ export class Trainer {
   };
 
   resetSettings = () => {
-    this.settings = S.resetToDefaults(this.settings);
+    this.settings = resetToDefaults(this.settings);
     this.#canvas.restart();
     this.#pushRoute();
   };
@@ -295,13 +324,13 @@ export class Trainer {
       return;
     }
 
-    const el = document.activeElement;
+    const active = document.activeElement;
 
     this.panelReturnFocus =
-      el instanceof HTMLElement &&
-      el !== document.body &&
-      el.closest("[role='dialog']") === null
-        ? el
+      active instanceof HTMLElement &&
+      active !== document.body &&
+      active.closest("[role='dialog']") === null
+        ? active
         : "none";
     this.panel = next;
     cuePanel(true);
@@ -331,13 +360,27 @@ export class Trainer {
     this.#shortcuts[action]();
   };
 
-  #step(k: RangedSetting, delta: 1 | -1) {
-    const before = this.settings[k];
-    this.setRanged(k, before + delta);
-    const after = this.settings[k];
+  #scheduleIdleHide(delayMs: number) {
+    this.#idleTimer = window.setTimeout(() => {
+      const remainingMs =
+        CURSOR_IDLE_MS - (performance.now() - this.#lastMoveMs);
+
+      if (remainingMs > 16) {
+        this.#scheduleIdleHide(remainingMs);
+      } else {
+        this.#idleTimer = undefined;
+        this.cursorHidden = true;
+      }
+    }, delayMs);
+  }
+
+  #step(setting: RangedSetting, delta: 1 | -1) {
+    const before = this.settings[setting];
+    this.setRanged(setting, before + delta);
+    const after = this.settings[setting];
 
     if (after !== before) {
-      const { min, max } = S.settingRanges[k];
+      const { min, max } = settingRanges[setting];
       sound.slide((after - min) / (max - min));
     }
   }
@@ -351,7 +394,7 @@ export class Trainer {
   #followRoute(base: TrainerSettings) {
     const { pathname } = window.location;
     this.routeSlug = slugFromPath(pathname);
-    this.settings = S.withRoute(base, findDrillRoute(this.routeSlug));
+    this.settings = withRoute(base, findDrillRoute(this.routeSlug));
     this.#canvas.resetPattern();
     syncDocumentHead(pathname);
   }

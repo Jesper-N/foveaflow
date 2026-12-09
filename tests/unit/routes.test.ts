@@ -6,7 +6,7 @@ import {
   routeForDrill,
   slugFromPath,
 } from "../../src/lib/content/content";
-import { articles, legalPages } from "../../src/lib/content/pages";
+import { contentPages } from "../../src/lib/content/pages";
 import {
   drills,
   getDrill,
@@ -40,8 +40,7 @@ test("every drill and Smooth Pursuit path has its own page", () => {
 test("page slugs are unique across all routes and drills resolve from their URL", () => {
   const allSlugs = [
     ...drillRoutes.map(({ slug }) => slug),
-    ...articles.map(({ slug }) => slug),
-    ...Object.values(legalPages).map(({ slug }) => slug),
+    ...contentPages.map(({ slug }) => slug),
   ];
 
   expect(new Set(allSlugs).size).toBe(allSlugs.length);
@@ -49,6 +48,7 @@ test("page slugs are unique across all routes and drills resolve from their URL"
   for (const route of drillRoutes) {
     expect(route.path).toBe(`/${route.slug}/`);
     expect(findDrillRoute(slugFromPath(`${route.path}?ref=test`))).toBe(route);
+    expect(findDrillRoute(slugFromPath(`/${route.slug}#section`))).toBe(route);
   }
 });
 

@@ -8,7 +8,7 @@
     siteMetadata,
   } from "$lib/content/content";
   import { formatDate, t } from "$lib/i18n/i18n.svelte";
-  import { cuePanel, isPersonChange } from "$lib/sound/sound.svelte";
+  import { cuePanel } from "$lib/sound/sound.svelte";
   import { getDrill } from "$lib/trainer/settings/settings";
   import type { DrillId } from "$lib/trainer/settings/settings";
   import { PlusIcon, XIcon } from "@lucide/svelte";
@@ -31,7 +31,13 @@
   import DrillIcon from "../../icons/drill-icon.svelte";
   import DrillPreview from "../../icons/drill-preview.svelte";
   import StepList from "../../site/step-list.svelte";
-  import * as U from "../../ui/styles";
+  import {
+    backdrop,
+    buttonClass,
+    dialogSurface,
+    pressable,
+    sheetPresentation,
+  } from "../../ui/styles";
   import { getTrainer } from "../trainer.svelte";
 
   const trainer = getTrainer();
@@ -42,7 +48,7 @@
   const heading = "text-xs font-medium text-muted-foreground";
 
   let shown = $state<DrillId>("pursuit");
-  let openFaq = 0;
+  let openFaqCount = 0;
   let route = $derived(trainer.route);
   let drillId = $derived(route?.drillId ?? shown);
   let copy = $derived(route?.copy ?? homeCopy);
@@ -60,17 +66,18 @@
     () => trainer.panel === "guide",
     (open) => {
       if (open === false) {
+        openFaqCount = 0;
         trainer.closePanel();
       }
     }
   }
 >
-  <DialogBackdrop class={U.backdrop} />
+  <DialogBackdrop class={backdrop} />
   <DialogContent
     id="trainer-guide"
     class={[
-      U.dialogSurface,
-      U.sheetPresentation,
+      dialogSurface,
+      sheetPresentation,
       "data-[presentation=dialog]:fixed data-[presentation=dialog]:inset-0 data-[presentation=dialog]:m-auto data-[presentation=dialog]:h-[min(46rem,calc(100dvh-2rem))] data-[presentation=dialog]:w-176 data-[presentation=dialog]:max-w-[calc(100vw-2rem)] data-[presentation=dialog]:rounded-4xl",
       "data-[presentation=dialog]:transition-[opacity,scale,translate] data-[presentation=dialog]:duration-300 data-[presentation=dialog]:ease-out data-[presentation=dialog]:data-ending-style:translate-y-2 data-[presentation=dialog]:data-ending-style:scale-97 data-[presentation=dialog]:data-ending-style:opacity-0 data-[presentation=dialog]:data-ending-style:duration-180 data-[presentation=dialog]:data-starting-style:translate-y-3 data-[presentation=dialog]:data-starting-style:scale-97 data-[presentation=dialog]:data-starting-style:opacity-0",
     ]}
@@ -78,7 +85,7 @@
   >
     <DialogClose
       class={[
-        U.buttonClass("secondary", "icon"),
+        buttonClass("secondary", "icon"),
         "bg-popover shadow-thumb hover:bg-popover absolute inset-e-4 top-4 z-2",
       ]}
       aria-label={t("Close")}
@@ -164,12 +171,16 @@
                 </h3>
                 <Accordion
                   class="grid"
-                  onValueChange={(next, details) => {
-                    if (isPersonChange(details)) {
-                      cuePanel(next.length > openFaq);
-                    }
+                  {@attach () => {
+                    openFaqCount = 0;
 
-                    openFaq = next.length;
+                    return () => {
+                      openFaqCount = 0;
+                    };
+                  }}
+                  onValueChange={(next, details) => {
+                    cuePanel(next.length > openFaqCount, details);
+                    openFaqCount = next.length;
                   }}
                 >
                   {#each faq as item (item.question)}
@@ -220,7 +231,7 @@
                       class={[
                         "hover:bg-fill flex items-center gap-3.5 rounded-2xl p-2",
                         shown === guide.drillId && "bg-fill",
-                        U.pressable,
+                        pressable,
                       ]}
                       href={mainRouteForDrill(guide.drillId).path}
                       onfocus={() => (shown = guide.drillId)}
@@ -267,7 +278,7 @@
       </nav>
       <a
         class={[
-          U.buttonClass("primary", "lg"),
+          buttonClass("primary", "lg"),
           "max-sm:order-first max-sm:w-full",
         ]}
         href="/guide/"

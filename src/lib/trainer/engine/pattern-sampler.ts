@@ -10,7 +10,7 @@ import {
 import type { Arena, PatternBounds, PatternId, Rng, TargetFrame } from "./core";
 import { createPathSampler, isPathPattern } from "./paths";
 import { createHardTurns, createRandomWalker, createSwarm } from "./walkers";
-import type { Walker } from "./walkers";
+import type { SwarmInput, Walker } from "./walkers";
 
 export interface PatternParams {
   radiusPx: number;
@@ -21,157 +21,237 @@ export interface PatternParams {
   rng: Rng;
 }
 
-type Bounds = PatternBounds & { diag: number };
+type BoundsWithDiagonal = PatternBounds & { readonly diagonal: number };
 
-interface StepInput {
-  t: number;
-  r: number;
+interface StepContext {
+  travelPx: number;
+  radiusPx: number;
+  jumpIndex: number;
   params: PatternParams;
 }
 
-type StepFn = (frames: TargetFrame[], b: Bounds, input: StepInput) => number;
+type StepFn = (
+  frames: TargetFrame[],
+  bounds: BoundsWithDiagonal,
+  context: StepContext
+) => number;
 
-const scaled = () => {
-  let size = -1;
-  let off = 0;
+const createScaledTravel = () => {
+  let previousSpan = -1;
+  let offsetPx = 0;
 
-  return (t: number, s: number) => {
-    if (size < 0) {
-      size = s;
+  return (travelPx: number, span: number) => {
+    if (previousSpan < 0) {
+      previousSpan = span;
 
-      return t;
+      return travelPx;
     }
 
-    if (s !== size) {
-      off = size > 0 && s > 0 ? ((t + off) / size) * s - t : 0;
-      size = s;
+    if (span !== previousSpan) {
+      offsetPx =
+        previousSpan > 0 && span > 0
+          ? ((travelPx + offsetPx) / previousSpan) * span - travelPx
+          : 0;
+      previousSpan = span;
     }
 
-    return t + off;
+    return travelPx + offsetPx;
   };
 };
 
-const bounceStep = (rx: number, ry: number, ox: number, oy: number): StepFn => {
-  const tx = scaled();
-  const ty = scaled();
+const createBounceStep = (
+  rateX: number,
+  rateY: number,
+  phaseX: number,
+  phaseY: number
+): StepFn => {
+  const scaleX = createScaledTravel();
+  const scaleY = createScaledTravel();
 
-  return (f, b, { t, r }) =>
+  return (frames, bounds, { travelPx, radiusPx }) =>
     putPoint(
-      f,
-      b.left + pingPong(tx(t * rx, b.width) + b.width * ox, b.width),
-      b.top + pingPong(ty(t * ry, b.height) + b.height * oy, b.height),
-      r
+      frames,
+      bounds.left +
+        pingPong(
+          scaleX(travelPx * rateX, bounds.width) + bounds.width * phaseX,
+          bounds.width
+        ),
+      bounds.top +
+        pingPong(
+          scaleY(travelPx * rateY, bounds.height) + bounds.height * phaseY,
+          bounds.height
+        ),
+      radiusPx
     );
 };
 
-const walkerStep = (make: typeof createRandomWalker): StepFn => {
-  let w: Walker | null = null;
+const createWalkerStep = (createWalker: typeof createRandomWalker): StepFn => {
+  let walker: Walker | null = null;
 
-  return (f, b, { t, r, params }) => {
-    const d = Math.max(0, t);
+  return (frames, bounds, { travelPx, radiusPx, params }) => {
+    const distance = Math.max(0, travelPx);
 
-    if (w?.seed !== params.rng.seed || d < w.lastTravelPx) {
-      w = make(params.rng, d, b);
+    if (walker?.seed !== params.rng.seed || distance < walker.lastTravelPx) {
+      walker = createWalker(params.rng, distance, bounds);
     }
 
-    const { x, y } = w.advance(d, b);
+    const { x, y } = walker.advance(distance, bounds);
 
-    return putPoint(f, x, y, r);
+    return putPoint(frames, x, y, radiusPx);
   };
 };
 
-const sweepStep =
-  (st: ReturnType<typeof scaled>, rightToLeft: boolean): StepFn =>
-  (f, b, { t, r }) => {
-    const p = pingPong(st(t, b.diag), b.diag) / b.diag;
+const createSweepStep = (rightToLeft: boolean): StepFn => {
+  const scale = createScaledTravel();
+
+  return (frames, bounds, { travelPx, radiusPx }) => {
+    const progress =
+      pingPong(scale(travelPx, bounds.diagonal), bounds.diagonal) /
+      bounds.diagonal;
 
     return putPoint(
-      f,
-      rightToLeft ? b.right - b.width * p : b.left + b.width * p,
-      b.top + b.height * p,
-      r
+      frames,
+      rightToLeft
+        ? bounds.right - bounds.width * progress
+        : bounds.left + bounds.width * progress,
+      bounds.top + bounds.height * progress,
+      radiusPx
     );
   };
-
-const BH = Math.hypot(0.93, 0.67);
-const DH = Math.hypot(0.72, 1);
-
-const factories = {
-  bounce: () => bounceStep(0.93 / BH, 0.67 / BH, 0.18, 0.41),
-  circle:
-    (st: ReturnType<typeof scaled>): StepFn =>
-    (f, b, { t, r }) => {
-      const rad = Math.min(b.radiusX, b.radiusY);
-      const ar = Math.max(1, rad);
-      const a = st(t, ar) / ar;
-
-      return putPoint(
-        f,
-        b.centerX + Math.cos(a) * rad,
-        b.centerY + Math.sin(a) * rad,
-        r
-      );
-    },
-  diagonal: () => bounceStep(0.72 / DH, 1 / DH, 0, 0),
-  directionChange: () => walkerStep(createHardTurns),
-  downLeftSweep: (st: ReturnType<typeof scaled>) => sweepStep(st, true),
-  downRightSweep: (st: ReturnType<typeof scaled>) => sweepStep(st, false),
-  horizontalSweep:
-    (st: ReturnType<typeof scaled>): StepFn =>
-    (f, b, { t, r }) =>
-      putPoint(f, b.left + pingPong(st(t, b.width), b.width), b.centerY, r),
-  multipleObjectTracking: (): StepFn => {
-    let swarm: ReturnType<typeof createSwarm> | null = null;
-    const swarmInput = { distractorCount: 0, targetCount: 1, travelPx: 0 };
-
-    return (f, b, { t, r, params }) => {
-      if (swarm?.seed !== params.rng.seed || t < swarm.lastTravelPx) {
-        swarm = createSwarm(params.rng.seed, t);
-      }
-
-      swarmInput.travelPx = t;
-      swarmInput.targetCount = params.targetCount;
-      swarmInput.distractorCount = params.distractorCount;
-
-      return swarm.sample(f, b, swarmInput, r);
-    };
-  },
-  randomWalk: () => walkerStep(createRandomWalker),
-  teleport:
-    (st: ReturnType<typeof scaled>, setJump: (i: number) => void): StepFn =>
-    (f, b, { t, r, params }) => {
-      const jp = clamp(Math.min(b.width, b.height) * 0.55, 420, 820);
-      const jt = st(t, jp);
-      const idx = Math.floor(jt / jp);
-      setJump(idx);
-
-      const n = putPoint(
-        f,
-        params.rng.rangeAt(idx * 2, b.left, b.right),
-        params.rng.rangeAt(idx * 2 + 1, b.top, b.bottom),
-        r
-      );
-
-      if ((jt - idx * jp) / jp < 0.08) {
-        itemAt(f, 0).alpha = 0.35;
-      }
-
-      return n;
-    },
-  verticalSweep:
-    (st: ReturnType<typeof scaled>): StepFn =>
-    (f, b, { t, r }) =>
-      putPoint(f, b.centerX, b.top + pingPong(st(t, b.height), b.height), r),
 };
 
-const makeStep = (id: PatternId, setJump: (i: number) => void): StepFn => {
-  if (isPathPattern(id)) {
-    const run = createPathSampler(id);
+const createTeleportStep = (): StepFn => {
+  const scale = createScaledTravel();
+  let cachedJump = Number.NaN;
+  let cachedBounds: BoundsWithDiagonal | null = null;
+  let cachedRng: Rng | null = null;
+  let cachedX = 0;
+  let cachedY = 0;
 
-    return (f, b, { t, r }) => run(f, b, t, r);
+  return (frames, bounds, context) => {
+    const { travelPx, radiusPx, params } = context;
+
+    const jumpPeriodPx = clamp(
+      Math.min(bounds.width, bounds.height) * 0.55,
+      420,
+      820
+    );
+
+    const scaledTravel = scale(travelPx, jumpPeriodPx);
+    const jumpIndex = Math.floor(scaledTravel / jumpPeriodPx);
+    context.jumpIndex = jumpIndex;
+
+    if (
+      jumpIndex !== cachedJump ||
+      bounds !== cachedBounds ||
+      params.rng !== cachedRng
+    ) {
+      cachedX = params.rng.rangeAt(jumpIndex * 2, bounds.left, bounds.right);
+      cachedY = params.rng.rangeAt(
+        jumpIndex * 2 + 1,
+        bounds.top,
+        bounds.bottom
+      );
+      cachedJump = jumpIndex;
+      cachedBounds = bounds;
+      cachedRng = params.rng;
+    }
+
+    const count = putPoint(frames, cachedX, cachedY, radiusPx);
+
+    if ((scaledTravel - jumpIndex * jumpPeriodPx) / jumpPeriodPx < 0.08) {
+      itemAt(frames, 0).alpha = 0.35;
+    }
+
+    return count;
+  };
+};
+
+const createSwarmStep = (): StepFn => {
+  let swarm: ReturnType<typeof createSwarm> | null = null;
+
+  const swarmInput: SwarmInput = {
+    distractorCount: 0,
+    targetCount: 1,
+    travelPx: 0,
+  };
+
+  return (frames, bounds, { travelPx, radiusPx, params }) => {
+    if (swarm?.seed !== params.rng.seed || travelPx < swarm.lastTravelPx) {
+      swarm = createSwarm(params.rng.seed, travelPx);
+    }
+
+    swarmInput.travelPx = travelPx;
+    swarmInput.targetCount = params.targetCount;
+    swarmInput.distractorCount = params.distractorCount;
+
+    return swarm.sample(frames, bounds, swarmInput, radiusPx);
+  };
+};
+
+const BOUNCE_NORM = Math.hypot(0.93, 0.67);
+const DIAGONAL_NORM = Math.hypot(0.72, 1);
+
+const patternFactories = {
+  bounce: () =>
+    createBounceStep(0.93 / BOUNCE_NORM, 0.67 / BOUNCE_NORM, 0.18, 0.41),
+  circle: (): StepFn => {
+    const scale = createScaledTravel();
+
+    return (frames, bounds, { travelPx, radiusPx }) => {
+      const orbitRadius = Math.min(bounds.radiusX, bounds.radiusY);
+      const arcRadius = Math.max(1, orbitRadius);
+      const angle = scale(travelPx, arcRadius) / arcRadius;
+
+      return putPoint(
+        frames,
+        bounds.centerX + Math.cos(angle) * orbitRadius,
+        bounds.centerY + Math.sin(angle) * orbitRadius,
+        radiusPx
+      );
+    };
+  },
+  diagonal: () =>
+    createBounceStep(0.72 / DIAGONAL_NORM, 1 / DIAGONAL_NORM, 0, 0),
+  directionChange: () => createWalkerStep(createHardTurns),
+  downLeftSweep: () => createSweepStep(true),
+  downRightSweep: () => createSweepStep(false),
+  horizontalSweep: (): StepFn => {
+    const scale = createScaledTravel();
+
+    return (frames, bounds, { travelPx, radiusPx }) =>
+      putPoint(
+        frames,
+        bounds.left + pingPong(scale(travelPx, bounds.width), bounds.width),
+        bounds.centerY,
+        radiusPx
+      );
+  },
+  multipleObjectTracking: createSwarmStep,
+  randomWalk: () => createWalkerStep(createRandomWalker),
+  teleport: createTeleportStep,
+  verticalSweep: (): StepFn => {
+    const scale = createScaledTravel();
+
+    return (frames, bounds, { travelPx, radiusPx }) =>
+      putPoint(
+        frames,
+        bounds.centerX,
+        bounds.top + pingPong(scale(travelPx, bounds.height), bounds.height),
+        radiusPx
+      );
+  },
+};
+
+const createStep = (id: PatternId): StepFn => {
+  if (isPathPattern(id)) {
+    const samplePath = createPathSampler(id);
+
+    return (frames, bounds, { travelPx, radiusPx }) =>
+      samplePath(frames, bounds, travelPx, radiusPx);
   }
 
-  return factories[id](scaled(), setJump);
+  return patternFactories[id]();
 };
 
 const EMPTY_PARAMS: PatternParams = {
@@ -183,18 +263,30 @@ const EMPTY_PARAMS: PatternParams = {
   travelPx: 0,
 };
 
-const NOOP: StepFn = () => 0;
+const NOOP_STEP: StepFn = () => 0;
+
+interface CachedBounds {
+  readonly width: number;
+  readonly height: number;
+  readonly marginPx: number;
+  readonly bounds: BoundsWithDiagonal;
+}
 
 export class PatternSampler {
   jumpIndex = 0;
-  #id: PatternId | null = null;
-  #fn: StepFn = NOOP;
-  #bc: { w: number; h: number; m: number; b: Bounds } | null = null;
-  readonly #in: StepInput = { params: EMPTY_PARAMS, r: 1, t: 0 };
+  #patternId: PatternId | null = null;
+  #step: StepFn = NOOP_STEP;
+  #boundsCache: CachedBounds | null = null;
+  readonly #context: StepContext = {
+    jumpIndex: 0,
+    params: EMPTY_PARAMS,
+    radiusPx: 1,
+    travelPx: 0,
+  };
 
   reset() {
     this.jumpIndex = 0;
-    this.#id = null;
+    this.#patternId = null;
   }
 
   sample(
@@ -203,46 +295,60 @@ export class PatternSampler {
     arena: Arena,
     params: PatternParams
   ): number {
-    if (id !== this.#id) {
+    if (id !== this.#patternId) {
       this.jumpIndex = 0;
-      this.#id = id;
-      this.#fn = makeStep(id, (idx) => {
-        this.jumpIndex = idx;
-      });
+      this.#patternId = id;
+      this.#step = createStep(id);
     }
 
-    const r = Number.isFinite(params.radiusPx)
+    const radiusPx = Number.isFinite(params.radiusPx)
       ? Math.max(1, params.radiusPx)
       : 1;
 
-    this.#in.t = Number.isFinite(params.travelPx) ? params.travelPx : 0;
-    this.#in.r = r;
-    this.#in.params = params;
+    this.#context.travelPx = Number.isFinite(params.travelPx)
+      ? params.travelPx
+      : 0;
+    this.#context.radiusPx = radiusPx;
+    this.#context.jumpIndex = this.jumpIndex;
+    this.#context.params = params;
 
-    return this.#fn(
+    const count = this.#step(
       frames,
-      this.#bounds(arena, r, params.pathMarginPx),
-      this.#in
+      this.#resolveBounds(arena, radiusPx, params.pathMarginPx),
+      this.#context
     );
+
+    this.jumpIndex = this.#context.jumpIndex;
+
+    return count;
   }
 
-  #bounds(arena: Arena, r: number, margin: number) {
-    const m = resolvePathMargin(r, margin);
-    const c = this.#bc;
+  #resolveBounds(arena: Arena, radiusPx: number, marginPx: number) {
+    const resolvedMargin = resolvePathMargin(radiusPx, marginPx);
+    const cached = this.#boundsCache;
 
-    if (c?.w === arena.width && c.h === arena.height && c.m === m) {
-      return c.b;
+    if (
+      cached?.width === arena.width &&
+      cached.height === arena.height &&
+      cached.marginPx === resolvedMargin
+    ) {
+      return cached.bounds;
     }
 
-    const base = resolvePatternBounds(arena, r, margin);
+    const base = resolvePatternBounds(arena, radiusPx, marginPx);
 
-    const b = {
+    const bounds: BoundsWithDiagonal = {
       ...base,
-      diag: Math.max(1, Math.hypot(base.width, base.height)),
+      diagonal: Math.max(1, Math.hypot(base.width, base.height)),
     };
 
-    this.#bc = { b, h: arena.height, m, w: arena.width };
+    this.#boundsCache = {
+      bounds,
+      height: arena.height,
+      marginPx: resolvedMargin,
+      width: arena.width,
+    };
 
-    return b;
+    return bounds;
   }
 }

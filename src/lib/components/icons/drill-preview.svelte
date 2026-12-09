@@ -1,11 +1,30 @@
+<script lang="ts" module>
+  let sharedObserver: IntersectionObserver | null = null;
+
+  const observeVisibility = (node: SVGSVGElement) => {
+    sharedObserver ??= new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        entry.target.toggleAttribute("data-playing", entry.isIntersecting);
+      }
+    });
+
+    sharedObserver.observe(node);
+
+    return () => {
+      sharedObserver?.unobserve(node);
+    };
+  };
+</script>
+
 <script lang="ts">
+  import { TAU } from "$lib/trainer/engine/core";
   import { patternGlyphs } from "$lib/trainer/glyphs/pattern-glyphs";
   import { isPursuitPattern } from "$lib/trainer/settings/settings";
   import type { DrillId } from "$lib/trainer/settings/settings";
   import type { Attachment } from "svelte/attachments";
   import type { ClassValue } from "svelte/elements";
 
-  import { setStyle } from "../ui/styles";
+  import { setStyle } from "../ui/browser";
 
   let {
     drillId,
@@ -30,7 +49,7 @@
       : FIGURE_EIGHT
   );
 
-  let bg = $derived.by(() => {
+  let backgroundClass = $derived.by(() => {
     if (drillId === "lilacChaser") {
       return "bg-lilac-stage";
     }
@@ -39,59 +58,41 @@
   });
 
   const jumps = [
-    [8, 7, 0],
-    [24, 16, -2.4],
-    [10, 17.5, -1.6],
-    [23.5, 7, -0.8],
+    { delay: 0, x: 8, y: 7 },
+    { delay: -2.4, x: 24, y: 16 },
+    { delay: -1.6, x: 10, y: 17.5 },
+    { delay: -0.8, x: 23.5, y: 7 },
   ] as const;
 
   const swarm = [
-    [patternGlyphs.clover, 11, -2, false],
-    [patternGlyphs.lissajous, 13, -7, false],
-    [patternGlyphs.ellipse, 8, -5, true],
-    [patternGlyphs.wave, 7, -1, false],
-    [patternGlyphs.diamondLoop, 10, -4, true],
-    [patternGlyphs.hourglass, 12, -9, false],
+    { delay: -2, duration: 11, path: patternGlyphs.clover, reverse: false },
+    { delay: -7, duration: 13, path: patternGlyphs.lissajous, reverse: false },
+    { delay: -5, duration: 8, path: patternGlyphs.ellipse, reverse: true },
+    { delay: -1, duration: 7, path: patternGlyphs.wave, reverse: false },
+    { delay: -4, duration: 10, path: patternGlyphs.diamondLoop, reverse: true },
+    { delay: -9, duration: 12, path: patternGlyphs.hourglass, reverse: false },
   ] as const;
 
-  const lilacDots = Array.from({ length: 12 }, (_, i) => {
-    const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+  const lilacDots = Array.from({ length: 12 }, (_, index) => {
+    const angle = (index / 12) * TAU - Math.PI / 2;
 
-    return [
-      Math.round((16 + Math.cos(a) * 7.5) * 100) / 100,
-      Math.round((12 + Math.sin(a) * 7.5) * 100) / 100,
-      i ? `${(-1.2 + i * 0.1).toFixed(1)}s` : undefined,
-      i,
-    ] as const;
+    return {
+      cx: Math.round((16 + Math.cos(angle) * 7.5) * 100) / 100,
+      cy: Math.round((12 + Math.sin(angle) * 7.5) * 100) / 100,
+      delay: index ? `${(-1.2 + index * 0.1).toFixed(1)}s` : undefined,
+      index,
+    };
   });
 
-  const playWhenVisible: Attachment<SVGSVGElement> = (node) => {
-    const observer =
-      playing === undefined
-        ? new IntersectionObserver(([entry]) => {
-            node.toggleAttribute(
-              "data-playing",
-              entry?.isIntersecting === true
-            );
-          })
-        : null;
-
-    if (observer) {
-      observer.observe(node);
-    } else {
-      node.toggleAttribute("data-playing", playing === true);
-    }
-
-    return () => {
-      observer?.disconnect();
-    };
-  };
+  const playWhenVisible: Attachment<SVGSVGElement> = (node) =>
+    playing === undefined ? observeVisibility(node) : undefined;
 </script>
 
 <svg
-  class={["preview text-foreground", bg, className]}
+  class={["preview text-foreground", backgroundClass, className]}
   {@attach playWhenVisible}
   aria-hidden="true"
+  data-playing={playing === true ? "" : undefined}
   fill="none"
   viewBox="0 0 32 24"
 >
@@ -106,31 +107,34 @@
     />
     <circle
       class="mover fill-target"
-      {@attach setStyle({ offsetPath: `path("${route}")` })}
+      {@attach setStyle({ "offset-path": `path("${route}")` })}
       r="1.5"
     />
   {:else if drillId === "reactionTime"}
-    {#each jumps as [x, y, delay] (x)}
-      <g class="jump" {@attach setStyle({ animationDelay: `${delay}s` })}>
+    {#each jumps as jump (jump.x)}
+      <g
+        class="jump"
+        {@attach setStyle({ "animation-delay": `${jump.delay}s` })}
+      >
         <circle
           class="ripple stroke-target"
-          cx={x}
-          cy={y}
+          cx={jump.x}
+          cy={jump.y}
           r="1.6"
           stroke-width="0.3"
         />
-        <circle class="fill-target" cx={x} cy={y} r="1.6" />
+        <circle class="fill-target" cx={jump.x} cy={jump.y} r="1.6" />
       </g>
     {/each}
   {:else if drillId === "mot"}
-    {#each swarm as [path, dur, delay, rev] (path)}
+    {#each swarm as distractor (distractor.path)}
       <circle
         class="distractor"
         {@attach setStyle({
-          animationDelay: `${delay}s`,
-          animationDirection: rev ? "reverse" : undefined,
-          animationDuration: `${dur}s`,
-          offsetPath: `path("${path}")`,
+          "animation-delay": `${distractor.delay}s`,
+          "animation-direction": distractor.reverse ? "reverse" : undefined,
+          "animation-duration": `${distractor.duration}s`,
+          "offset-path": `path("${distractor.path}")`,
         })}
         r="1.35"
       />
@@ -138,24 +142,24 @@
     <g class="lead">
       <circle
         class="fill-target"
-        {@attach setStyle({ offsetPath: `path("${FIGURE_EIGHT}")` })}
+        {@attach setStyle({ "offset-path": `path("${FIGURE_EIGHT}")` })}
         r="1.5"
       />
       <circle
         class="stroke-target"
-        {@attach setStyle({ offsetPath: `path("${FIGURE_EIGHT}")` })}
+        {@attach setStyle({ "offset-path": `path("${FIGURE_EIGHT}")` })}
         r="2.7"
         stroke-opacity="0.55"
         stroke-width="0.25"
       />
     </g>
   {:else}
-    {#each lilacDots as [cx, cy, delay, i] (i)}
+    {#each lilacDots as dot (dot.index)}
       <circle
         class="lilac"
-        {@attach setStyle({ animationDelay: delay })}
-        {cx}
-        {cy}
+        {@attach setStyle({ "animation-delay": dot.delay })}
+        cx={dot.cx}
+        cy={dot.cy}
         fill="#ff00fe"
         r="1.25"
       />
