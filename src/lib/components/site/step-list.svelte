@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { t } from "$lib/i18n/translate";
+  import { t } from "$lib/i18n/i18n.svelte";
 
   let { steps }: { steps: readonly string[] } = $props();
 </script>

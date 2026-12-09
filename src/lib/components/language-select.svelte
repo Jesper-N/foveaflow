@@ -1,14 +1,16 @@
 <script lang="ts">
-  import { isAppLocale, languageOptions } from "$lib/i18n/locales";
-  import { languageState } from "$lib/i18n/state.svelte";
-  import { t } from "$lib/i18n/translate";
+  import {
+    isAppLocale,
+    languageOptions,
+    languageState,
+    t,
+  } from "$lib/i18n/i18n.svelte";
   import { LanguagesIcon } from "@lucide/svelte";
   import { onMount } from "svelte";
 
   import Select from "./ui/select.svelte";
 
-  let { compact = false, tip = false }: { compact?: boolean; tip?: boolean } =
-    $props();
+  let { compact = false }: { compact?: boolean } = $props();
 
   onMount(() => {
     void languageState.init();
@@ -16,19 +18,18 @@
 
   const groups = [
     {
-      options: languageOptions.map((option) => ({
+      options: languageOptions.map((o) => ({
         label:
-          option.nativeLabel === option.label
-            ? option.nativeLabel
-            : `${option.nativeLabel} (${option.label})`,
-        value: option.locale,
+          o.nativeLabel === o.label
+            ? o.nativeLabel
+            : `${o.nativeLabel} (${o.label})`,
+        value: o.locale,
       })),
     },
   ];
 </script>
 
 <Select
-  appearance={compact ? "ghost" : "field"}
   {compact}
   {groups}
   hideLabel={compact}
@@ -38,18 +39,18 @@
       languageState.set(value);
     }
   }}
-  tip={tip ? t("Language") : undefined}
+  tip={compact ? t("Language") : undefined}
   value={languageState.locale}
 >
   {#snippet trigger()}
     {#if compact}
       <LanguagesIcon class="size-4" aria-hidden="true" />
-      <span class="text-sm uppercase max-sm:hidden"
-        >{languageState.locale.split("-")[0]}</span
-      >
+      <span class="text-sm uppercase max-sm:hidden">
+        {languageState.locale.split("-")[0]}
+      </span>
     {:else}
       <span class="truncate">
-        {languageOptions.find(({ locale }) => locale === languageState.locale)
+        {languageOptions.find((o) => o.locale === languageState.locale)
           ?.nativeLabel}
       </span>
     {/if}

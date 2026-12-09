@@ -5,8 +5,8 @@
 <h1 align="center">FoveaFlow</h1>
 
 <p align="center">
-  Drills for visual tracking, quick refocus, focus under distraction and peripheral awareness.<br />
-  Free, no account, settings stay in your browser.
+  Browser drills for visual tracking, quick refocus, peripheral awareness, and focus under distraction.<br />
+  Free, no account or install. Settings stay in your browser.
 </p>
 
 <p align="center">
@@ -18,7 +18,7 @@
 <br />
 
 <a href="https://foveaflow.com/">
-  <img src="public/metadata/og-v3.jpg" width="100%" alt="FoveaFlow: train your eyes in the browser" />
+  <img src="public/metadata/og-v3.jpg" width="100%" alt="FoveaFlow in the browser with its top controls open over a white tracking target" />
 </a>
 
 ## Development
@@ -32,21 +32,21 @@ bun run dev        # http://127.0.0.1:4321
 ```
 
 ```bash
-bun run build      # static site in dist/
-bun run preview    # the build on Wrangler, as in production
-bun run fix        # lint fixes and formatting
-bun run verify     # everything CI runs
+bun run build      # build static site to dist/
+bun run preview    # preview production build on Wrangler
+bun run fix        # run lint fixes and formatting
+bun run verify     # run all CI checks
 ```
 
-Built with [Astro](https://astro.build/), [Svelte 5](https://svelte.dev/), [ui-sdk](https://ui-sdk.dev/) and [Tailwind CSS 4](https://tailwindcss.com/). The drills run on a canvas engine in plain TypeScript.
+Built with [Astro](https://astro.build/), [Svelte 5](https://svelte.dev/), [ui-sdk](https://ui-sdk.dev/), and [Tailwind CSS 4](https://tailwindcss.com/). Drills run on a plain TypeScript canvas engine.
 
 ## Contributing
 
-- Commits run `lint` and pushes run `verify`. `main` deploys to Cloudflare Workers once CI passes.
-- Browser tests need Chromium: `bunx playwright install chromium`. They use port 4323, or `TEST_PORT`.
-- UI text is keyed by its English wording. Add each new string to all 10 dictionaries in `src/lib/i18n/dictionaries/`.
-- A snapshot locks every motion path. When one should change, run `bun test tests/unit --update-snapshots`.
-- Tokens, components and motion follow [`docs/design/system.md`](docs/design/system.md).
+- Commits run `lint`; pushes run `verify`. Merging to `main` deploys to Cloudflare Workers once CI passes.
+- Browser tests require Chromium (`bunx playwright install chromium`) and run on port `4323` (override with `TEST_PORT`).
+- UI copy uses English strings at call sites (`t("...")`) and positional JSON arrays across the 10 dictionaries in `src/lib/i18n/dictionaries/` aligned by index with `en.json` (checked by `bun run check:i18n`).
+- Motion paths are snapshot-tested. When a path changes intentionally, run `bun test tests/unit --update-snapshots`.
+- Tokens, components, and motion follow [`docs/design/system.md`](docs/design/system.md).
 
 <br />
 

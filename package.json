@@ -14,7 +14,7 @@
     "test": "bun run test:unit && bun run test:browser",
     "test:unit": "bun test tests/unit",
     "test:browser": "bun run build && playwright test",
-    "audit": "bun audit --ignore=GHSA-vfj7-8cjw-p6xm --ignore=GHSA-ch52-4w7c-c8xp --ignore=GHSA-gcqx-w48m-w2h4",
+    "audit": "bun audit",
     "verify": "bun run lint && bun run check && bun run check:i18n && bun run tailwind:diagnostics && bun run test && bun run audit",
     "prepare": "git config core.hooksPath .githooks",
     "tailwind:diagnostics": "bun scripts/tailwind-canonical-classes.ts",

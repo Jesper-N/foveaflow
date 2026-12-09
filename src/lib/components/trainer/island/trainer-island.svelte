@@ -1,8 +1,10 @@
 <script lang="ts">
   import LanguageSelect from "$lib/components/language-select.svelte";
-  import { getDrillGuide } from "$lib/content/drill-guides";
-  import { t } from "$lib/i18n/translate";
-  import { cue } from "$lib/sound/sound.svelte";
+  import { getDrillGuide } from "$lib/content/content";
+  import { t } from "$lib/i18n/i18n.svelte";
+  import { cuePanel, onPick } from "$lib/sound/sound.svelte";
+  import { drills, isPursuitPattern } from "$lib/trainer/settings/settings";
+  import type { RangedSetting } from "$lib/trainer/settings/settings";
   import {
     ArrowLeftRightIcon,
     BookOpenIcon,
@@ -11,53 +13,75 @@
     SlidersHorizontalIcon,
   } from "@lucide/svelte";
   import { Button } from "@ui-sdk/svelte/button";
+  import {
+    SegmentedControl,
+    SegmentedControlIndicator,
+    SegmentedControlItem,
+  } from "@ui-sdk/svelte/segmented-control";
+  import { untrack } from "svelte";
   import type { Attachment } from "svelte/attachments";
+  import type { ClassValue } from "svelte/elements";
   import { on } from "svelte/events";
 
+  import DrillIcon from "../../icons/drill-icon.svelte";
   import DrillPreview from "../../icons/drill-preview.svelte";
-  import IconButton from "../../ui/icon-button.svelte";
+  import PatternGlyph from "../../icons/pattern-glyph.svelte";
+  import { setTravelDirection } from "../../ui/motion";
+  import Select from "../../ui/select.svelte";
+  import Slider from "../../ui/slider.svelte";
+  import { buttonClass, segmentThumb } from "../../ui/styles";
+  import type { ButtonVariant } from "../../ui/styles";
   import TooltipGroup from "../../ui/tooltip-group.svelte";
-  import { getTrainer } from "../trainer-context";
-  import IslandAdjustments from "./island-adjustments.svelte";
-  import IslandDrillTabs from "./island-drill-tabs.svelte";
-  import IslandSelects from "./island-selects.svelte";
+  import LilacColorSwatches from "../controls/lilac-color-swatches.svelte";
+  import { getTrainer, patternGroups } from "../trainer.svelte";
 
   const HOVER_INTENT_MS = 30;
   const COLLAPSE_DELAY_MS = 220;
   const INTRO_MS = 3000;
 
-  const POPUP_SELECTOR =
-    "[data-slot='select-content'], [data-slot='popover-content'], [data-slot='tooltip-content']";
+  const POPUP_SEL =
+    "[data-slot='select-content'],[data-slot='popover-content'],[data-slot='tooltip-content']";
 
   const trainer = getTrainer();
-
+  const drillIds: readonly string[] = drills.map((d) => d.id);
   let island: HTMLElement | undefined;
+  let drillTrack: HTMLElement | undefined;
   let expandTimer: number | undefined;
   let collapseTimer: number | undefined;
   let introFrame = 0;
   let openedByKeyboard = false;
-  let lastPointerType = "mouse";
-
+  let lastPointer = "mouse";
   let expanded = $derived(trainer.islandExpanded);
 
-  const isBusy = () =>
-    island !== undefined &&
-    (island.querySelector("[data-open]") !== null ||
-      island.matches(":has(:focus-visible)"));
+  let pauseBtn = $derived(
+    trainer.motionPaused
+      ? {
+          icon: PlayIcon,
+          iconClass: "translate-x-px fill-current stroke-0",
+          label: t("Resume motion"),
+        }
+      : {
+          icon: PauseIcon,
+          iconClass: "fill-current stroke-0",
+          label: t("Pause motion"),
+        }
+  );
 
-  /** A dialog that opens plays its own sound, so the island stays quiet under it. */
+  let dirBtn = $derived(
+    trainer.settings.motionDirection === 1
+      ? { active: "", label: t("Reverse direction") }
+      : {
+          active: "bg-fill-hover text-foreground",
+          label: t("Forward direction"),
+        }
+  );
+
+  const isBusy = () =>
+    island?.matches(":has([data-open],:focus-visible)") === true;
+
   const setExpanded = (next: boolean, quiet = false) => {
-    if (
-      trainer.islandExpanded !== next &&
-      !quiet &&
-      !trainer.controlsOpen &&
-      !trainer.guideOpen
-    ) {
-      if (next) {
-        cue("open", { emphasis: "subtle" });
-      } else {
-        cue("close", { emphasis: "subtle" });
-      }
+    if (trainer.islandExpanded !== next && !quiet && trainer.panel === "none") {
+      cuePanel(next);
     }
 
     trainer.islandExpanded = next;
@@ -84,77 +108,65 @@
     }, COLLAPSE_DELAY_MS);
   };
 
-  const handlePointerEnter = (event: PointerEvent) => {
-    if (event.pointerType === "touch") {
-      return;
-    }
-
-    window.clearTimeout(collapseTimer);
-    expandTimer = window.setTimeout(() => {
-      expand();
-    }, HOVER_INTENT_MS);
-  };
-
-  const handlePointerLeave = (event: PointerEvent) => {
-    if (event.pointerType !== "touch" && lastPointerType !== "touch") {
-      scheduleCollapse();
-    }
-  };
-
-  const handleFocusIn = (event: FocusEvent) => {
-    if (
-      event.target instanceof Element &&
-      event.target.matches(":focus-visible")
-    ) {
-      openedByKeyboard = true;
-      expand();
-    }
-  };
-
-  const handleFocusOut = (event: FocusEvent) => {
-    if (
-      openedByKeyboard &&
-      event.relatedTarget instanceof Element &&
-      island?.contains(event.relatedTarget) !== true
-    ) {
-      openedByKeyboard = false;
-      scheduleCollapse();
-    }
-  };
-
-  const handleKeydown = (event: KeyboardEvent) => {
-    if (event.key === "Escape" && expanded && !isBusy()) {
-      collapse();
-    }
-  };
-
   const islandEvents: Attachment<HTMLElement> = (node) => {
     island = node;
     introFrame = requestAnimationFrame(() => {
       introFrame = requestAnimationFrame(() => {
-        expand(true);
-        collapseTimer = window.setTimeout(() => {
-          scheduleCollapse(true);
-        }, INTRO_MS);
+        untrack(() => {
+          expand(true);
+          collapseTimer = window.setTimeout(() => {
+            scheduleCollapse(true);
+          }, INTRO_MS);
+        });
       });
     });
 
     const stops = [
-      on(node, "focusin", handleFocusIn),
-      on(node, "focusout", handleFocusOut),
-      on(node, "keydown", handleKeydown),
-      on(node, "pointerenter", handlePointerEnter),
-      on(node, "pointerleave", handlePointerLeave),
+      on(node, "pointerenter", (e) => {
+        if (e.pointerType !== "touch") {
+          window.clearTimeout(collapseTimer);
+          expandTimer = window.setTimeout(() => {
+            expand();
+          }, HOVER_INTENT_MS);
+        }
+      }),
+      on(node, "pointerleave", (e) => {
+        if (e.pointerType !== "touch" && lastPointer !== "touch") {
+          scheduleCollapse();
+        }
+      }),
+      on(node, "focusin", (e) => {
+        if (e.target instanceof Element && e.target.matches(":focus-visible")) {
+          openedByKeyboard = true;
+          expand();
+        }
+      }),
+      on(node, "focusout", (e) => {
+        if (
+          openedByKeyboard &&
+          e.relatedTarget instanceof Element &&
+          !node.contains(e.relatedTarget)
+        ) {
+          openedByKeyboard = false;
+          scheduleCollapse();
+        }
+      }),
+      on(node, "keydown", (e) => {
+        if (e.key === "Escape" && expanded && !isBusy()) {
+          collapse();
+        }
+      }),
     ];
 
     return () => {
-      for (const stop of stops) {
-        stop();
-      }
-
+      island = undefined;
       cancelAnimationFrame(introFrame);
       window.clearTimeout(expandTimer);
       window.clearTimeout(collapseTimer);
+
+      for (const stop of stops) {
+        stop();
+      }
     };
   };
 
@@ -166,33 +178,79 @@
     });
 
     observer.observe(panel);
+    notch?.style.setProperty("--open-height", `${panel.offsetHeight}px`);
 
     return () => {
       observer.disconnect();
     };
   };
 
-  const handleDocumentPointerDown = (event: PointerEvent) => {
-    lastPointerType = event.pointerType;
+  const pickDrill = onPick(
+    drillIds,
+    () => trainer.settings.drillId,
+    trainer.selectDrill
+  );
+</script>
+
+{#snippet hudSlider(setting: RangedSetting, label: string, thumbLabel: string)}
+  <Slider
+    {label}
+    mutedLabel
+    onValueChange={(v) => {
+      trainer.setRanged(setting, v);
+    }}
+    {setting}
+    {thumbLabel}
+    value={trainer.settings[setting]}
+  />
+{/snippet}
+
+{#snippet iconBtn(
+  label: string,
+  onclick: () => void,
+  Icon: typeof BookOpenIcon,
+  extra: {
+    shortcut?: string;
+    variant?: ButtonVariant;
+    class?: ClassValue;
+    iconClass?: ClassValue;
+    controls?: string;
+    describedBy?: string;
+  } = {}
+)}
+  <Button
+    class={[buttonClass(extra.variant ?? "ghost", "icon"), extra.class]}
+    aria-controls={extra.controls}
+    aria-describedby={extra.describedBy}
+    aria-keyshortcuts={extra.shortcut}
+    aria-label={label}
+    data-tip={label}
+    data-tip-key={extra.shortcut}
+    {onclick}
+  >
+    <Icon class={extra.iconClass} aria-hidden="true" />
+  </Button>
+{/snippet}
+
+<svelte:document
+  onpointerdown={(e: PointerEvent) => {
+    lastPointer = e.pointerType;
 
     if (
       expanded &&
-      event.target instanceof Element &&
-      island?.contains(event.target) !== true &&
-      event.target.closest(POPUP_SELECTOR) === null
+      e.target instanceof Element &&
+      island?.contains(e.target) !== true &&
+      e.target.closest(POPUP_SEL) === null
     ) {
-      openedByKeyboard = false;
       collapse();
     }
-  };
-</script>
-
-<svelte:document onpointerdown={handleDocumentPointerDown} />
+  }}
+/>
 
 <div
   id="trainer-controls"
   class="notch-shadow pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center"
-  data-idle={trainer.cursor.hidden && !trainer.motionPaused && !expanded}
+  data-idle={trainer.cursorHidden && !trainer.motionPaused && !expanded}
   data-nosnippet
 >
   <section
@@ -217,7 +275,51 @@
         {@attach measurePanel}
       >
         <div class="flex items-center justify-between gap-3">
-          <IslandDrillTabs />
+          <SegmentedControl
+            class="bg-fill relative flex w-max items-center rounded-full p-0.5"
+            {@attach (node: HTMLElement) => {
+              drillTrack = node;
+            }}
+            aria-label={t("Drill")}
+            data-island-drills
+            onValueChange={(next, details) => {
+              if (typeof next === "string") {
+                setTravelDirection(
+                  drillTrack,
+                  drillIds.indexOf(trainer.settings.drillId),
+                  drillIds.indexOf(next)
+                );
+                pickDrill(next, details);
+              }
+            }}
+            value={trainer.settings.drillId}
+          >
+            <SegmentedControlIndicator
+              class={[
+                segmentThumb,
+                "top-(--segmented-control-indicator-top) right-[calc(100%-var(--segmented-control-indicator-left)-var(--segmented-control-indicator-width))] left-(--segmented-control-indicator-left) h-(--segmented-control-indicator-height)",
+              ]}
+            />
+            {#each drills as drill (drill.id)}
+              <SegmentedControlItem
+                class="group/drill text-muted-foreground hover:text-foreground data-checked:text-foreground relative z-1 flex h-8 cursor-pointer items-center rounded-full px-2.5 text-sm font-medium transition-colors duration-160 ease-out outline-none select-none focus-visible:outline-2 pointer-coarse:h-10"
+                aria-label={t(drill.name)}
+                value={drill.id}
+              >
+                <DrillIcon class="size-4.5 shrink-0" drillId={drill.id} />
+                <span
+                  class="ease-drawer grid grid-cols-[0fr] transition-[grid-template-columns] duration-300 max-sm:hidden sm:group-data-checked/drill:grid-cols-[1fr]"
+                >
+                  <span
+                    class="overflow-hidden ps-0 whitespace-nowrap transition-[padding] duration-300 group-data-checked/drill:ps-2"
+                    aria-hidden="true"
+                  >
+                    {t(drill.name)}
+                  </span>
+                </span>
+              </SegmentedControlItem>
+            {/each}
+          </SegmentedControl>
           <nav aria-label={t("App actions")}>
             <TooltipGroup
               class="flex items-center gap-0.5"
@@ -225,24 +327,23 @@
               offset={10}
               side="bottom"
             >
-              <LanguageSelect compact tip />
-              <IconButton
-                aria-controls="trainer-guide"
-                grouped
-                label={trainer.route ? t("Open guide") : t("About FoveaFlow")}
-                onclick={trainer.openGuide}
-                shortcut="g"
-              >
-                <BookOpenIcon aria-hidden="true" />
-              </IconButton>
-              <IconButton
-                grouped
-                label={t("Open controls")}
-                onclick={trainer.openControls}
-                shortcut="s"
-              >
-                <SlidersHorizontalIcon aria-hidden="true" />
-              </IconButton>
+              <LanguageSelect compact />
+              {@render iconBtn(
+                trainer.route ? t("Open guide") : t("About FoveaFlow"),
+                () => {
+                  trainer.openPanel("guide");
+                },
+                BookOpenIcon,
+                { controls: "trainer-guide", shortcut: "G" }
+              )}
+              {@render iconBtn(
+                t("Open controls"),
+                () => {
+                  trainer.openPanel("controls");
+                },
+                SlidersHorizontalIcon,
+                { shortcut: "S" }
+              )}
             </TooltipGroup>
           </nav>
         </div>
@@ -258,7 +359,23 @@
           />
           <div class="grid min-w-0 gap-3">
             {#if trainer.isPursuit}
-              <IslandSelects />
+              <Select
+                class="min-w-0"
+                controller={trainer.patternSelect}
+                data-hud-select="pattern"
+                groups={patternGroups()}
+                hideLabel
+                label={t("Motion path")}
+                onValueChange={trainer.selectPattern}
+                triggerClass="w-full"
+                value={trainer.settings.patternId}
+              >
+                {#snippet icon(patternId)}
+                  {#if isPursuitPattern(patternId)}
+                    <PatternGlyph class="h-4 w-5.5" {patternId} />
+                  {/if}
+                {/snippet}
+              </Select>
             {:else}
               <p class="text-muted-foreground text-sm text-pretty">
                 {t(getDrillGuide(trainer.settings.drillId).summary)}
@@ -270,7 +387,17 @@
                 !trainer.isLilacChaser && "grid-cols-2",
               ]}
             >
-              <IslandAdjustments />
+              {#if trainer.isLilacChaser}
+                <LilacColorSwatches />
+                {@render hudSlider(
+                  "lilacChaserScale",
+                  t("Scale"),
+                  t("Lilac Chaser scale")
+                )}
+              {:else}
+                {@render hudSlider("baseRadiusPx", t("Size"), t("Target size"))}
+                {@render hudSlider("speed", t("Speed"), t("Target speed"))}
+              {/if}
             </div>
           </div>
           <TooltipGroup
@@ -279,26 +406,18 @@
             offset={10}
             side="bottom"
           >
-            <IconButton
-              class="size-12 rounded-full [&_svg]:size-5"
-              aria-describedby="trainer-motion-status"
-              grouped
-              label={trainer.motionPaused
-                ? t("Resume motion")
-                : t("Pause motion")}
-              onclick={trainer.togglePaused}
-              shortcut="space"
-              variant="primary"
-            >
-              {#if trainer.motionPaused}
-                <PlayIcon
-                  class="translate-x-px fill-current stroke-0"
-                  aria-hidden="true"
-                />
-              {:else}
-                <PauseIcon class="fill-current stroke-0" aria-hidden="true" />
-              {/if}
-            </IconButton>
+            {@render iconBtn(
+              pauseBtn.label,
+              trainer.togglePaused,
+              pauseBtn.icon,
+              {
+                class: "size-12 rounded-full [&_svg]:size-5",
+                describedBy: "trainer-motion-status",
+                iconClass: pauseBtn.iconClass,
+                shortcut: "Space",
+                variant: "primary",
+              }
+            )}
             <div
               class={[
                 "ease-drawer grid transition-[grid-template-rows] duration-300 motion-reduce:transition-none",
@@ -307,23 +426,20 @@
               inert={!trainer.canReverse}
             >
               <div class="min-h-0">
-                <IconButton
-                  class={[
-                    "mt-1 transition-[opacity,scale,visibility] duration-200 ease-out",
-                    !trainer.canReverse &&
-                      "invisible opacity-0 motion-safe:scale-75",
-                    trainer.settings.motionDirection === -1 &&
-                      "bg-fill-hover text-foreground",
-                  ]}
-                  aria-describedby="trainer-motion-status"
-                  grouped
-                  label={trainer.settings.motionDirection === 1
-                    ? t("Reverse direction")
-                    : t("Forward direction")}
-                  onclick={trainer.toggleDirection}
-                >
-                  <ArrowLeftRightIcon aria-hidden="true" />
-                </IconButton>
+                {@render iconBtn(
+                  dirBtn.label,
+                  trainer.toggleDirection,
+                  ArrowLeftRightIcon,
+                  {
+                    class: [
+                      "mt-1 transition-[opacity,scale,visibility] duration-200 ease-out",
+                      !trainer.canReverse &&
+                        "invisible opacity-0 motion-safe:scale-75",
+                      dirBtn.active,
+                    ],
+                    describedBy: "trainer-motion-status",
+                  }
+                )}
               </div>
             </div>
           </TooltipGroup>

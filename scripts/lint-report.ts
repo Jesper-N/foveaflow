@@ -1,51 +1,36 @@
-// Summarizes Oxlint diagnostics by rule and by file, for planning lint cleanups.
-// Exits with Oxlint's status.
 import { $ } from "bun";
 import { z } from "zod";
 
-const reportSchema = z.object({
+const schema = z.object({
   diagnostics: z.array(
-    z.object({
-      code: z.string().optional(),
-      filename: z.string().optional(),
-    })
+    z.object({ code: z.string().optional(), filename: z.string().optional() })
   ),
 });
 
-const countBy = (values: string[]) => {
-  const counts = new Map<string, number>();
+const count = (vals: string[]) => {
+  const m = new Map<string, number>();
 
-  for (const value of values) {
-    counts.set(value, (counts.get(value) ?? 0) + 1);
+  for (const v of vals) {
+    m.set(v, (m.get(v) ?? 0) + 1);
   }
 
-  return [...counts].toSorted((left, right) => right[1] - left[1]);
+  return [...m].toSorted((a, b) => b[1] - a[1]);
 };
 
-const printCounts = (label: string, counts: [string, number][]) => {
-  console.log(`\n${label}`);
-
-  for (const [name, count] of counts) {
-    console.log(`${count}\t${name}`);
-  }
-};
-
-const result = await $`bunx oxlint -f json .`.nothrow().quiet();
-
-const report = reportSchema.parse(JSON.parse(result.stdout.toString()));
-
-const rules = countBy(report.diagnostics.map(({ code }) => code ?? "unknown"));
-
-const files = countBy(
-  report.diagnostics.map(({ filename }) => filename ?? "unknown")
-);
+const res = await $`bunx oxlint -f json .`.nothrow().quiet();
+const { diagnostics } = schema.parse(JSON.parse(res.stdout.toString()));
+const rules = count(diagnostics.map((d) => d.code ?? "unknown"));
+const files = count(diagnostics.map((d) => d.filename ?? "unknown"));
 
 console.log(
-  `exit=${result.exitCode} diagnostics=${report.diagnostics.length} files=${files.length} rules=${rules.length}`
+  `exit=${res.exitCode} diagnostics=${diagnostics.length} files=${files.length} rules=${rules.length}`
 );
 
-printCounts("RULES", rules);
+for (const [label, rows] of [
+  ["RULES", rules],
+  ["FILES", files],
+] as const) {
+  console.log(`\n${label}\n${rows.map(([n, c]) => `${c}\t${n}`).join("\n")}`);
+}
 
-printCounts("FILES", files);
-
-process.exitCode = result.exitCode;
+process.exitCode = res.exitCode;

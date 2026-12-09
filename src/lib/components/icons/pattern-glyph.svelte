@@ -1,13 +1,12 @@
 <script lang="ts">
   import { patternGlyphs } from "$lib/trainer/glyphs/pattern-glyphs";
-  import type { PursuitPatternId } from "$lib/trainer/settings/patterns";
+  import type { PursuitPatternId } from "$lib/trainer/settings/settings";
   import type { SVGAttributes } from "svelte/elements";
 
-  interface Props extends SVGAttributes<SVGSVGElement> {
-    patternId: PursuitPatternId;
-  }
-
-  let { patternId, ...rest }: Props = $props();
+  let {
+    patternId,
+    ...rest
+  }: SVGAttributes<SVGSVGElement> & { patternId: PursuitPatternId } = $props();
 </script>
 
 <svg

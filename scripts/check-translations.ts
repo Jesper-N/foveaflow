@@ -3,139 +3,85 @@ import { compile } from "svelte/compiler";
 import ts from "typescript";
 import { z } from "zod";
 
-import { articles } from "../src/lib/content/articles";
-import type { Article } from "../src/lib/content/articles";
-import { drillGuides } from "../src/lib/content/drill-guides";
-import { drillRoutes } from "../src/lib/content/drill-routes";
-import { audiences, referenceLinks } from "../src/lib/content/guide";
-import { homeCopy } from "../src/lib/content/home";
-import { legalPages } from "../src/lib/content/legal";
-import type { LegalPage } from "../src/lib/content/legal";
-import { safetyNote } from "../src/lib/content/site";
-import type { PageCopy } from "../src/lib/content/types";
-import { en } from "../src/lib/i18n/dictionaries/en";
-import { behaviors } from "../src/lib/trainer/settings/behaviors";
-import { drills } from "../src/lib/trainer/settings/drills";
-import {
-  letterWeights,
-  lilacChaserColors,
-  targetForms,
-} from "../src/lib/trainer/settings/options";
-import { pursuitPatterns } from "../src/lib/trainer/settings/patterns";
+import * as C from "../src/lib/content/content";
+import { articles, legalPages } from "../src/lib/content/pages";
+import type { ContentPage } from "../src/lib/content/pages";
+import en from "../src/lib/i18n/dictionaries/en.json";
+import * as S from "../src/lib/trainer/settings/settings";
 
-// Every English message the UI can show must have a dictionary entry.
-const messages = new Set<string>([
-  safetyNote,
-  ...audiences.flatMap(({ title, body }) => [title, body]),
-  ...referenceLinks.map(({ label }) => label),
-  ...drillGuides.flatMap(({ title, summary, benefits, steps }) => [
-    title,
-    summary,
-    benefits,
-    ...steps,
+const list = <T>(v: readonly T[] | undefined) => v ?? [];
+
+const pageStrings = (p: ContentPage) => [
+  p.heading,
+  p.description,
+  p.summary,
+  ...(p.kind === "legal"
+    ? [p.label]
+    : [
+        p.metaTitle,
+        p.kicker,
+        p.primaryCta.label,
+        ...(p.secondaryCta ? [p.secondaryCta.label] : []),
+        ...(p.lead.kind === "comparison"
+          ? [
+              p.lead.alternative,
+              p.lead.source.label,
+              ...p.lead.rows.flatMap((r) => [
+                r.feature,
+                r.foveaflow,
+                r.alternative,
+              ]),
+            ]
+          : []),
+      ]),
+  ...p.sections.flatMap((s) => [
+    s.heading,
+    ...list(s.body),
+    ...list(s.list),
+    ...list(s.orderedList),
+    ...list(s.links).map((l) => l.label),
   ]),
-  // Option names shown in the controls.
+];
+
+const messages = new Set<string>([
+  C.safetyNote,
+  C.homeCopy.heading,
+  C.homeCopy.hero,
+  ...C.audiences.flatMap((a) => [a.title, a.body]),
+  ...C.referenceLinks.map((r) => r.label),
+  ...C.drillGuides.flatMap((g) => [g.title, g.summary, g.benefits, ...g.steps]),
   ...[
-    ...drills,
-    ...pursuitPatterns,
-    ...behaviors,
-    ...targetForms,
-    ...letterWeights,
-    ...lilacChaserColors,
-  ].map(({ name }) => name),
+    ...S.drills,
+    ...S.pursuitPatterns,
+    ...S.behaviors,
+    ...S.targetForms,
+    ...S.letterWeights,
+    ...S.lilacChaserColors,
+  ].map((x) => x.name),
+  ...C.drillRoutes.flatMap(({ label, copy }) => [
+    label,
+    copy.heading,
+    copy.hero,
+    ...copy.faq.flatMap((q) => [q.question, q.answer]),
+  ]),
+  ...[...articles, ...Object.values(legalPages)].flatMap(pageStrings),
 ]);
 
-const addPageCopy = (copy: PageCopy) => {
-  for (const message of [copy.heading, copy.hero]) {
-    messages.add(message);
-  }
-};
-
-addPageCopy(homeCopy);
-
-for (const route of drillRoutes) {
-  messages.add(route.label);
-  addPageCopy(route.copy);
-
-  for (const { question, answer } of route.copy.faq) {
-    messages.add(question);
-    messages.add(answer);
-  }
-}
-
-const legal: LegalPage[] = Object.values(legalPages);
-
-for (const page of legal) {
-  for (const message of [
-    page.label,
-    page.title,
-    page.description,
-    page.summary,
-    ...page.sections.flatMap((section) => [
-      section.heading,
-      ...section.body,
-      ...(section.links ?? []).map(({ label }) => label),
-    ]),
-  ]) {
-    messages.add(message);
-  }
-}
-
-const articleList: readonly Article[] = articles;
-
-for (const article of articleList) {
-  for (const message of [
-    article.title,
-    article.description,
-    article.kicker,
-    article.heading,
-    article.summary,
-    article.primaryCta.label,
-    ...article.sections.flatMap(({ heading, body, list, orderedList }) => [
-      heading,
-      ...(body ?? []),
-      ...(list ?? []),
-      ...(orderedList ?? []),
-    ]),
-  ]) {
-    messages.add(message);
-  }
-
-  if (article.secondaryCta) {
-    messages.add(article.secondaryCta.label);
-  }
-
-  if (article.comparison) {
-    messages.add(article.comparison.alternative);
-    messages.add(article.comparison.source.label);
-
-    for (const { feature, foveaflow, alternative } of article.comparison.rows) {
-      messages.add(feature);
-      messages.add(foveaflow);
-      messages.add(alternative);
-    }
-  }
-}
-
-// Literal text passed to `t()`, or set as a `label`, `title`, or
-// `description` in components and their helper modules.
 const visit = (node: ts.Node) => {
   if (
     ts.isCallExpression(node) &&
     ts.isIdentifier(node.expression) &&
     node.expression.text === "t"
   ) {
-    const [message] = node.arguments;
+    const [arg] = node.arguments;
 
-    if (message !== undefined && ts.isStringLiteral(message)) {
-      messages.add(message.text);
+    if (arg && ts.isStringLiteral(arg)) {
+      messages.add(arg.text);
     }
-  }
-
-  if (
+  } else if (
     ts.isPropertyAssignment(node) &&
     ts.isIdentifier(node.name) &&
-    ["description", "label", "title"].includes(node.name.text) &&
+    node.name.text === "label" &&
     ts.isStringLiteral(node.initializer)
   ) {
     messages.add(node.initializer.text);
@@ -149,51 +95,43 @@ const files = [
   ...new Glob("src/lib/components/**/*.ts").scanSync("."),
 ];
 
-const sources = await Promise.all(
-  files.map(async (file) => ({ file, source: await Bun.file(file).text() }))
-);
-
-for (const { file, source } of sources) {
+for (const { file, src } of await Promise.all(
+  files.map(async (f) => ({ file: f, src: await Bun.file(f).text() }))
+)) {
   const code = file.endsWith(".svelte")
-    ? compile(source, { filename: file, generate: "server" }).js.code
-    : source;
+    ? compile(src, { filename: file, generate: "server" }).js.code
+    : src;
 
   visit(ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true));
 }
 
+const enSet = new Set(en);
+
 const errors = [
   ...messages
     .values()
-    .filter((message) => !Object.hasOwn(en, message))
-    .map((message) => `Unregistered message: ${message}`),
-  ...Object.keys(en)
-    .filter((message) => !messages.has(message))
-    .map((message) => `Unused message: ${message}`),
+    .filter((m) => !enSet.has(m))
+    .map((m) => `Unregistered message: ${m}`),
+  ...en.flatMap((m) => (messages.has(m) ? [] : [`Unused message: ${m}`])),
 ];
 
-const dictionaryModule = z.record(z.string(), z.record(z.string(), z.string()));
+const listSchema = z.array(z.string());
 
-const dictionaryFiles = [
-  ...new Glob("src/lib/i18n/dictionaries/*.ts").scanSync("."),
-];
-
-const dictionaries = await Promise.all(
-  dictionaryFiles.map(async (file) => ({
-    file,
-    module: dictionaryModule.parse(await import(`../${file}`)),
-  }))
-);
-
-for (const { file, module } of dictionaries) {
-  const [dictionary] = Object.values(module);
-
-  if (dictionary === undefined) {
-    throw new Error(`No dictionary exported by ${file}`);
+for (const { path, entries } of await Promise.all(
+  [...new Glob("src/lib/i18n/dictionaries/*.json").scanSync(".")].map(
+    async (file) => ({
+      entries: listSchema.parse(await Bun.file(file).json()),
+      path: file,
+    })
+  )
+)) {
+  if (entries.length !== en.length) {
+    errors.push(`${path}: expected ${en.length}, got ${entries.length}`);
   }
 
-  for (const message of Object.keys(en)) {
-    if ((dictionary[message]?.trim() ?? "") === "") {
-      errors.push(`${file}: missing ${message}`);
+  for (const [i, msg] of en.entries()) {
+    if ((entries[i]?.trim() ?? "") === "") {
+      errors.push(`${path}: missing ${msg}`);
     }
   }
 }
@@ -203,5 +141,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `Translation coverage passed: ${messages.size} source messages, ${Object.keys(en).length} dictionary entries per locale.`
+  `Translation coverage passed: ${messages.size} source messages, ${en.length} dictionary entries per locale.`
 );

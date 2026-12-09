@@ -1,16 +1,14 @@
 <script lang="ts">
-  import { t } from "$lib/i18n/translate";
-  import { cueChoice, isPersonChange } from "$lib/sound/sound.svelte";
-  import { lilacChaserColors } from "$lib/trainer/settings/options";
+  import { t } from "$lib/i18n/i18n.svelte";
+  import { onPick } from "$lib/sound/sound.svelte";
+  import { lilacChaserColors } from "$lib/trainer/settings/settings";
   import { Radio, RadioGroup } from "@ui-sdk/svelte/radio";
 
   import SwatchDot from "../../ui/swatch-dot.svelte";
-  import { getTrainer } from "../trainer-context";
+  import { getTrainer } from "../trainer.svelte";
 
   const trainer = getTrainer();
-
-  const colorIndex = (color: string) =>
-    lilacChaserColors.findIndex((candidate) => candidate.id === color);
+  const colorIds = lilacChaserColors.map((c) => c.id);
 </script>
 
 <div class="flex items-center justify-between gap-3" data-setting-row>
@@ -20,18 +18,11 @@
   <RadioGroup
     class="flex items-center gap-1"
     aria-label={t("Lilac Chaser dot color")}
-    onValueChange={(value, details) => {
-      if (typeof value === "string") {
-        if (isPersonChange(details)) {
-          cueChoice(
-            colorIndex(trainer.settings.lilacChaserBallColor),
-            colorIndex(value)
-          );
-        }
-
-        trainer.setLilacChaserColor(value);
-      }
-    }}
+    onValueChange={onPick(
+      colorIds,
+      () => trainer.settings.lilacChaserBallColor,
+      trainer.setLilacColor
+    )}
     value={trainer.settings.lilacChaserBallColor}
   >
     {#each lilacChaserColors as color (color.id)}

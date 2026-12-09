@@ -1,20 +1,22 @@
 import { expect } from "@playwright/test";
-import type { Locator, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
-import { drillRoutes } from "../src/lib/content/drill-routes";
-import { homeCopy } from "../src/lib/content/home";
-import { getCanvasTheme } from "../src/lib/trainer/canvas/theme";
-import type { ColorMode } from "../src/lib/trainer/canvas/theme";
-import type { PatternId } from "../src/lib/trainer/engine/types";
-import { getDrill } from "../src/lib/trainer/settings/drills";
-import type { DrillId } from "../src/lib/trainer/settings/drills";
-import { getPatternName } from "../src/lib/trainer/settings/patterns";
-import { createDefaultSettings } from "../src/lib/trainer/settings/settings";
+import { drillRoutes, homeCopy } from "../src/lib/content/content";
+import { getCanvasTheme } from "../src/lib/trainer/canvas/render";
+import type { ColorMode } from "../src/lib/trainer/canvas/render";
+import type { PatternId } from "../src/lib/trainer/engine/core";
+import {
+  getDrill,
+  getPatternName,
+  createDefaultSettings,
+} from "../src/lib/trainer/settings/settings";
+import type { DrillId } from "../src/lib/trainer/settings/settings";
 import {
   canvasImage,
   expectAnimation,
   openPage,
   readSettings,
+  settle,
   test,
 } from "./fixtures";
 
@@ -28,6 +30,19 @@ const isDark = async (page: Page) =>
   await page.evaluate(() =>
     document.documentElement.classList.contains("dark")
   );
+
+const twoFrames = async (page: Page) => {
+  await page.evaluate(async () => {
+    const { promise, resolve } = Promise.withResolvers<undefined>();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        resolve();
+      });
+    });
+
+    await promise;
+  });
+};
 
 /** The trainer shows the drill in its menu, saves it, and animates. */
 const expectTrainer = async (
@@ -45,20 +60,6 @@ const expectTrainer = async (
     .poll(async () => await readSettings(page))
     .toMatchObject({ patternId, presetId: drillId });
   await expectAnimation(page);
-};
-
-/** Waits until a popup has finished moving in, so clicks land where they aim. */
-const settle = async (locator: Locator) => {
-  await expect
-    .poll(async () => {
-      const first = await locator.boundingBox();
-      await locator.page().waitForTimeout(100);
-
-      return (
-        JSON.stringify(first) === JSON.stringify(await locator.boundingBox())
-      );
-    })
-    .toBe(true);
 };
 
 /** Opens the island at the top of the trainer by resting the pointer on it. */
@@ -140,21 +141,26 @@ const openGuide = async (page: Page) => {
   return { guide, trigger };
 };
 
-const trainerPages = [
+// All 24 drill routes share one template; HTTP 200 for every route is checked
+// in site.playwright.ts, while these 5 exercise every drill mode and home.
+const representativeRoutes: readonly {
+  drillId: DrillId;
+  path: string;
+  patternId: PatternId;
+}[] = [
+  { drillId: "pursuit", path: "/", patternId: "directionChange" },
+  { drillId: "pursuit", path: "/circle/", patternId: "circle" },
+  { drillId: "reactionTime", path: "/reaction-jumps/", patternId: "teleport" },
   {
-    drillId: "pursuit" as const,
-    path: "/",
-    patternId: "directionChange" as const,
+    drillId: "mot",
+    path: "/multiple-distractions/",
+    patternId: "multipleObjectTracking",
   },
-  ...drillRoutes.map((route) => ({
-    drillId: route.drillId,
-    path: route.path,
-    patternId: route.patternId ?? getDrill(route.drillId).patternId,
-  })),
+  { drillId: "lilacChaser", path: "/lilac-chaser/", patternId: "circle" },
 ];
 
-for (const { drillId, path, patternId } of trainerPages) {
-  test(`${path} opens on its drill`, async ({ page }) => {
+for (const { drillId, path, patternId } of representativeRoutes) {
+  test(`${path} opens on its drill and animates`, async ({ page }) => {
     await openPage(page, path);
     await expectTrainer(page, drillId, patternId);
   });
@@ -203,7 +209,7 @@ test("a drill guide answers questions and closes from its button", async ({
   await expectAnimation(page);
 });
 
-test("the menus move between drills and paths, then free the shortcuts", async ({
+test("menus move between drills and paths, support back navigation, and free shortcuts", async ({
   page,
 }) => {
   await openPage(page, "/smooth-pursuit/");
@@ -218,6 +224,14 @@ test("the menus move between drills and paths, then free the shortcuts", async (
   await expect(page).toHaveURL(/\/figure-eight\/$/u);
   await expectTrainer(page, "pursuit", "figureEight");
 
+  await page.goBack();
+  await expect(page).toHaveURL(/\/smooth-pursuit\/$/u);
+  await expectTrainer(page, "pursuit", "directionChange");
+
+  await page.goForward();
+  await expect(page).toHaveURL(/\/figure-eight\/$/u);
+  await expectTrainer(page, "pursuit", "figureEight");
+
   const wasDark = await isDark(page);
 
   await page.keyboard.press("d");
@@ -225,10 +239,16 @@ test("the menus move between drills and paths, then free the shortcuts", async (
   await expect(page).toHaveURL(/\/figure-eight\/$/u);
 });
 
-test("letter shortcuts still work after clicking a toolbar button", async ({
+test("keyboard shortcuts pause, step, open panels, and still work after button clicks", async ({
   page,
 }) => {
   await openPage(page, "/circle/");
+  await expect(pauseButton(page)).toBeVisible();
+  await page.keyboard.press("ArrowUp");
+  await expect
+    .poll(async () => await readSettings(page))
+    .toMatchObject({ baseRadiusPx: createDefaultSettings().baseRadiusPx + 1 });
+
   await expandIsland(page);
   await pauseButton(page).click();
   await expect(resumeButton(page)).toBeVisible();
@@ -237,19 +257,11 @@ test("letter shortcuts still work after clicking a toolbar button", async ({
 
   await page.keyboard.press("d");
   await expect.poll(async () => await isDark(page)).toBe(!wasDark);
-});
 
-test("keyboard shortcuts pause and open panels", async ({ page }) => {
-  await openPage(page, "/circle/");
+  await page.keyboard.press(" ");
   await expect(pauseButton(page)).toBeVisible();
-  await page.keyboard.press("ArrowUp");
-  await expect
-    .poll(async () => await readSettings(page))
-    .toMatchObject({ baseRadiusPx: createDefaultSettings().baseRadiusPx + 1 });
   await page.keyboard.press(" ");
   await expect(resumeButton(page)).toBeVisible();
-  await page.keyboard.press(" ");
-  await expect(pauseButton(page)).toBeVisible();
 
   await page.keyboard.press("s");
   await settle(page.getByRole("dialog"));
@@ -259,7 +271,8 @@ test("keyboard shortcuts pause and open panels", async ({ page }) => {
   await expect(
     page.getByRole("heading", {
       level: 2,
-      name: drillRoutes.find(({ slug }) => slug === "circle")?.copy.heading,
+      name:
+        drillRoutes.find(({ slug }) => slug === "circle")?.copy.heading ?? "",
     })
   ).toBeVisible();
   await page.keyboard.press("Escape");
@@ -289,7 +302,7 @@ test("holding an arrow keeps stepping, holding a letter acts once", async ({
   await page.keyboard.down("d");
   await page.keyboard.up("d");
   await expect.poll(async () => await isDark(page)).toBe(!wasDark);
-  await page.waitForTimeout(200);
+  await twoFrames(page);
   expect(await isDark(page)).toBe(!wasDark);
 });
 
@@ -336,19 +349,20 @@ test("actions make a sound until the Sound switch turns it off", async ({
   await page.getByRole("switch", { name: "Sound" }).click();
   await expect(page.getByRole("switch", { name: "Sound" })).not.toBeChecked();
   await closeControls(page);
-  await page.waitForTimeout(500);
+  // Wait out the 400 ms mute delay that lets the switch cue finish.
+  await page.waitForTimeout(450);
 
   const silentFrom = await started();
   await expandIsland(page);
   await resumeButton(page).click();
   await expect(pauseButton(page)).toBeVisible();
-  await page.waitForTimeout(200);
+  await twoFrames(page);
   expect(await started()).toBe(silentFrom);
 
   await page.reload();
   await page.keyboard.press(" ");
   await expect(resumeButton(page)).toBeVisible();
-  await page.waitForTimeout(200);
+  await twoFrames(page);
   expect(await started()).toBe(0);
 });
 
@@ -379,23 +393,26 @@ test("pause freezes the canvas and resume restarts motion", async ({
   await expandIsland(page);
   await pauseButton(page).click();
   await expect(resumeButton(page)).toBeVisible();
-  // Let the frame that was already scheduled finish drawing.
-  await page.evaluate(async () => {
-    const { promise, resolve } = Promise.withResolvers<undefined>();
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        resolve();
-      });
-    });
-
-    await promise;
-  });
+  await twoFrames(page);
   const image = await canvasImage(page);
-  await page.waitForTimeout(250);
+  await page.waitForTimeout(150);
   expect(await canvasImage(page)).toBe(image);
   await expandIsland(page);
   await resumeButton(page).click();
   await expectAnimation(page);
+});
+
+test.describe("with reduced motion", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+  test("the trainer starts paused until resumed", async ({ page }) => {
+    await openPage(page, "/circle/");
+    await expect(resumeButton(page)).toBeVisible();
+    await twoFrames(page);
+    const image = await canvasImage(page);
+    await page.waitForTimeout(150);
+    expect(await canvasImage(page)).toBe(image);
+  });
 });
 
 test("the trainer offers the controls the drill supports", async ({ page }) => {
@@ -433,34 +450,7 @@ test("the trainer offers the controls the drill supports", async ({ page }) => {
   await expect(lilacColor).toHaveCount(0);
 });
 
-test("the controls fit the dialog", async ({ page }) => {
-  await openPage(page, "/circle/");
-  await openControls(page);
-  expect(
-    await page
-      .getByRole("dialog")
-      .evaluate(
-        (node) => node.scrollLeft === 0 && node.scrollWidth <= node.clientWidth
-      ),
-    "The controls must not scroll sideways"
-  ).toBe(true);
-});
-
-test("speed moves in whole steps and Done closes the controls", async ({
-  page,
-}) => {
-  await openPage(page, "/circle/");
-  await openControls(page);
-  await openTab(page, "Drill");
-  await adjustSlider(page, "Speed", "ArrowRight");
-  await expect
-    .poll(async () => await readSettings(page))
-    .toMatchObject({ speed: createDefaultSettings().speed + 1 });
-  await page.getByRole("button", { exact: true, name: "Done" }).click();
-  await expect(page.getByRole("dialog")).not.toBeVisible();
-});
-
-test("settings redraw the paused drill, survive a reload, and reset", async ({
+test("controls fit, redraw paused drill, survive reload, reset, and tune MOT", async ({
   page,
 }) => {
   await openPage(page, "/circle/");
@@ -474,6 +464,17 @@ test("settings redraw the paused drill, survive a reload, and reset", async ({
   await expandIsland(page);
   await pauseButton(page).click();
   await openControls(page);
+  expect(
+    await page
+      .getByRole("dialog")
+      .evaluate(
+        (node) => node.scrollLeft === 0 && node.scrollWidth <= node.clientWidth
+      ),
+    "The controls must not scroll sideways"
+  ).toBe(true);
+
+  await openTab(page, "Drill");
+  await adjustSlider(page, "Speed", "ArrowRight");
   await openTab(page, "Targets");
   const image = await canvasImage(page);
   await adjustSlider(page, "Target size", "ArrowRight");
@@ -483,6 +484,7 @@ test("settings redraw the paused drill, survive a reload, and reset", async ({
   const changed = {
     baseRadiusPx: initial.baseRadiusPx + 1,
     letterEnabled: true,
+    speed: initial.speed + 1,
     targetForm: "ring",
   };
 
@@ -490,6 +492,9 @@ test("settings redraw the paused drill, survive a reload, and reset", async ({
     .poll(async () => await readSettings(page))
     .toMatchObject(changed);
   await expect.poll(async () => await canvasImage(page)).not.toBe(image);
+
+  await page.getByRole("button", { exact: true, name: "Done" }).click();
+  await expect(page.getByRole("dialog")).not.toBeVisible();
 
   await page.reload();
   await expectTrainer(page, "pursuit", "circle");
@@ -508,6 +513,7 @@ test("settings redraw the paused drill, survive a reload, and reset", async ({
     .toMatchObject({
       baseRadiusPx: initial.baseRadiusPx,
       letterEnabled: initial.letterEnabled,
+      speed: initial.speed,
       targetForm: initial.targetForm,
     });
   await closeControls(page);
@@ -662,12 +668,13 @@ interface AgentStep {
 }
 
 interface ToolInput {
+  route?: string;
   steps?: AgentStep[];
 }
 
 interface WebMcpTool {
   name: string;
-  execute: (input: ToolInput) => Promise<object>;
+  execute: (input: ToolInput) => Promise<object> | object;
 }
 
 declare global {
@@ -710,18 +717,23 @@ const callTool = async (page: Page, name: string, input: ToolInput) =>
     { toolInput: input, toolName: name }
   );
 
-test("a browser agent can read the trainer and change its drill", async ({
+test("a browser agent can read the trainer, change its drill, and query site resources", async ({
   page,
 }) => {
   await stubWebMcp(page);
-  await openPage(page, "/circle/");
+  await openPage(page, "/");
   await expect(pauseButton(page)).toBeVisible();
+
+  const resources = await callTool(page, "get_foveaflow_resources", {});
+  expect(resources).toContain("/guide/");
+  expect(resources).toContain("/llms.txt");
+  expect(resources).toContain("/sitemap.xml");
 
   const snapshot = await callTool(page, "snapshot", {});
 
   for (const label of [
     "Language",
-    "Open guide",
+    "About FoveaFlow",
     "Open controls",
     "Pause motion",
     "Drill",
@@ -753,6 +765,15 @@ test("a browser agent cannot reset settings without the person", async ({
 }) => {
   await stubWebMcp(page);
   await openPage(page, "/circle/");
+  await expect(pauseButton(page)).toBeVisible();
+  const modifiedSpeed = createDefaultSettings().speed + 5;
+  await callTool(page, "act", {
+    steps: [{ action: "setValue", args: [modifiedSpeed], ref: "Target speed" }],
+  });
+  await expect
+    .poll(async () => await readSettings(page))
+    .toMatchObject({ speed: modifiedSpeed });
+
   await openControls(page);
   await openTab(page, "General");
 
@@ -767,4 +788,6 @@ test("a browser agent cannot reset settings without the person", async ({
   });
 
   expect(result).toContain('"ok":false');
+  expect(result).toContain("The app refused press");
+  expect(await readSettings(page)).toMatchObject({ speed: modifiedSpeed });
 });

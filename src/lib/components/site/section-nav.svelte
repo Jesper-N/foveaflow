@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { t } from "$lib/i18n/translate";
-  import { cue } from "$lib/sound/sound.svelte";
+  import { t } from "$lib/i18n/i18n.svelte";
+  import { play } from "cuelume";
   import type { Attachment } from "svelte/attachments";
   import { on } from "svelte/events";
 
-  import { pageWidth } from "./layout";
+  import { pageWidth, prefersReducedMotion } from "../ui/styles";
 
   let { links }: { links: readonly { id: string; label: string }[] } = $props();
 
@@ -54,9 +54,7 @@
 
       if (link) {
         list.scrollTo({
-          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-            ? "auto"
-            : "smooth",
+          behavior: prefersReducedMotion() ? "auto" : "smooth",
           left: link.offsetLeft - list.clientWidth / 2 + link.offsetWidth / 2,
         });
       }
@@ -87,21 +85,22 @@
           ? event.target.closest<HTMLAnchorElement>("a[href^='#']")
           : null;
 
-      if (link) {
-        jumpingTo = link.hash.slice(1);
-
-        const from = links.findIndex(({ id }) => id === activeId);
-        const to = links.findIndex(({ id }) => id === jumpingTo);
-
-        if (from !== to) {
-          cue("navigate", {
-            direction: to < from ? "back" : "forward",
-            emphasis: "subtle",
-          });
-        }
-
-        show(jumpingTo);
+      if (!link) {
+        return;
       }
+
+      jumpingTo = link.hash.slice(1);
+      const from = links.findIndex(({ id }) => id === activeId);
+      const to = links.findIndex(({ id }) => id === jumpingTo);
+
+      if (from !== to) {
+        play("navigate", {
+          direction: to < from ? "back" : "forward",
+          emphasis: "subtle",
+        });
+      }
+
+      show(jumpingTo);
     };
 
     const settle = () => {

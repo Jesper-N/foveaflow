@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { languageState } from "$lib/i18n/state.svelte";
-  import { t } from "$lib/i18n/translate";
+  import { homeCopy } from "$lib/content/content";
+  import { languageState, t } from "$lib/i18n/i18n.svelte";
   import { useShortcut } from "@ui-sdk/svelte/shortcuts";
   import { ModeWatcher } from "mode-watcher";
   import { onMount, untrack } from "svelte";
@@ -9,12 +9,10 @@
   import GuideDialog from "./guide/guide-dialog.svelte";
   import TrainerIsland from "./island/trainer-island.svelte";
   import { isKeyCapturedBy, trainerShortcuts } from "./shortcuts";
-  import { setTrainer } from "./trainer-context";
-  import { Trainer } from "./trainer.svelte";
+  import { Trainer, setTrainer } from "./trainer.svelte";
 
   let { routeSlug = "" }: { routeSlug?: string } = $props();
 
-  // The route only seeds the first render. After that the trainer follows the URL.
   const trainer = setTrainer(new Trainer(untrack(() => routeSlug)));
 
   onMount(() => trainer.mount());
@@ -40,7 +38,11 @@
 />
 <svelte:window
   onpagehide={trainer.flushSettings}
-  onpointermove={trainer.handlePointerMove}
+  onpointermove={(e) => {
+    if (e.pointerType !== "touch") {
+      trainer.wakeCursor();
+    }
+  }}
   onpopstate={trainer.handlePopState}
 />
 <svelte:document onvisibilitychange={trainer.handleVisibilityChange} />
@@ -48,9 +50,9 @@
 <main
   class="trainer-stage group/stage bg-canvas stage-dots relative h-dvh overflow-hidden overscroll-none data-[cursor-hidden=true]:cursor-none data-[cursor-hidden=true]:**:cursor-none"
   aria-label={t("FoveaFlow eye trainer")}
-  data-cursor-hidden={trainer.cursor.hidden}
+  data-cursor-hidden={trainer.cursorHidden}
 >
-  <h1 class="sr-only">{t(trainer.pageCopy.heading)}</h1>
+  <h1 class="sr-only">{t((trainer.route?.copy ?? homeCopy).heading)}</h1>
   <p id="trainer-motion-status" class="sr-only" aria-live="polite">
     {t("Motion")}
     {trainer.motionPaused ? t("paused") : t("playing")}.

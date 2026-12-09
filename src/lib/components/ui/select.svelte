@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { cue, cueChoice, isPersonChange } from "$lib/sound/sound.svelte";
+  import { cuePanel, onPick } from "$lib/sound/sound.svelte";
   import { CheckIcon, ChevronDownIcon } from "@lucide/svelte";
   import {
     Select,
@@ -12,39 +12,24 @@
     SelectTrigger,
   } from "@ui-sdk/svelte/select";
   import type { ComponentProps, Snippet } from "svelte";
-  import type { Attachment } from "svelte/attachments";
   import type { ClassValue } from "svelte/elements";
-  import { on } from "svelte/events";
   import { fly } from "svelte/transition";
 
-  import { followIndicator } from "./follow-indicator";
-  import type { SelectGroup, SelectOption } from "./select-types";
-  import { smoothResize } from "./smooth-resize";
-  import { listGroupLabel, listItem, popupSurface, pressable } from "./styles";
-
-  interface Props {
-    label: string;
-    hideLabel?: boolean;
-    compact?: boolean;
-    appearance?: "field" | "ghost";
-    triggerLabel?: string;
-    tip?: string;
-    groups: readonly SelectGroup[];
-    value: string;
-    onValueChange: (value: string) => void;
-    controller?: ComponentProps<typeof Select>["controller"];
-    icon?: Snippet<[string]>;
-    trigger?: Snippet;
-    class?: ClassValue;
-    triggerClass?: ClassValue;
-    "data-hud-select"?: string;
-  }
+  import { followIndicator, smoothResize } from "./motion";
+  import {
+    listGroupLabel,
+    listItem,
+    popupSurface,
+    prefersReducedMotion,
+    pressable,
+    setStyle,
+  } from "./styles";
+  import type { SelectGroup, SelectOption } from "./styles";
 
   let {
     label,
     hideLabel = false,
     compact = false,
-    appearance = "field",
     triggerLabel,
     tip,
     groups,
@@ -56,19 +41,31 @@
     class: className,
     triggerClass,
     "data-hud-select": hudSelect,
-  }: Props = $props();
+  }: {
+    label: string;
+    hideLabel?: boolean;
+    compact?: boolean;
+    triggerLabel?: string | undefined;
+    tip?: string | undefined;
+    groups: readonly SelectGroup[];
+    value: string;
+    onValueChange: (value: string) => void;
+    controller?:
+      | ComponentProps<typeof Select<string>>["controller"]
+      | undefined;
+    icon?: Snippet<[string]> | undefined;
+    trigger?: Snippet | undefined;
+    class?: ClassValue;
+    triggerClass?: ClassValue;
+    "data-hud-select"?: string | undefined;
+  } = $props();
 
-  let allOptions = $derived(groups.flatMap((group) => group.options));
+  let allOptions = $derived(groups.flatMap((g) => g.options));
+  let optionValues = $derived(allOptions.map((o) => o.value));
 
   let selectedLabel = $derived(
-    allOptions.find((option) => option.value === value)?.label ?? ""
+    allOptions.find((o) => o.value === value)?.label ?? ""
   );
-
-  const indexOf = (option: string) =>
-    allOptions.findIndex((candidate) => candidate.value === option);
-
-  const rollDistance = () =>
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 10;
 
   let offsets = $derived(
     groups.map((_, index) =>
@@ -84,81 +81,94 @@
     watch: "data-highlighted",
   });
 
-  let stopFocusRelease: (() => void) | undefined;
+  const rollDistance = () => (prefersReducedMotion() ? 0 : 10);
 
-  const releaseReturningFocus = () => {
-    stopFocusRelease?.();
-    stopFocusRelease = on(document, "focusin", ({ target }) => {
-      stopFocusRelease?.();
-      stopFocusRelease = undefined;
+  let blurAfterClose = false;
 
-      if (
-        target instanceof HTMLElement &&
-        target.matches("[data-slot='select-trigger']")
-      ) {
-        requestAnimationFrame(() => {
-          if (document.activeElement === target) {
-            target.blur();
-          }
-        });
-      }
-    });
+  const blurTrigger = () => {
+    const el = document.activeElement;
+
+    if (
+      el instanceof HTMLElement &&
+      el.matches("[data-slot='select-trigger']")
+    ) {
+      el.blur();
+    }
   };
 
-  const endFocusRelease = () => {
-    stopFocusRelease?.();
-    stopFocusRelease = undefined;
+  const handleOpenChange: NonNullable<
+    ComponentProps<typeof Select<string>>["onOpenChange"]
+  > = (open, details) => {
+    if (open) {
+      blurAfterClose = false;
+      cuePanel(true);
+    } else if (details.reason !== "item-press") {
+      cuePanel(false);
+    } else if (!(details.event instanceof KeyboardEvent)) {
+      blurAfterClose = true;
+      requestAnimationFrame(blurTrigger);
+    }
   };
 
-  const dealIndex =
-    (index: number): Attachment<HTMLElement> =>
-    (node) => {
-      node.style.setProperty("--deal-index", String(index));
+  const handleOpenChangeComplete = (open: boolean) => {
+    if (!open && blurAfterClose) {
+      blurAfterClose = false;
+      requestAnimationFrame(blurTrigger);
+    }
+  };
+
+  let compactUi = $derived(
+    compact
+      ? {
+          chevron: "max-sm:hidden",
+          presentation: "popover" as const,
+          trigger:
+            "text-muted-foreground hover:bg-fill hover:text-foreground data-open:bg-fill data-open:text-foreground gap-1.5 px-2.5 max-sm:pe-3",
+        }
+      : {
+          chevron: "",
+          presentation: "auto" as const,
+          trigger:
+            "bg-fill hover:bg-fill-hover data-open:bg-fill-hover gap-2 ps-3 pe-2.5",
+        }
+  );
+
+  let labelUi = $derived(
+    hideLabel
+      ? { cls: "sr-only", row: undefined }
+      : { cls: "text-md min-w-0 truncate font-medium", row: "" }
+  );
+
+  let selectProps = $derived.by(() => {
+    const base: ComponentProps<typeof Select<string>> = {
+      onOpenChange: handleOpenChange,
+      onOpenChangeComplete: handleOpenChangeComplete,
+      onValueChange: onPick(optionValues, () => value, onValueChange),
+      presentation: compactUi.presentation,
+      value,
     };
+
+    if (controller) {
+      base.controller = controller;
+    }
+
+    return base;
+  });
 </script>
 
-<Select
-  {controller}
-  onOpenChange={(open, details) => {
-    if (open) {
-      cue("open", { emphasis: "subtle" });
-    } else if (details.reason !== "item-press") {
-      cue("close", { emphasis: "subtle" });
-    } else if (!(details.event instanceof KeyboardEvent)) {
-      releaseReturningFocus();
-    }
-  }}
-  onOpenChangeComplete={endFocusRelease}
-  onValueChange={(next, details) => {
-    if (typeof next === "string") {
-      if (isPersonChange(details)) {
-        cueChoice(indexOf(value), indexOf(next));
-      }
-
-      onValueChange(next);
-    }
-  }}
-  presentation={compact ? "popover" : "auto"}
-  {value}
->
+<Select {...selectProps}>
   <div
     class={["flex items-center justify-between gap-3", className]}
-    data-setting-row={hideLabel ? undefined : ""}
+    data-setting-row={labelUi.row}
   >
-    <SelectLabel
-      class={[hideLabel ? "sr-only" : "text-md min-w-0 truncate font-medium"]}
-    >
+    <SelectLabel class={labelUi.cls}>
       {label}
     </SelectLabel>
     <SelectTrigger
       class={[
-        "group/trigger inline-flex min-w-0 items-center font-medium",
-        appearance === "field" &&
-          "bg-fill text-md hover:bg-fill-hover data-open:bg-fill-hover h-9 gap-2 rounded-full ps-3 pe-2.5 pointer-coarse:h-11",
-        appearance === "ghost" &&
-          "text-md text-muted-foreground hover:bg-fill hover:text-foreground data-open:bg-fill data-open:text-foreground h-9 gap-1.5 rounded-full px-2.5 pointer-coarse:h-11",
+        "group/trigger text-md inline-flex h-9 min-w-0 items-center rounded-full font-medium pointer-coarse:h-11",
+        compactUi.trigger,
         pressable,
-        compact && "max-sm:pe-3",
         triggerClass,
       ]}
       aria-label={triggerLabel}
@@ -197,7 +207,7 @@
       {/if}
       <ChevronDownIcon
         class={[
-          compact && "max-sm:hidden",
+          compactUi.chevron,
           "text-muted-foreground group-hover/trigger:text-foreground group-data-open/trigger:text-foreground size-4 shrink-0 transition-[rotate,color] duration-220 ease-out group-data-open/trigger:rotate-180",
         ]}
         aria-hidden="true"
@@ -221,9 +231,9 @@
     {#each groups as group, index (group.label ?? index)}
       {#if group.label}
         <UiSelectGroup>
-          <SelectGroupLabel class={listGroupLabel}
-            >{group.label}</SelectGroupLabel
-          >
+          <SelectGroupLabel class={listGroupLabel}>
+            {group.label}
+          </SelectGroupLabel>
           {@render options(group.options, offsets[index] ?? 0)}
         </UiSelectGroup>
       {:else}
@@ -237,7 +247,7 @@
   {#each list as option, index (option.value)}
     <SelectItem
       class={listItem}
-      {@attach dealIndex(offset + index)}
+      {@attach setStyle({ "--deal-index": String(offset + index) })}
       label={option.label}
       value={option.value}
     >

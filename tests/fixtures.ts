@@ -1,6 +1,14 @@
 import { expect, test as base } from "@playwright/test";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { z } from "zod";
+
+import { articles, legalPages } from "../src/lib/content/pages";
+
+export const contentPages = [
+  "/guide/",
+  ...Object.values(legalPages).map(({ path }) => path),
+  ...articles.map(({ path }) => path),
+];
 
 /**
  * Pages start in English and fail the test on any browser error or failed
@@ -49,10 +57,23 @@ export const openPage = async (page: Page, path: string) => {
   await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
 };
 
+/** Waits until an element's CSS transitions finish so clicks land reliably. */
+export const settle = async (locator: Locator) => {
+  await expect(locator).toBeVisible();
+  await locator.evaluate(async (node) => {
+    await Promise.allSettled(
+      node.getAnimations().map(async (animation) => {
+        await animation.finished;
+      })
+    );
+  });
+};
+
 const savedSettingsSchema = z.looseObject({
   baseRadiusPx: z.number(),
   letterEnabled: z.boolean(),
   lilacChaserScale: z.number(),
+  speed: z.number(),
   targetForm: z.string(),
 });
 
@@ -101,4 +122,27 @@ export const expectNoHorizontalScroll = async (page: Page) => {
     ),
     "The page must not scroll sideways"
   ).toBe(true);
+};
+
+/** Preloads match the exact set of JS modules fetched at page startup. */
+export const expectExactPreloads = async (page: Page, path: string) => {
+  await openPage(page, path);
+  await page.waitForLoadState("networkidle");
+
+  const { loaded, preloaded } = await page.evaluate(() => ({
+    loaded: performance
+      .getEntriesByType("resource")
+      .map(({ name }) => new URL(name).pathname)
+      .filter((pathname) => pathname.endsWith(".js")),
+    preloaded: [
+      ...document.querySelectorAll<HTMLLinkElement>(
+        'link[rel="modulepreload"]'
+      ),
+    ].flatMap(({ href, media }) =>
+      media === "" || matchMedia(media).matches ? [new URL(href).pathname] : []
+    ),
+  }));
+
+  expect(loaded.length, "The page should load scripts").toBeGreaterThan(0);
+  expect([...new Set(loaded)].toSorted()).toEqual(preloaded.toSorted());
 };

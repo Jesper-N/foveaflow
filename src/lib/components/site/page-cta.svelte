@@ -1,15 +1,9 @@
 <script lang="ts">
   import DrillPreview from "../icons/drill-preview.svelte";
-  import { buttonClass } from "../ui/button-variants";
+  import { buttonClass } from "../ui/styles";
 
-  interface Props {
-    title: string;
-    body?: string;
-    href: string;
-    label: string;
-  }
-
-  let { title, body, href, label }: Props = $props();
+  let { title, href, label }: { title: string; href: string; label: string } =
+    $props();
 </script>
 
 <section
@@ -17,13 +11,6 @@
 >
   <div class="grid justify-items-start gap-4 p-6 sm:p-10">
     <h2 class="text-xl font-semibold text-balance sm:text-2xl">{title}</h2>
-    {#if body}
-      <p
-        class="text-muted-foreground text-base sm:text-lg sm:leading-7 sm:tracking-normal"
-      >
-        {body}
-      </p>
-    {/if}
     <a class={[buttonClass("primary", "lg"), "mt-3"]} {href}>{label}</a>
   </div>
   <DrillPreview

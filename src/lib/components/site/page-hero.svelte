@@ -1,19 +1,9 @@
 <script lang="ts">
-  import { t } from "$lib/i18n/translate";
+  import { t } from "$lib/i18n/i18n.svelte";
   import { ChevronRightIcon } from "@lucide/svelte";
   import type { Snippet } from "svelte";
 
-  import { pageWidth } from "./layout";
-
-  interface Props {
-    breadcrumb?: readonly { href?: string; label: string }[];
-    title: string;
-    lede: string;
-    actions?: Snippet;
-    meta?: Snippet;
-    layout?: "center" | "split";
-    children?: Snippet;
-  }
+  import { pageWidth } from "../ui/styles";
 
   let {
     breadcrumb,
@@ -23,33 +13,47 @@
     meta,
     layout = "center",
     children,
-  }: Props = $props();
+  }: {
+    breadcrumb?: readonly { href?: string; label: string }[];
+    title: string;
+    lede: string;
+    actions?: Snippet | undefined;
+    meta?: Snippet;
+    layout?: "center" | "split";
+    children?: Snippet;
+  } = $props();
 
-  let split = $derived(layout === "split");
+  const layouts = {
+    center: {
+      actions: "justify-center",
+      box: "mx-auto justify-items-center text-center",
+      crumbs: "justify-center",
+      h1: "",
+      header: "",
+    },
+    split: {
+      actions: "",
+      box: "justify-items-start text-start",
+      crumbs: "",
+      h1: "xl:text-4xl",
+      header:
+        "lg:grid-cols-[minmax(0,1fr)_minmax(0,40rem)] lg:items-center lg:gap-16 lg:pt-16",
+    },
+  } as const;
+
+  let ui = $derived(layouts[layout]);
 </script>
 
 <header
-  class={[
-    pageWidth,
-    "grid gap-14 pt-14 pb-10 sm:pt-24 sm:pb-14",
-    split &&
-      "lg:grid-cols-[minmax(0,1fr)_minmax(0,40rem)] lg:items-center lg:gap-16 lg:pt-16",
-  ]}
+  class={[pageWidth, "grid gap-14 pt-14 pb-10 sm:pt-24 sm:pb-14", ui.header]}
 >
-  <div
-    class={[
-      "motion-safe:animate-rise grid max-w-3xl gap-6",
-      split
-        ? "justify-items-start text-start"
-        : "mx-auto justify-items-center text-center",
-    ]}
-  >
+  <div class={["motion-safe:animate-rise grid max-w-3xl gap-6", ui.box]}>
     {#if breadcrumb}
       <nav aria-label={t("Breadcrumb")}>
         <ol
           class={[
             "bg-fill flex flex-wrap items-center gap-1 rounded-full p-1 text-sm",
-            !split && "justify-center",
+            ui.crumbs,
           ]}
         >
           {#each breadcrumb as crumb, index (crumb.label)}
@@ -80,12 +84,7 @@
         </ol>
       </nav>
     {/if}
-    <h1
-      class={[
-        "text-2xl font-semibold text-balance sm:text-3xl",
-        split && "xl:text-4xl",
-      ]}
-    >
+    <h1 class={["text-2xl font-semibold text-balance sm:text-3xl", ui.h1]}>
       {title}
     </h1>
     <p
@@ -94,12 +93,7 @@
       {lede}
     </p>
     {#if actions}
-      <div
-        class={[
-          "flex flex-wrap items-center gap-2 pt-2",
-          !split && "justify-center",
-        ]}
-      >
+      <div class={["flex flex-wrap items-center gap-2 pt-2", ui.actions]}>
         {@render actions()}
       </div>
     {/if}

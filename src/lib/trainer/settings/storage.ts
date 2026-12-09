@@ -1,99 +1,68 @@
 import * as z from "zod/mini";
 
+import { centimetersPerSecondToSpeed } from "../engine/core";
 import type { SizeProfile, SpeedProfile } from "../engine/profiles";
-import { centimetersPerSecondToSpeed } from "../engine/speed";
-import { isHexColor } from "./colors";
-import { defaultDrill, getDrill } from "./drills";
-import { isLetterWeight, isLilacChaserColor, isTargetForm } from "./options";
-import { isPursuitPattern } from "./patterns";
-import { clampSetting, createDefaultSettings } from "./settings";
+import * as S from "./settings";
 import type { RangedSetting, TrainerSettings } from "./settings";
 
-// Saved settings name the drill `presetId`, from before drills were called
-// drills. Only this file knows that name.
-const SETTINGS_KEY = "foveaflow.settings.v4";
-const PREVIOUS_SETTINGS_KEY = "foveaflow.settings.v3";
-const LEGACY_SETTINGS_KEY = "foveaflow.settings.v2";
+const KEYS = [
+  "foveaflow.settings.v4",
+  "foveaflow.settings.v3",
+  "foveaflow.settings.v2",
+] as const;
 
-/** Version 2 stored the default target color instead of following the theme. */
-const LEGACY_DEFAULT_BALL_COLOR = "#76d900";
+const mul = z.number().check(z.minimum(0), z.maximum(4));
+const pos = z.number().check(z.positive());
+const min0 = z.number().check(z.minimum(0));
 
-const LEGACY_DEFAULT_LETTER_COLOR = "#000000";
-const SAVE_DELAY_MS = 250;
-
-const multiplierSchema = z.number().check(z.minimum(0), z.maximum(4));
-
-const isOrderedRange = (profile: {
-  minMultiplier: number;
-  maxMultiplier: number;
-}) => profile.minMultiplier <= profile.maxMultiplier;
-
-const speedProfileSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("constant") }),
+const waveSchema = <K extends "sine" | "pulse">(kind: K) =>
   z
     .object({
-      kind: z.literal("sine"),
-      maxMultiplier: multiplierSchema,
-      minMultiplier: multiplierSchema,
-      periodSec: z.number().check(z.positive()),
+      kind: z.literal(kind),
+      maxMultiplier: mul,
+      minMultiplier: mul,
+      periodSec: pos,
     })
-    .check(z.refine(isOrderedRange)),
+    .check(z.refine((p) => p.minMultiplier <= p.maxMultiplier));
+
+const speedSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("constant") }),
+  waveSchema("sine"),
   z.object({
-    intervalSec: z.number().check(z.positive()),
+    intervalSec: pos,
     kind: z.literal("steps"),
-    multipliers: z
-      .array(multiplierSchema)
-      .check(z.minLength(1), z.maxLength(32)),
-    transitionSec: z.number().check(z.minimum(0)),
+    multipliers: z.array(mul).check(z.minLength(1), z.maxLength(32)),
+    transitionSec: min0,
   }),
   z.object({
-    fromMultiplier: multiplierSchema,
+    fromMultiplier: mul,
     kind: z.literal("loopRamp"),
-    periodSec: z.number().check(z.positive()),
-    resetSec: z.number().check(z.minimum(0)),
-    toMultiplier: multiplierSchema,
+    periodSec: pos,
+    resetSec: min0,
+    toMultiplier: mul,
   }),
 ]) satisfies z.ZodMiniType<SpeedProfile>;
 
-const sizeProfileSchema = z.discriminatedUnion("kind", [
+const sizeSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("constant") }),
-  z
-    .object({
-      kind: z.literal("pulse"),
-      maxMultiplier: multiplierSchema,
-      minMultiplier: multiplierSchema,
-      periodSec: z.number().check(z.positive()),
-    })
-    .check(z.refine(isOrderedRange)),
+  waveSchema("pulse"),
 ]) satisfies z.ZodMiniType<SizeProfile>;
 
-// Speed used to be saved with a unit. deg/s was the default unit and matches
-// today's scale. screen/s depended on the window, so it falls back to the
-// drill's default speed.
-const legacySpeedSchema = z.pipe(
-  z.object({
-    unit: z.enum(["cm/s", "deg/s", "screen/s"]),
-    value: z.number(),
-  }),
-  z.transform(({ unit, value }) => {
-    if (unit === "deg/s") {
-      return value;
-    }
+const legacyUnits: Record<
+  "cm/s" | "deg/s" | "screen/s",
+  (v: number) => number | null
+> = {
+  "cm/s": centimetersPerSecondToSpeed,
+  "deg/s": (v) => v,
+  "screen/s": () => null,
+};
 
-    if (unit === "cm/s") {
-      return centimetersPerSecondToSpeed(value);
-    }
-
-    return null;
-  })
+const legacySpeed = z.pipe(
+  z.object({ unit: z.enum(["cm/s", "deg/s", "screen/s"]), value: z.number() }),
+  z.transform(({ unit, value }) => legacyUnits[unit](value))
 );
 
-/**
- * Every field is optional. Most are only type-checked here, and `fromStored`
- * replaces bad values one by one. A field of the wrong type, or an invalid
- * speed or size profile, rejects the whole save.
- */
-const storedSettingsSchema = z.partial(
+const storedSchema = z.partial(
   z.object({
     ballColor: z.nullable(z.string()),
     baseRadiusPx: z.number(),
@@ -109,150 +78,148 @@ const storedSettingsSchema = z.partial(
     patternId: z.string(),
     presetId: z.string(),
     showTrail: z.boolean(),
-    sizeProfile: sizeProfileSchema,
-    speed: z.union([z.number(), legacySpeedSchema]),
-    speedProfile: speedProfileSchema,
+    sizeProfile: sizeSchema,
+    speed: z.union([z.number(), legacySpeed]),
+    speedProfile: speedSchema,
     targetCount: z.number(),
     targetForm: z.string(),
     targetOpacity: z.number(),
   })
 );
 
-type StoredSettings = z.infer<typeof storedSettingsSchema>;
+type Stored = z.infer<typeof storedSchema>;
 
-/** Turns stored values into valid settings, falling back to defaults field by field. */
-const fromStored = (stored: StoredSettings): TrainerSettings => {
-  const drill = getDrill(stored.presetId ?? defaultDrill.id);
-  const defaults = createDefaultSettings(drill);
+const RANGED: readonly RangedSetting[] = [
+  "baseRadiusPx",
+  "distractorBrightness",
+  "distractorCount",
+  "letterScale",
+  "lilacChaserScale",
+  "speed",
+  "targetCount",
+  "targetOpacity",
+];
 
-  const ranged = (setting: RangedSetting, value: number | null = null) => {
-    const number = value ?? Number.NaN;
+const valid = <I, O extends I>(v: I, check: (x: I) => x is O, fallback: O): O =>
+  check(v) ? v : fallback;
 
-    return Number.isFinite(number)
-      ? clampSetting(setting, number)
-      : defaults[setting];
-  };
+const isNum = (v: number | null | undefined): v is number => Number.isFinite(v);
 
-  // Only Smooth Pursuit lets you pick a path. Other drills always use their own.
-  const patternId =
-    drill.id === "pursuit" &&
-    stored.patternId !== undefined &&
-    isPursuitPattern(stored.patternId)
-      ? stored.patternId
-      : drill.patternId;
+const applyRanges = (out: TrainerSettings, s: Stored) => {
+  for (const k of RANGED) {
+    const v = s[k];
 
-  const sizeProfile = stored.sizeProfile ?? defaults.sizeProfile;
-
-  return {
-    ballColor: isHexColor(stored.ballColor) ? stored.ballColor : null,
-    baseRadiusPx: ranged("baseRadiusPx", stored.baseRadiusPx),
-    distractorBrightness: ranged(
-      "distractorBrightness",
-      stored.distractorBrightness
-    ),
-    distractorCount: ranged("distractorCount", stored.distractorCount),
-    drillId: drill.id,
-    letterColor: isHexColor(stored.letterColor) ? stored.letterColor : null,
-    letterEnabled: stored.letterEnabled === true,
-    letterScale: ranged("letterScale", stored.letterScale),
-    letterWeight:
-      stored.letterWeight !== undefined && isLetterWeight(stored.letterWeight)
-        ? stored.letterWeight
-        : defaults.letterWeight,
-    lilacChaserBallColor:
-      stored.lilacChaserBallColor !== undefined &&
-      isLilacChaserColor(stored.lilacChaserBallColor)
-        ? stored.lilacChaserBallColor
-        : defaults.lilacChaserBallColor,
-    lilacChaserScale: ranged("lilacChaserScale", stored.lilacChaserScale),
-    motionDirection: stored.motionDirection === -1 ? -1 : 1,
-    patternId,
-    showTrail: stored.showTrail === true,
-    sizeProfile,
-    speed: ranged("speed", stored.speed),
-    // Size pulse runs at a steady speed.
-    speedProfile:
-      sizeProfile.kind === "pulse"
-        ? { kind: "constant" }
-        : (stored.speedProfile ?? defaults.speedProfile),
-    targetCount: ranged("targetCount", stored.targetCount),
-    targetForm:
-      stored.targetForm !== undefined && isTargetForm(stored.targetForm)
-        ? stored.targetForm
-        : defaults.targetForm,
-    targetOpacity: ranged("targetOpacity", stored.targetOpacity),
-  };
+    if (isNum(v)) {
+      out[k] = S.clampSetting(k, v);
+    }
+  }
 };
 
-/** Saved settings, or null when there are none or they cannot be read. */
+const fromStored = (s: Stored): TrainerSettings => {
+  const drill = S.getDrill(s.presetId ?? S.defaultDrill.id);
+  const out = S.createDefaultSettings(drill);
+  applyRanges(out, s);
+  out.ballColor = valid(s.ballColor, S.isHexColor, null);
+  out.letterColor = valid(s.letterColor, S.isHexColor, null);
+  out.letterEnabled = s.letterEnabled === true;
+  out.showTrail = s.showTrail === true;
+  out.letterWeight = valid(s.letterWeight, S.isLetterWeight, out.letterWeight);
+
+  out.lilacChaserBallColor = valid(
+    s.lilacChaserBallColor,
+    S.isLilacChaserColor,
+    out.lilacChaserBallColor
+  );
+
+  out.targetForm = valid(s.targetForm, S.isTargetForm, out.targetForm);
+
+  if (drill.id === "pursuit") {
+    out.patternId = valid(s.patternId, S.isPursuitPattern, out.patternId);
+  }
+
+  out.motionDirection = S.isReversible(out.patternId)
+    ? (s.motionDirection ?? 1)
+    : 1;
+
+  out.sizeProfile = s.sizeProfile ?? out.sizeProfile;
+  out.speedProfile =
+    out.sizeProfile.kind === "pulse"
+      ? out.speedProfile
+      : (s.speedProfile ?? out.speedProfile);
+
+  return out;
+};
+
+const stripLegacy = (s: Stored) => {
+  if (s.ballColor?.toLowerCase() === "#76d900") {
+    s.ballColor = null;
+  }
+
+  if (s.letterColor?.toLowerCase() === "#000000") {
+    s.letterColor = null;
+  }
+};
+
+const findRaw = (store: Storage | undefined) => {
+  for (const key of KEYS) {
+    const raw = store?.getItem(key) ?? "";
+
+    if (raw !== "") {
+      return { isLegacy: key !== KEYS[0], raw };
+    }
+  }
+
+  return null;
+};
+
 export const loadSettings = (): TrainerSettings | null => {
   try {
-    const value = globalThis.localStorage?.getItem(SETTINGS_KEY) ?? "";
+    const hit = findRaw(globalThis.localStorage);
 
-    if (value !== "") {
-      return fromStored(storedSettingsSchema.parse(JSON.parse(value)));
-    }
-
-    const previousValue =
-      globalThis.localStorage?.getItem(PREVIOUS_SETTINGS_KEY) ?? "";
-
-    const legacyValue =
-      globalThis.localStorage?.getItem(LEGACY_SETTINGS_KEY) ?? "";
-
-    const olderValue = previousValue === "" ? legacyValue : previousValue;
-
-    if (olderValue === "") {
+    if (!hit) {
       return null;
     }
 
-    const stored = storedSettingsSchema.parse(JSON.parse(olderValue));
+    const parsed = storedSchema.parse(JSON.parse(hit.raw));
 
-    if (stored.ballColor?.toLowerCase() === LEGACY_DEFAULT_BALL_COLOR) {
-      stored.ballColor = null;
+    if (hit.isLegacy) {
+      stripLegacy(parsed);
     }
 
-    if (stored.letterColor?.toLowerCase() === LEGACY_DEFAULT_LETTER_COLOR) {
-      stored.letterColor = null;
-    }
-
-    return fromStored(stored);
+    return fromStored(parsed);
   } catch {
     return null;
   }
 };
 
-const saveSettings = ({ drillId, ...settings }: TrainerSettings) => {
-  try {
-    globalThis.localStorage?.setItem(
-      SETTINGS_KEY,
-      JSON.stringify({ ...settings, presetId: drillId })
-    );
-    globalThis.localStorage?.removeItem(PREVIOUS_SETTINGS_KEY);
-    globalThis.localStorage?.removeItem(LEGACY_SETTINGS_KEY);
-  } catch {
-    // Browser privacy settings can block storage.
-  }
-};
-
-/** Coalesces rapid changes, like a dragged slider, into one write. */
 export class SettingsSaver {
-  #timeout: ReturnType<typeof setTimeout> | undefined;
+  #timer: ReturnType<typeof setTimeout> | undefined;
   #pending: TrainerSettings | undefined;
 
   schedule(settings: TrainerSettings) {
     this.#pending = settings;
-    globalThis.clearTimeout(this.#timeout);
-    this.#timeout = globalThis.setTimeout(this.flush, SAVE_DELAY_MS);
+    globalThis.clearTimeout(this.#timer);
+    this.#timer = globalThis.setTimeout(this.flush, 250);
   }
 
-  /** Saves pending changes now, for example when the page is hidden. */
   flush = () => {
-    globalThis.clearTimeout(this.#timeout);
-    this.#timeout = undefined;
+    globalThis.clearTimeout(this.#timer);
+    this.#timer = undefined;
 
-    if (this.#pending) {
-      saveSettings(this.#pending);
-      this.#pending = undefined;
+    if (!this.#pending) {
+      return;
+    }
+
+    const { drillId, ...rest } = this.#pending;
+    this.#pending = undefined;
+
+    try {
+      const store = globalThis.localStorage;
+      store?.setItem(KEYS[0], JSON.stringify({ ...rest, presetId: drillId }));
+      store?.removeItem(KEYS[1]);
+      store?.removeItem(KEYS[2]);
+    } catch {
+      // Storage blocked.
     }
   };
 }

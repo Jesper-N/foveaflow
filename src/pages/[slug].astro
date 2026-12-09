@@ -1,0 +1,69 @@
+---
+import ArticlePage from "$lib/components/site/article-page.svelte";
+import NoscriptFallback from "$lib/components/site/noscript-fallback.astro";
+import TrainerApp from "$lib/components/trainer/trainer-app.svelte";
+import { drillRoutes } from "$lib/content/content";
+import type { DrillRoute } from "$lib/content/content";
+import { articles, legalPages } from "$lib/content/pages";
+import type { ContentPage } from "$lib/content/pages";
+import {
+  contentStructuredData,
+  drillRouteStructuredData,
+  getSiteOrigin,
+  robotsMeta,
+} from "$lib/seo/head";
+
+import BaseLayout from "../layouts/base-layout.astro";
+
+type Props =
+  | { kind: "drill"; route: DrillRoute }
+  | { kind: "content"; page: ContentPage };
+
+export const getStaticPaths = () => [
+  ...drillRoutes.map((route) => ({
+    params: { slug: route.slug },
+    props: { kind: "drill" as const, route },
+  })),
+  ...[...articles, ...Object.values(legalPages)].map((page) => ({
+    params: { slug: page.slug },
+    props: { kind: "content" as const, page },
+  })),
+];
+
+const site = getSiteOrigin(Astro.site);
+const { props } = Astro;
+
+const head =
+  props.kind === "drill"
+    ? {
+        canonicalPath: props.route.path,
+        description: props.route.description,
+        robots: props.route.indexable ? robotsMeta.index : robotsMeta.noindex,
+        title: props.route.title,
+        ...(props.route.indexable
+          ? { structuredData: drillRouteStructuredData(props.route, site) }
+          : null),
+      }
+    : {
+        canonicalPath: props.page.path,
+        description: props.page.description,
+        ogType: "article" as const,
+        structuredData: contentStructuredData(props.page, site),
+        title: props.page.metaTitle,
+      };
+---
+
+<BaseLayout {...head}>
+  {props.kind === "drill" ? (
+    <>
+      <TrainerApp routeSlug={props.route.slug} client:load />
+      <NoscriptFallback
+        heading={props.route.heading}
+        description={props.route.description}
+        showHomeLink
+      />
+    </>
+  ) : (
+    <ArticlePage page={props.page} client:load />
+  )}
+</BaseLayout>

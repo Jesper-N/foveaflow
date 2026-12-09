@@ -13,4 +13,20 @@ export default defineConfig({
     typeAware: true,
     typeCheck: true,
   },
+  rules: {
+    complexity: ["error", 10],
+    "max-depth": ["error", 3],
+    "max-params": ["error", 4],
+    "typescript/consistent-type-assertions": [
+      "error",
+      { assertionStyle: "never" },
+    ],
+    "typescript/switch-exhaustiveness-check": [
+      "error",
+      {
+        considerDefaultExhaustiveForUnions: false,
+        requireDefaultForNonUnion: true,
+      },
+    ],
+  },
 });

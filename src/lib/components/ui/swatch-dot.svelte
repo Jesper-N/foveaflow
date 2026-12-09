@@ -1,23 +1,21 @@
 <script lang="ts">
-  import { inkOn, isNearlyNeutralEdge } from "$lib/trainer/settings/colors";
+  import { inkOn, isNearlyNeutralEdge } from "$lib/trainer/settings/settings";
   import { CheckIcon } from "@lucide/svelte";
-  import type { Attachment } from "svelte/attachments";
+
+  import { setStyle } from "./styles";
 
   let { color }: { color: string } = $props();
-
-  const paint: Attachment<HTMLElement> = (node) => {
-    node.style.setProperty("background-color", color);
-    node.style.setProperty("color", inkOn(color));
-
-    if (isNearlyNeutralEdge(color)) {
-      node.style.setProperty("box-shadow", "inset 0 0 0 1px var(--border)");
-    }
-  };
 </script>
 
 <span
   class="ease-spring grid size-6 scale-80 place-items-center rounded-full transition-[scale] duration-220 group-hover/swatch:scale-90 group-data-checked/swatch:scale-100 group-data-selected/swatch:scale-100"
-  {@attach paint}
+  {@attach setStyle({
+    backgroundColor: color,
+    boxShadow: isNearlyNeutralEdge(color)
+      ? "inset 0 0 0 1px var(--border)"
+      : undefined,
+    color: inkOn(color),
+  })}
   aria-hidden="true"
 >
   <CheckIcon

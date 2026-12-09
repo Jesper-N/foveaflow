@@ -1,113 +1,82 @@
-// Adds a `modulepreload` link for every script an island imports up front to
-// each built page. Astro requests an island's component and renderer only when
-// the page reaches the island, and the browser finds their imports only after
-// they download, so without preloads the scripts arrive in two rounds.
-// Dynamic imports, like translations, still load on demand. ui-sdk fetches its
-// sheet presentation as soon as a touch screen mounts a popup, so pages that
-// can import it preload it for coarse pointers only. Runs after `astro build`.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-const DIST_DIR = "dist";
+import { Glob } from "bun";
 
-const ISLAND_SCRIPT_PATTERN =
+const DIST = "dist";
+
+const ISLAND_RE =
   /\s(?:component|renderer)-url="(?<url>\/_astro\/[^"]+\.js)"/gu;
 
-/**
- * Built chunks start with their static imports, like
- * `import{a as b}from"./c.js";`. The sticky flag stops at the first other
- * statement, so dynamic imports further down never match.
- */
-const LEADING_IMPORT_PATTERN =
-  /import\s*(?:[^"';]*from\s*)?"(?<specifier>\.\/[^"]+)";?/guy;
+const IMPORT_RE = /import\s*(?:[^"';]*from\s*)?"(?<spec>\.\/[^"]+)";?/guy;
+const cache = new Map<string, string[]>();
 
-/** Vite puts its dynamic import map on the first line, before the imports. */
-const VITE_DEPS_PREAMBLE = "const __vite__mapDeps=";
+const importsOf = (url: string) => {
+  let list = cache.get(url);
 
-const TOUCH_ONLY_CHUNK_PATTERN = /^sheet-presentation\.[\w-]+\.js$/u;
+  if (!list) {
+    const code = readFileSync(path.join(DIST, url), "utf-8");
 
-const listHtmlFiles = (dir: string): string[] =>
-  readdirSync(dir, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith(".html"))
-    .map((entry) => path.join(entry.parentPath, entry.name));
-
-const importsByUrl = new Map<string, string[]>();
-
-const readStaticImports = (url: string) => {
-  let imports = importsByUrl.get(url);
-
-  if (!imports) {
-    const code = readFileSync(path.join(DIST_DIR, url), "utf-8");
-
-    const body = code.startsWith(VITE_DEPS_PREAMBLE)
+    const body = code.startsWith("const __vite__mapDeps=")
       ? code.slice(code.indexOf("\n") + 1)
       : code;
 
-    imports = [...body.matchAll(LEADING_IMPORT_PATTERN)].map(({ groups }) =>
-      path.posix.join(path.posix.dirname(url), groups?.["specifier"] ?? "")
+    list = [...body.matchAll(IMPORT_RE)].map(({ groups }) =>
+      path.posix.join(path.posix.dirname(url), groups?.["spec"] ?? "")
     );
-    importsByUrl.set(url, imports);
+    cache.set(url, list);
   }
 
-  return imports;
+  return list;
 };
 
-/** Adds `urls` and everything they import up front to `modules`. */
-const collectModules = (urls: string[], modules: Set<string>) => {
+const collect = (urls: string[], seen = new Set<string>()) => {
   for (const url of urls) {
-    if (!modules.has(url)) {
-      modules.add(url);
-      collectModules(readStaticImports(url), modules);
+    if (!seen.has(url)) {
+      seen.add(url);
+      collect(importsOf(url), seen);
     }
   }
 
-  return modules;
+  return seen;
 };
 
-const touchOnlyChunk = readdirSync(path.join(DIST_DIR, "_astro")).find((name) =>
-  TOUCH_ONLY_CHUNK_PATTERN.test(name)
+const touchChunk = readdirSync(path.join(DIST, "_astro")).find((n) =>
+  /^sheet-presentation\.[\w-]+\.js$/u.test(n)
 );
 
-const importsTouchOnlyChunk = (url: string) =>
-  touchOnlyChunk !== undefined &&
-  readFileSync(path.join(DIST_DIR, url), "utf-8").includes(
-    `./${touchOnlyChunk}`
-  );
+const preload = (u: string, media = "") =>
+  `<link rel="modulepreload" href="${u}"${media}>`;
 
-let pageCount = 0;
+let pages = 0;
 
-for (const file of listHtmlFiles(DIST_DIR)) {
+for (const rel of new Glob("**/*.html").scanSync(DIST)) {
+  const file = path.join(DIST, rel);
   const html = readFileSync(file, "utf-8");
 
-  const islandUrls = [...html.matchAll(ISLAND_SCRIPT_PATTERN)].map(
+  const roots = [...html.matchAll(ISLAND_RE)].map(
     ({ groups }) => groups?.["url"] ?? ""
   );
 
-  if (islandUrls.length === 0) {
+  if (roots.length === 0) {
     continue;
   }
 
-  const modules = collectModules(islandUrls, new Set());
+  const mods = collect(roots);
 
-  const links = [...modules]
-    .map((url) => `<link rel="modulepreload" href="${url}">`)
-    .join("");
+  const touch =
+    touchChunk !== undefined &&
+    [...mods].some((u) =>
+      readFileSync(path.join(DIST, u), "utf-8").includes(`./${touchChunk}`)
+    )
+      ? [...collect([`/_astro/${touchChunk}`])].flatMap((u) =>
+          mods.has(u) ? [] : [preload(u, ' media="(pointer: coarse)"')]
+        )
+      : [];
 
-  const touchLinks =
-    touchOnlyChunk !== undefined && [...modules].some(importsTouchOnlyChunk)
-      ? [...collectModules([`/_astro/${touchOnlyChunk}`], new Set())]
-          .flatMap((url) =>
-            modules.has(url)
-              ? []
-              : [
-                  `<link rel="modulepreload" href="${url}" media="(pointer: coarse)">`,
-                ]
-          )
-          .join("")
-      : "";
-
-  writeFileSync(file, html.replace("</head>", `${links}${touchLinks}</head>`));
-  pageCount += 1;
+  const tags = [...[...mods].map((u) => preload(u)), ...touch].join("");
+  writeFileSync(file, html.replace("</head>", `${tags}</head>`));
+  pages += 1;
 }
 
-process.stdout.write(`Added module preloads to ${pageCount} page(s).\n`);
+process.stdout.write(`Added module preloads to ${pages} page(s).\n`);

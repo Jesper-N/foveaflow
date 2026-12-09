@@ -6,13 +6,7 @@
   import { on } from "svelte/events";
   import { fly } from "svelte/transition";
 
-  interface Props {
-    side?: "top" | "bottom";
-    offset?: number;
-    clearOf?: string;
-    class?: ClassValue;
-    children: Snippet;
-  }
+  import { prefersReducedMotion } from "./styles";
 
   let {
     side = "top",
@@ -20,7 +14,13 @@
     clearOf,
     class: className,
     children,
-  }: Props = $props();
+  }: {
+    side?: "top" | "bottom";
+    offset?: number;
+    clearOf?: string | undefined;
+    class?: ClassValue;
+    children: Snippet;
+  } = $props();
 
   const OPEN_DELAY_MS = 420;
   const HIDE_GRACE_MS = 140;
@@ -29,7 +29,7 @@
 
   let tip = $state.raw<HTMLDivElement>();
   let measure = $state.raw<HTMLSpanElement>();
-  let label = $state("");
+  let tipText = $state("");
   let shortcut = $state<string | undefined>();
   let serial = $state(0);
   let shift = $state(0);
@@ -78,6 +78,15 @@
     }
   };
 
+  const reveal = async (trigger: HTMLElement, group: HTMLElement) => {
+    snap = !open;
+    await place(trigger, group);
+    open = true;
+    requestAnimationFrame(() => {
+      snap = false;
+    });
+  };
+
   const show = (trigger: HTMLElement, group: HTMLElement) => {
     window.clearTimeout(hideTimer);
     window.clearTimeout(openTimer);
@@ -87,9 +96,7 @@
     }
 
     const travelling = open || performance.now() - closedAt < REOPEN_WINDOW_MS;
-
     const previous = current;
-
     current = trigger;
     shift =
       previous === null
@@ -98,24 +105,15 @@
             trigger.getBoundingClientRect().left -
               previous.getBoundingClientRect().left
           );
-    label = trigger.dataset["tip"] ?? "";
+    tipText = trigger.dataset["tip"] ?? "";
     shortcut = trigger.dataset["tipKey"];
     serial += 1;
 
-    const reveal = async () => {
-      snap = !open;
-      await place(trigger, group);
-      open = true;
-      requestAnimationFrame(() => {
-        snap = false;
-      });
-    };
-
     if (travelling) {
-      void reveal();
+      void reveal(trigger, group);
     } else {
       openTimer = window.setTimeout(() => {
-        void reveal();
+        void reveal(trigger, group);
       }, OPEN_DELAY_MS);
     }
   };
@@ -192,14 +190,19 @@
     };
   };
 
-  const still = () =>
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
   const labelIn = (node: Element) =>
-    fly(node, { duration: 220, opacity: 0, x: still() ? 0 : shift * 14 });
+    fly(node, {
+      duration: 220,
+      opacity: 0,
+      x: prefersReducedMotion() ? 0 : shift * 14,
+    });
 
   const labelOut = (node: Element) =>
-    fly(node, { duration: 160, opacity: 0, x: still() ? 0 : shift * -14 });
+    fly(node, {
+      duration: 160,
+      opacity: 0,
+      x: prefersReducedMotion() ? 0 : shift * -14,
+    });
 </script>
 
 <div class={["relative", className]} {@attach follow}>
@@ -220,7 +223,7 @@
         in:labelIn
         out:labelOut
       >
-        {label}
+        {tipText}
         {#if shortcut}
           <kbd
             class="bg-primary-foreground/16 text-2xs grid h-4.5 min-w-4.5 place-items-center rounded-xs px-1 font-sans font-semibold"
@@ -236,7 +239,7 @@
     class="pointer-events-none invisible fixed top-0 left-0 flex items-center gap-2 ps-2.5 pe-1.5 text-xs font-medium whitespace-nowrap"
     aria-hidden="true"
   >
-    {label}
+    {tipText}
     {#if shortcut}
       <kbd class="text-2xs grid h-4.5 min-w-4.5 px-1 font-sans font-semibold">
         {shortcut}

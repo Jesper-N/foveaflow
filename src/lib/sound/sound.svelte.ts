@@ -1,32 +1,22 @@
 import { bind, play, setEnabled, setTheme, unlock } from "cuelume";
-import type { PlayOptions, SoundName } from "cuelume";
 import { on } from "svelte/events";
 
-const STORAGE_KEY = "foveaflow-sound";
-const MUTE_AFTER_MS = 400;
-const SLIDE_GAP_MS = 150;
+export const cueToggle = (forward: boolean) => {
+  play("toggle", { direction: forward ? "forward" : "back" });
+};
 
-/** bencho's slider tick sits under Cuelume's cues once it is 1.2× louder. */
-const SLIDE_MIX = 1.2;
+export const cuePanel = (open: boolean) => {
+  play(open ? "open" : "close", { emphasis: "subtle" });
+};
 
-/** bencho's slider tick: one soft sine that glides down a little as it fades. */
-const DRAG = {
-  attackMs: 28,
-  fromHz: 174,
-  gain: 0.034,
-  lowpassHz: 640,
-  ms: 250,
-  toHz: 155,
-} as const;
+const KEY = "foveaflow-sound";
+const silent = new Set(["imperative", "reset", "restore"]);
 
-/** Value changes that come from code or the browser, not from a person. */
-const silentReasons = new Set(["imperative", "reset", "restore"]);
-
-const readSaved = () => {
+const tryLocal = <T>(fn: (s: Storage) => T): T | null => {
   try {
-    return localStorage.getItem(STORAGE_KEY) !== "off";
+    return fn(globalThis.localStorage);
   } catch {
-    return true;
+    return null;
   }
 };
 
@@ -35,49 +25,39 @@ class Sound {
   #started = false;
   #lastSlide = Number.NEGATIVE_INFINITY;
   #muteTimer: number | undefined;
-  #context: AudioContext | undefined;
-  #stopWarmUp: (() => void) | undefined;
+  #ctx: AudioContext | undefined;
 
-  /** Reads the saved choice and binds the `data-cuelume-*` fields. Runs once per page. */
   start() {
     if (this.#started) {
       return;
     }
 
     this.#started = true;
-
-    this.enabled = readSaved();
+    this.enabled = tryLocal((s) => s.getItem(KEY)) !== "off";
     setEnabled(this.enabled);
     setTheme("bubble");
     bind();
 
-    const stops = ["pointerdown", "keydown"].map((type) =>
-      on(window, type, this.#warmUp, { capture: true })
-    );
+    const stops: (() => void)[] = [];
 
-    this.#stopWarmUp = () => {
+    const warmUp = () => {
       for (const stop of stops) {
         stop();
       }
+
+      if (this.enabled) {
+        void unlock();
+        this.#ctx ??= new AudioContext();
+        void this.#ctx.resume();
+      }
     };
+
+    stops.push(
+      on(window, "pointerdown", warmUp, { capture: true }),
+      on(window, "keydown", warmUp, { capture: true })
+    );
   }
 
-  /**
-   * Browsers start audio only after a press or a key, never on hover. The
-   * first one starts both engines, so every later sound, hover included,
-   * plays at once.
-   */
-  readonly #warmUp = () => {
-    this.#stopWarmUp?.();
-
-    if (this.enabled) {
-      void unlock();
-      this.#context ??= new AudioContext();
-      void this.#context.resume();
-    }
-  };
-
-  /** Turning sound off lets the switch's own off cue finish first. */
   setEnabled = (enabled: boolean) => {
     this.enabled = enabled;
     window.clearTimeout(this.#muteTimer);
@@ -89,80 +69,70 @@ class Sound {
     } else {
       this.#muteTimer = window.setTimeout(() => {
         setEnabled(false);
-      }, MUTE_AFTER_MS);
+      }, 400);
     }
 
-    try {
-      localStorage.setItem(STORAGE_KEY, enabled ? "on" : "off");
-    } catch {
-      // Browser privacy settings can block storage.
-    }
+    tryLocal((s) => {
+      s.setItem(KEY, enabled ? "on" : "off");
+    });
   };
 
-  /**
-   * A slider moved, at `position` from 0 (its start) to 1 (its end). The
-   * pitch follows the thumb, from 0.75× at the start to 1.5× at the end, and
-   * moves closer than the gap stay silent, so a slow drag ticks with each step
-   * and a fast one rolls at about seven a second.
-   */
-  slide = (position: number) => {
+  slide = (pos: number) => {
     const now = performance.now();
 
-    if (now - this.#lastSlide < SLIDE_GAP_MS) {
+    if (!this.enabled || now - this.#lastSlide < 150) {
       return;
     }
 
     this.#lastSlide = now;
-    this.#playTone(0.75 + Math.min(1, Math.max(0, position)) * 0.75);
+    const bend = 0.75 + Math.min(1, Math.max(0, pos)) * 0.75;
+    this.#ctx ??= new AudioContext();
+    const ctx = this.#ctx;
+
+    if (ctx.state !== "running") {
+      void ctx.resume();
+    }
+
+    const t0 = ctx.currentTime;
+    const t1 = t0 + 0.25;
+    const osc = ctx.createOscillator();
+    const lp = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+    osc.frequency.setValueAtTime(174 * bend, t0);
+    osc.frequency.exponentialRampToValueAtTime(155 * bend, t1);
+    lp.type = "lowpass";
+    lp.frequency.value = 640;
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(0.0408, t0 + 0.028);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t1);
+    osc.connect(lp).connect(gain).connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t1 + 0.02);
   };
-
-  #playTone(bend: number) {
-    if (!this.enabled) {
-      return;
-    }
-
-    this.#context ??= new AudioContext();
-
-    const context = this.#context;
-
-    if (context.state !== "running") {
-      void context.resume();
-    }
-
-    const start = context.currentTime;
-    const end = start + DRAG.ms / 1000;
-    const oscillator = context.createOscillator();
-    const lowpass = context.createBiquadFilter();
-    const envelope = context.createGain();
-
-    oscillator.frequency.setValueAtTime(DRAG.fromHz * bend, start);
-    oscillator.frequency.exponentialRampToValueAtTime(DRAG.toHz * bend, end);
-    lowpass.type = "lowpass";
-    lowpass.frequency.value = DRAG.lowpassHz;
-    envelope.gain.setValueAtTime(0.0001, start);
-    envelope.gain.exponentialRampToValueAtTime(
-      DRAG.gain * SLIDE_MIX,
-      start + DRAG.attackMs / 1000
-    );
-    envelope.gain.exponentialRampToValueAtTime(0.0001, end);
-    oscillator.connect(lowpass).connect(envelope).connect(context.destination);
-    oscillator.start(start);
-    oscillator.stop(end + 0.02);
-  }
 }
 
 export const sound = new Sound();
 
-export const cue = (name: SoundName, options?: PlayOptions) => {
-  play(name, options);
-};
-
-/** A choice in a row or list: later options rise, earlier ones fall. */
-export const cueChoice = (from: number, to: number) => {
-  if (from !== to) {
-    play("select", { direction: to < from ? "back" : "forward" });
-  }
-};
-
 export const isPersonChange = (details: { reason: string }) =>
-  !silentReasons.has(details.reason);
+  !silent.has(details.reason);
+
+export const onPick =
+  (
+    values: readonly string[],
+    current: () => string,
+    apply: (next: string) => void
+  ) =>
+  (next: string | null, details: { reason: string }) => {
+    if (next === null) {
+      return;
+    }
+
+    const from = values.indexOf(current());
+    const to = values.indexOf(next);
+
+    if (isPersonChange(details) && from !== to) {
+      play("select", { direction: to < from ? "back" : "forward" });
+    }
+
+    apply(next);
+  };

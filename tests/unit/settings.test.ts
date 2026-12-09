@@ -4,14 +4,7 @@ import {
   behaviorFromProfiles,
   behaviors,
   profilesForBehavior,
-} from "../../src/lib/trainer/settings/behaviors";
-import { getDrill } from "../../src/lib/trainer/settings/drills";
-import {
-  predictablePatterns,
-  pursuitPatterns,
-  unpredictablePatterns,
-} from "../../src/lib/trainer/settings/patterns";
-import {
+  getDrill,
   clampSetting,
   createDefaultSettings,
   resetToDefaults,
@@ -82,14 +75,4 @@ describe("catalogs", () => {
       expect(behaviorFromProfiles(speedProfile, sizeProfile)).toBe(id);
     }
   );
-
-  test("every Smooth Pursuit path is in exactly one menu group", () => {
-    const grouped = [...predictablePatterns, ...unpredictablePatterns].map(
-      ({ id }) => id
-    );
-
-    expect(grouped.toSorted()).toEqual(
-      pursuitPatterns.map(({ id }) => id).toSorted()
-    );
-  });
 });

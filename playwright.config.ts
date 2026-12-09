@@ -10,9 +10,18 @@ const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
   forbidOnly: true,
+  fullyParallel: true,
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile", use: { ...devices["Pixel 5"] } },
+    {
+      name: "desktop",
+      testIgnore: /mobile\.playwright\.ts$/u,
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      name: "mobile",
+      testMatch: /mobile\.playwright\.ts$/u,
+      use: { ...devices["Pixel 5"] },
+    },
   ],
   reporter: process.env["CI"] === undefined ? "list" : [["github"], ["list"]],
   testDir: "./tests",

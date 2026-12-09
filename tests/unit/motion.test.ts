@@ -1,34 +1,31 @@
 import { describe, expect, test } from "bun:test";
 
-import { FrameSampler } from "../../src/lib/trainer/canvas/frame-sampler";
-import { resolvePatternBounds } from "../../src/lib/trainer/engine/bounds";
+import { FrameSampler } from "../../src/lib/trainer/canvas/render";
 import {
+  resolvePatternBounds,
   letterAt,
   timeLetterBucket,
-} from "../../src/lib/trainer/engine/letters";
-import { itemAt } from "../../src/lib/trainer/engine/math";
-import { MotionClock } from "../../src/lib/trainer/engine/motion-clock";
+  itemAt,
+  createRng,
+  centimetersPerSecondToSpeed,
+  speedToPixelsPerSecond,
+} from "../../src/lib/trainer/engine/core";
+import type { PatternId, TargetFrame } from "../../src/lib/trainer/engine/core";
 import { PatternSampler } from "../../src/lib/trainer/engine/pattern-sampler";
 import type { PatternParams } from "../../src/lib/trainer/engine/pattern-sampler";
 import {
+  MotionClock,
   integrateSpeedProfile,
   maxSizeProfileRadius,
   sampleSizeProfile,
 } from "../../src/lib/trainer/engine/profiles";
 import type { SpeedProfile } from "../../src/lib/trainer/engine/profiles";
-import { createRng } from "../../src/lib/trainer/engine/random";
 import {
-  centimetersPerSecondToSpeed,
-  speedToPixelsPerSecond,
-} from "../../src/lib/trainer/engine/speed";
-import type {
-  PatternId,
-  TargetFrame,
-} from "../../src/lib/trainer/engine/types";
-import { profilesForBehavior } from "../../src/lib/trainer/settings/behaviors";
-import { getDrill } from "../../src/lib/trainer/settings/drills";
-import { pursuitPatterns } from "../../src/lib/trainer/settings/patterns";
-import { createDefaultSettings } from "../../src/lib/trainer/settings/settings";
+  profilesForBehavior,
+  getDrill,
+  pursuitPatterns,
+  createDefaultSettings,
+} from "../../src/lib/trainer/settings/settings";
 
 const ALL_PATTERNS: PatternId[] = [
   ...pursuitPatterns.map(({ id }) => id),
@@ -39,10 +36,11 @@ const ALL_PATTERNS: PatternId[] = [
 const ARENA = { height: 1080, width: 1920 };
 const SEED = 12_345;
 
-const params = (travelPx: number): PatternParams => ({
+const params = (travelPx: number, rng = createRng(SEED)): PatternParams => ({
   distractorCount: 4,
   pathMarginPx: 16,
   radiusPx: 30,
+  rng,
   targetCount: 2,
   travelPx,
 });
@@ -62,8 +60,7 @@ const samplePositions = (
       frames,
       patternId,
       arena,
-      params(travelPx),
-      rng
+      params(travelPx, rng)
     );
 
     return frames.slice(0, count).map((frame) => ({ ...frame }));
@@ -204,7 +201,7 @@ describe("patterns", () => {
     const frames: TargetFrame[] = [];
 
     const angleAt = (arena: typeof ARENA, travelPx: number) => {
-      sampler.sample(frames, "circle", arena, params(travelPx), rng);
+      sampler.sample(frames, "circle", arena, params(travelPx, rng));
       const { x, y } = itemAt(frames, 0);
 
       return Math.atan2(y - arena.height / 2, x - arena.width / 2);
@@ -222,7 +219,7 @@ describe("patterns", () => {
     const jumps: { x: number; y: number; alphas: number[] }[] = [];
 
     for (let travelPx = 0; travelPx < 3000; travelPx += 5) {
-      sampler.sample(frames, "teleport", ARENA, params(travelPx), rng);
+      sampler.sample(frames, "teleport", ARENA, params(travelPx, rng));
       const { x, y, alpha } = itemAt(frames, 0);
       jumps[sampler.jumpIndex] ??= { alphas: [], x, y };
       const jump = itemAt(jumps, sampler.jumpIndex);
@@ -292,8 +289,7 @@ describe("frames", () => {
     const sample = new FrameSampler().sample(
       settings,
       ARENA,
-      0,
-      0,
+      { elapsedSec: 0, travelPx: 0 },
       createRng(SEED)
     );
 
@@ -314,7 +310,8 @@ describe("frames", () => {
     const rng = createRng(SEED);
 
     const bucketAt = (elapsedSec: number, travelPx: number) =>
-      sampler.sample(settings, ARENA, elapsedSec, travelPx, rng).letterBucket;
+      sampler.sample(settings, ARENA, { elapsedSec, travelPx }, rng)
+        .letterBucket;
 
     expect(bucketAt(0, 10)).toBe(0);
     expect(bucketAt(30, 10)).toBe(0);

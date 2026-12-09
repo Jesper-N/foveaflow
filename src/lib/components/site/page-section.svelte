@@ -2,7 +2,7 @@
   import type { Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
 
-  import { bodyText, sectionHeading } from "./layout";
+  import { bodyText, sectionHeading } from "../ui/styles";
 
   interface Props extends HTMLAttributes<HTMLElement> {
     heading: string;

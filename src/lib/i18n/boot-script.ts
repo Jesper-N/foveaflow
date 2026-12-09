@@ -4,89 +4,14 @@ import {
   localeAliases,
   localeCookieMaxAge,
   localeCookieName,
-  localePrefixAliases,
-} from "./locales";
+} from "./i18n.svelte";
 
-const config = {
-  cookieMaxAge: localeCookieMaxAge,
-  cookieName: localeCookieName,
-  defaultLocale,
-  localeAliases,
-  localePrefixAliases,
-  locales: languageOptions.map((option) => option.locale),
-};
+const cfg = JSON.stringify({
+  a: localeAliases,
+  d: defaultLocale,
+  k: localeCookieName,
+  l: languageOptions.map((o) => o.locale),
+  m: localeCookieMaxAge,
+});
 
-/**
- * Inline script that runs before first paint. It sets `<html lang>` from the
- * saved or browser language and hides the page until that language's text
- * loads, so visitors never see English flash first. The lookup mirrors
- * `resolveSupportedLocale` in `locales.ts`.
- */
-export const localeBootScript = `
-(() => {
-  const config = ${JSON.stringify(config)};
-  const resolveSupportedLocale = (value) => {
-    if (!value) return null;
-
-    const locale = String(value).replace(/_/g, "-");
-    if (config.locales.includes(locale)) return locale;
-
-    const lower = locale.toLowerCase();
-    if (config.localeAliases[lower]) return config.localeAliases[lower];
-
-    const prefixAlias = config.localePrefixAliases.find(([prefix]) => lower.startsWith(prefix));
-    return prefixAlias ? prefixAlias[1] : null;
-  };
-  const readStoredLocale = () => {
-    try {
-      return window.localStorage.getItem(config.cookieName);
-    } catch {
-      return null;
-    }
-  };
-  const readCookieLocale = () => {
-    const cookiePrefix = config.cookieName + "=";
-    const cookie = document.cookie
-      .split(";")
-      .map((value) => value.trim())
-      .find((value) => value.startsWith(cookiePrefix));
-    if (!cookie) return null;
-
-    try {
-      return decodeURIComponent(cookie.slice(cookiePrefix.length));
-    } catch {
-      return null;
-    }
-  };
-  const readBrowserLocale = () => {
-    const languages = Array.isArray(navigator.languages) ? navigator.languages : [];
-    for (const language of [...languages, navigator.language]) {
-      const locale = resolveSupportedLocale(language);
-      if (locale) return locale;
-    }
-    return null;
-  };
-
-  const cookieLocale = resolveSupportedLocale(readCookieLocale());
-  const storedLocale = resolveSupportedLocale(readStoredLocale());
-  const locale = cookieLocale || storedLocale || readBrowserLocale() || config.defaultLocale;
-  document.documentElement.lang = locale;
-
-  if (locale !== config.defaultLocale) {
-    // Never keep the page hidden if the app fails to load.
-    document.documentElement.dataset.i18nPending = "true";
-    window.setTimeout(() => {
-      delete document.documentElement.dataset.i18nPending;
-    }, 2500);
-  }
-
-  if (storedLocale || locale !== config.defaultLocale) {
-    try {
-      const secure = window.location.protocol === "https:" ? "; Secure" : "";
-      document.cookie = config.cookieName + "=" + encodeURIComponent(locale) + "; Path=/; Max-Age=" + config.cookieMaxAge + "; SameSite=Lax" + secure;
-    } catch {
-      // Cookie writes can be blocked.
-    }
-  }
-})();
-`;
+export const localeBootScript = `(()=>{const c=${cfg},r=v=>{if(!v)return null;const s=String(v).replace(/_/g,"-");if(c.l.includes(s))return s;const x=s.toLowerCase(),p=x.split("-");return c.l.includes(p[0])?p[0]:c.a[x]||c.a[p[0]+"-"+p[1]]||c.a[p[0]]||null};let st=null,ck=null;try{st=localStorage.getItem(c.k)}catch{}const cp=c.k+"=",m=document.cookie.split(";").map(s=>s.trim()).find(s=>s.startsWith(cp));if(m)try{ck=decodeURIComponent(m.slice(cp.length))}catch{}const nav=(Array.isArray(navigator.languages)?navigator.languages:[]).concat(navigator.language).map(r).find(Boolean)||null;const sl=r(st),loc=r(ck)||sl||nav||c.d;document.documentElement.lang=loc;if(loc!==c.d){document.documentElement.dataset.i18nPending="true";setTimeout(()=>delete document.documentElement.dataset.i18nPending,2500)}if(sl||loc!==c.d)try{document.cookie=cp+encodeURIComponent(loc)+"; Path=/; Max-Age="+c.m+"; SameSite=Lax"+(location.protocol==="https:"?"; Secure":"")}catch{}})();`;

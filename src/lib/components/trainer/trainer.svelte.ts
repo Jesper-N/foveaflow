@@ -2,37 +2,16 @@ import {
   findDrillRoute,
   routeForDrill,
   slugFromPath,
-} from "$lib/content/drill-routes";
-import { homeCopy } from "$lib/content/home";
-import { siteMetadata } from "$lib/content/site";
-import { languageState } from "$lib/i18n/state.svelte";
-import { syncDocumentHead } from "$lib/seo/document-head";
-import { cue, sound } from "$lib/sound/sound.svelte";
-import { getCanvasTheme } from "$lib/trainer/canvas/theme";
-import type { ColorMode } from "$lib/trainer/canvas/theme";
-import { TrainerCanvas } from "$lib/trainer/canvas/trainer-canvas";
-import type { CanvasScene } from "$lib/trainer/canvas/trainer-canvas";
+} from "$lib/content/content";
+import { languageState, t } from "$lib/i18n/i18n.svelte";
+import { syncDocumentHead } from "$lib/seo/head";
+import { cuePanel, cueToggle, sound } from "$lib/sound/sound.svelte";
 import {
-  behaviorFromProfiles,
-  isBehaviorId,
-  profilesForBehavior,
-} from "$lib/trainer/settings/behaviors";
-import { fadeHexColor, isHexColor } from "$lib/trainer/settings/colors";
-import {
-  isLetterWeight,
-  isLilacChaserColor,
-  isTargetForm,
-} from "$lib/trainer/settings/options";
-import { isPursuitPattern, isReversible } from "$lib/trainer/settings/patterns";
-import {
-  clampSetting,
-  createDefaultSettings,
-  resetToDefaults,
-  settingRanges,
-  withDrill,
-  withPattern,
-  withRoute,
-} from "$lib/trainer/settings/settings";
+  createTrainerCanvas,
+  getCanvasTheme,
+} from "$lib/trainer/canvas/render";
+import type { CanvasScene, ColorMode } from "$lib/trainer/canvas/render";
+import * as S from "$lib/trainer/settings/settings";
 import type {
   RangedSetting,
   TrainerSettings,
@@ -40,71 +19,73 @@ import type {
 import { SettingsSaver, loadSettings } from "$lib/trainer/settings/storage";
 import { createSelectController } from "@ui-sdk/svelte/select";
 import { mode, setMode } from "mode-watcher";
-import { tick, untrack } from "svelte";
+import { createContext, tick, untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
 
-import { startAgentBridge } from "../agent-bridge";
-import { IdleCursor } from "./idle-cursor.svelte";
+import { startAgentBridge } from "../ui/styles";
+import type { SelectGroup } from "../ui/styles";
 import type { ShortcutAction } from "./shortcuts";
 
-/**
- * State and actions for the trainer page: the settings, the drill canvas,
- * the URL, and every panel and menu. Components get it from context and call
- * its methods instead of changing settings directly where a change needs
- * validation or side effects.
- */
+export type ActivePanel = "none" | "controls" | "guide";
 
-const focusDrillTabs = async () => {
-  await tick();
-  document
-    .querySelector<HTMLElement>("[data-island-drills] [data-checked]")
-    ?.focus();
+export const [getTrainer, setTrainer] = createContext<Trainer>();
+
+const guard =
+  <I, O extends I>(check: (v: I) => v is O, fn: (v: O) => void) =>
+  (v: I) => {
+    if (check(v)) {
+      fn(v);
+    }
+  };
+
+export const toGroup = (
+  items: readonly { id: string | number; name: string }[],
+  label?: string
+): SelectGroup => {
+  const options = items.map(({ id, name }) => ({
+    label: t(name),
+    value: String(id),
+  }));
+
+  return label === undefined ? { options } : { label, options };
 };
 
+export const patternGroups = () => [
+  toGroup(S.unpredictablePatterns, t("Unpredictable")),
+  toGroup(S.predictablePatterns, t("Predictable")),
+];
+
 export class Trainer {
-  settings = $state<TrainerSettings>(createDefaultSettings());
-  /** Slug of the page the browser is on, like `circle`. Empty on the homepage. */
+  settings = $state<TrainerSettings>(S.createDefaultSettings());
   routeSlug = $state("");
   motionPaused = $state(false);
-  controlsOpen = $state(false);
-  guideOpen = $state(false);
+  panel = $state<ActivePanel>("none");
   islandExpanded = $state(false);
+  cursorHidden = $state(false);
   panelReturnFocus = $state.raw<HTMLElement | "none">("none");
 
-  readonly cursor = new IdleCursor();
-  /** Opens the path menu from the P shortcut. */
-  readonly patternSelect = createSelectController<unknown>();
+  readonly patternSelect = createSelectController();
 
-  /** Settings save only after the saved ones have loaded, so defaults never overwrite them. */
-  #settingsLoaded = $state(false);
+  #loaded = $state(false);
+  #idleTimer: number | undefined;
   readonly #saver = new SettingsSaver();
-  readonly #canvas = new TrainerCanvas(() => this.#scene);
+  readonly #canvas = createTrainerCanvas(() => this.#scene);
 
-  colorMode = $derived.by((): ColorMode => {
-    const { current } = mode;
-
-    if (current === "light" || current === "dark") {
-      return current;
-    }
-
-    // Before mode-watcher resolves, trust the class its head script set.
-    const root = globalThis.document?.documentElement;
-
-    return root !== undefined && !root.classList.contains("dark")
-      ? "light"
-      : "dark";
-  });
+  colorMode = $derived<ColorMode>(
+    mode.current ??
+      (globalThis.document?.documentElement.classList.contains("dark")
+        ? "dark"
+        : "light")
+  );
 
   targetColor = $derived(
     this.settings.ballColor ?? getCanvasTheme(this.colorMode).targetColor
   );
-
   letterColor = $derived(
     this.settings.letterColor ?? getCanvasTheme(this.colorMode).canvasColor
   );
-
   distractorColor = $derived(
-    fadeHexColor(
+    S.fadeHexColor(
       this.targetColor,
       getCanvasTheme(this.colorMode).canvasColor,
       this.settings.distractorBrightness
@@ -112,41 +93,17 @@ export class Trainer {
   );
 
   route = $derived(findDrillRoute(this.routeSlug));
-  pageCopy = $derived(this.route?.copy ?? homeCopy);
-  /** On a drill page, the guide follows the drill that is actually selected. */
-  guideRoute = $derived.by(() => {
-    const { route, settings } = this;
-
-    if (!route) {
-      return null;
-    }
-
-    const isCurrent =
-      route.drillId === settings.drillId &&
-      (route.patternId === undefined || route.patternId === settings.patternId);
-
-    return isCurrent
-      ? route
-      : (routeForDrill(settings.drillId, settings.patternId) ?? route);
-  });
-
-  guideLastModified = $derived(
-    this.guideRoute?.lastModified ?? siteMetadata.homepageLastModified
-  );
-
   behavior = $derived(
-    behaviorFromProfiles(this.settings.speedProfile, this.settings.sizeProfile)
+    S.behaviorFromProfiles(
+      this.settings.speedProfile,
+      this.settings.sizeProfile
+    )
   );
-
-  canReverse = $derived(isReversible(this.settings.patternId));
+  canReverse = $derived(S.isReversible(this.settings.patternId));
   isPursuit = $derived(this.settings.drillId === "pursuit");
-  isDistractions = $derived(this.settings.drillId === "mot");
   isLilacChaser = $derived(this.settings.drillId === "lilacChaser");
 
-  /** The panels cover the drill, so it holds still while one is open. */
-  readonly #canvasPaused = $derived(
-    this.motionPaused || this.controlsOpen || this.guideOpen
-  );
+  readonly #canvasPaused = $derived(this.motionPaused || this.panel !== "none");
   readonly #snapshot = $derived($state.snapshot(this.settings));
   readonly #scene = $derived<CanvasScene>({
     colorMode: this.colorMode,
@@ -157,310 +114,254 @@ export class Trainer {
     targetColor: this.targetColor,
   });
 
+  readonly #shortcuts: Record<ShortcutAction, () => void> = {
+    growTarget: () => {
+      this.#step("baseRadiusPx", 1);
+    },
+    openControls: () => {
+      this.openPanel("controls");
+    },
+    openDrillSelect: () => {
+      if (!this.islandExpanded) {
+        cuePanel(true);
+      }
+
+      this.islandExpanded = true;
+      void (async () => {
+        await tick();
+        document
+          .querySelector<HTMLElement>("[data-island-drills] [data-checked]")
+          ?.focus();
+      })();
+    },
+    openGuide: () => {
+      this.openPanel("guide");
+    },
+    openPatternSelect: () => {
+      if (this.isPursuit) {
+        this.islandExpanded = true;
+        this.patternSelect.setOpen(true);
+      }
+    },
+    shrinkTarget: () => {
+      this.#step("baseRadiusPx", -1);
+    },
+    slowDown: () => {
+      this.#step("speed", -1);
+    },
+    speedUp: () => {
+      this.#step("speed", 1);
+    },
+    togglePause: () => {
+      this.togglePaused();
+    },
+    toggleTheme: () => {
+      const toLight = this.colorMode === "dark";
+      setMode(toLight ? "light" : "dark");
+      cueToggle(toLight);
+    },
+  };
+
   constructor(routeSlug: string) {
     this.routeSlug = routeSlug;
-    this.settings = withRoute(this.settings, findDrillRoute(routeSlug));
+    this.settings = S.withRoute(this.settings, findDrillRoute(routeSlug));
 
     $effect(() => {
-      if (this.#settingsLoaded) {
+      if (this.#loaded) {
         this.#saver.schedule(this.#snapshot);
       }
     });
-
-    // The canvas runs its own loop; these effects keep it in step with state.
     $effect(() => {
-      // Reading the paused state subscribes this effect to it.
       void this.#canvasPaused;
       untrack(() => {
         this.#canvas.syncPlayback();
       });
     });
     $effect(() => {
+      void this.colorMode;
+      untrack(() => {
+        this.#canvas.requestDraw(true);
+      });
+    });
+    $effect(() => {
       const { paused, settings } = this.#scene;
 
-      // Moving drills repaint every frame anyway. A paused drill, or the
-      // stepping Lilac Chaser, repaints only when asked, so ask on each change.
-      // A paused drill also drops its old trail.
       if (paused || settings.drillId === "lilacChaser") {
         untrack(() => {
-          this.#canvas.requestDraw({ clearTrail: paused });
+          this.#canvas.requestDraw(paused);
         });
       }
     });
   }
 
-  /** Loads saved settings and starts browser-only work. Returns the cleanup. */
   mount() {
-    this.#followBrowserRoute(loadSettings() ?? this.settings);
-    this.#settingsLoaded = true;
-
+    this.#followRoute(loadSettings() ?? this.settings);
+    this.#loaded = true;
     void languageState.init();
     sound.start();
     startAgentBridge();
-    this.cursor.wake();
+    this.wakeCursor();
 
-    // Pause for visitors who ask for less motion. They can still press play.
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    const pauseForReducedMotion = () => {
-      if (reducedMotion.matches) {
+    const pause = () => {
+      if (mq.matches) {
         this.motionPaused = true;
       }
     };
 
-    pauseForReducedMotion();
-    reducedMotion.addEventListener("change", pauseForReducedMotion);
+    pause();
+    mq.addEventListener("change", pause);
 
     return () => {
-      reducedMotion.removeEventListener("change", pauseForReducedMotion);
+      mq.removeEventListener("change", pause);
       this.#saver.flush();
-      this.cursor.stop();
+      window.clearTimeout(this.#idleTimer);
     };
   }
 
-  // Untracked so the canvas attaches once, not again on every state change
-  // the canvas reads while starting.
-  attachCanvas: Attachment<HTMLCanvasElement> = (canvas) =>
-    untrack(() => this.#canvas.attach(canvas));
+  attachCanvas: Attachment<HTMLCanvasElement> = (el) =>
+    untrack(() => this.#canvas.attach(el));
 
-  selectDrill = (drillId: string) => {
-    this.settings = withDrill(this.settings, drillId);
-    this.#startNewPattern();
+  wakeCursor = () => {
+    this.cursorHidden = false;
+    window.clearTimeout(this.#idleTimer);
+    this.#idleTimer = window.setTimeout(() => {
+      this.cursorHidden = true;
+    }, 2000);
   };
 
-  selectPattern = (patternId: string) => {
-    if (isPursuitPattern(patternId)) {
-      this.settings = withPattern(this.settings, patternId);
-      this.#startNewPattern();
-    }
+  selectDrill = (id: string) => {
+    this.settings = S.withDrill(this.settings, id);
+    this.#resetAndPush();
   };
 
-  selectBehavior = (behavior: string) => {
-    if (isBehaviorId(behavior)) {
-      Object.assign(this.settings, profilesForBehavior(behavior));
-    }
+  selectPattern = guard(S.isPursuitPattern, (id) => {
+    this.settings = S.withPattern(this.settings, id);
+    this.#resetAndPush();
+  });
+
+  selectBehavior = guard(S.isBehaviorId, (id) => {
+    Object.assign(this.settings, S.profilesForBehavior(id));
+  });
+
+  setRanged = (k: RangedSetting, v: number) => {
+    this.settings[k] = S.clampSetting(k, v);
   };
 
-  setRanged = (setting: RangedSetting, value: number) => {
-    if (Number.isFinite(value)) {
-      this.settings[setting] = clampSetting(setting, value);
-    }
+  setColor = (k: "ballColor" | "letterColor", c: string) => {
+    guard(S.isHexColor, (hex) => {
+      this.settings[k] = hex;
+    })(c);
   };
 
-  setBallColor = (color: string) => {
-    if (isHexColor(color)) {
-      this.settings.ballColor = color;
-    }
+  setForm = guard(S.isTargetForm, (v) => {
+    this.settings.targetForm = v;
+  });
+
+  setWeight = (v: string) => {
+    guard(S.isLetterWeight, (n) => {
+      this.settings.letterWeight = n;
+    })(Number(v));
   };
 
-  setLetterColor = (color: string) => {
-    if (isHexColor(color)) {
-      this.settings.letterColor = color;
-    }
-  };
+  setLilacColor = guard(S.isLilacChaserColor, (v) => {
+    this.settings.lilacChaserBallColor = v;
+  });
 
-  setLetterWeight = (weight: string) => {
-    const value = Number(weight);
-
-    if (isLetterWeight(value)) {
-      this.settings.letterWeight = value;
-    }
-  };
-
-  setTargetForm = (form: string) => {
-    if (isTargetForm(form)) {
-      this.settings.targetForm = form;
-    }
-  };
-
-  setLilacChaserColor = (color: string) => {
-    if (isLilacChaserColor(color)) {
-      this.settings.lilacChaserBallColor = color;
-    }
-  };
-
-  setDirection = (direction: string) => {
-    if (
-      this.canReverse &&
-      (direction === "forward" || direction === "reverse")
-    ) {
-      this.settings.motionDirection = direction === "forward" ? 1 : -1;
-    }
+  setDirection = (v: string) => {
+    this.settings.motionDirection = v === "reverse" ? -1 : 1;
   };
 
   toggleDirection = () => {
-    if (this.canReverse) {
-      this.settings.motionDirection =
-        this.settings.motionDirection === 1 ? -1 : 1;
-      cue("toggle", {
-        direction: this.settings.motionDirection === 1 ? "forward" : "back",
-      });
-    }
+    const next = this.settings.motionDirection === 1 ? -1 : 1;
+    this.settings.motionDirection = next;
+    cueToggle(next === 1);
   };
 
   togglePaused = () => {
     this.motionPaused = !this.motionPaused;
-    cue("toggle", { direction: this.motionPaused ? "back" : "forward" });
+    cueToggle(!this.motionPaused);
   };
 
   resetSettings = () => {
-    this.settings = resetToDefaults(this.settings);
+    this.settings = S.resetToDefaults(this.settings);
     this.#canvas.restart();
     this.#pushRoute();
   };
 
-  openControls = () => {
-    if (!this.controlsOpen) {
-      this.#rememberFocus();
-      this.controlsOpen = true;
-      cue("open", { emphasis: "subtle" });
+  openPanel = (next: Exclude<ActivePanel, "none">) => {
+    if (this.panel === next) {
+      return;
     }
-  };
 
-  openGuide = () => {
-    if (!this.guideOpen) {
-      this.#rememberFocus();
-      this.guideOpen = true;
-      cue("open", { emphasis: "subtle" });
-    }
-  };
-
-  #rememberFocus() {
-    const { activeElement } = document;
+    const el = document.activeElement;
 
     this.panelReturnFocus =
-      activeElement instanceof HTMLElement &&
-      activeElement !== document.body &&
-      activeElement.closest("[role='dialog']") === null
-        ? activeElement
+      el instanceof HTMLElement &&
+      el !== document.body &&
+      el.closest("[role='dialog']") === null
+        ? el
         : "none";
-  }
+    this.panel = next;
+    cuePanel(true);
+  };
 
-  /** Wakes the hidden cursor when the mouse moves. */
-  handlePointerMove = (event: PointerEvent) => {
-    if (event.pointerType !== "touch") {
-      this.cursor.wake();
+  closePanel = () => {
+    if (this.panel !== "none") {
+      this.panel = "none";
+      cuePanel(false);
     }
   };
 
   handlePopState = () => {
-    this.#followBrowserRoute(this.settings);
-    this.#canvas.requestDraw({ clearTrail: true });
+    this.#followRoute(this.settings);
+    this.#canvas.requestDraw(true);
   };
 
   handleVisibilityChange = () => {
     this.#canvas.handleVisibilityChange();
   };
 
-  /** Saves pending settings right away, for when the page goes away. */
   flushSettings = () => {
     this.#saver.flush();
   };
 
   runShortcut = (action: ShortcutAction) => {
-    switch (action) {
-      case "togglePause": {
-        this.togglePaused();
-
-        return;
-      }
-
-      case "growTarget":
-      case "shrinkTarget": {
-        this.#stepRanged("baseRadiusPx", action === "growTarget" ? 1 : -1);
-
-        return;
-      }
-
-      case "speedUp":
-      case "slowDown": {
-        this.#stepRanged("speed", action === "speedUp" ? 1 : -1);
-
-        return;
-      }
-
-      case "toggleTheme": {
-        const next = this.colorMode === "dark" ? "light" : "dark";
-        setMode(next);
-        cue("toggle", { direction: next === "light" ? "forward" : "back" });
-
-        return;
-      }
-
-      case "openDrillSelect": {
-        if (!this.islandExpanded) {
-          cue("open", { emphasis: "subtle" });
-        }
-
-        this.islandExpanded = true;
-        void focusDrillTabs();
-
-        return;
-      }
-
-      case "openPatternSelect": {
-        if (!this.isPursuit) {
-          return;
-        }
-
-        this.islandExpanded = true;
-        this.patternSelect.setOpen(true);
-
-        return;
-      }
-
-      case "openControls": {
-        this.openControls();
-
-        return;
-      }
-
-      case "openGuide": {
-        this.openGuide();
-
-        return;
-      }
-
-      default: {
-        throw new Error(
-          `Unsupported shortcut: ${String(action satisfies never)}`
-        );
-      }
-    }
+    this.#shortcuts[action]();
   };
 
-  #stepRanged(setting: RangedSetting, delta: 1 | -1) {
-    const before = this.settings[setting];
-    this.setRanged(setting, before + delta);
-
-    const after = this.settings[setting];
+  #step(k: RangedSetting, delta: 1 | -1) {
+    const before = this.settings[k];
+    this.setRanged(k, before + delta);
+    const after = this.settings[k];
 
     if (after !== before) {
-      const { min, max } = settingRanges[setting];
+      const { min, max } = S.settingRanges[k];
       sound.slide((after - min) / (max - min));
     }
   }
 
-  /** Restarts motion after the drill or path changed, and updates the URL. */
-  #startNewPattern() {
+  #resetAndPush() {
     this.#canvas.resetPattern();
-    this.#canvas.requestDraw({ clearTrail: true });
+    this.#canvas.requestDraw(true);
     this.#pushRoute();
   }
 
-  /** Applies the drill of the page the browser is on, like after Back. */
-  #followBrowserRoute(baseSettings: TrainerSettings) {
+  #followRoute(base: TrainerSettings) {
     const { pathname } = window.location;
     this.routeSlug = slugFromPath(pathname);
-    this.settings = withRoute(baseSettings, findDrillRoute(this.routeSlug));
+    this.settings = S.withRoute(base, findDrillRoute(this.routeSlug));
     this.#canvas.resetPattern();
     syncDocumentHead(pathname);
   }
 
-  /** Puts the selected drill in the URL so it can be shared and bookmarked. */
   #pushRoute() {
-    const route = routeForDrill(this.settings.drillId, this.settings.patternId);
-    const path = route?.path ?? "/";
+    const { path } = routeForDrill(
+      this.settings.drillId,
+      this.settings.patternId
+    );
+
     this.routeSlug = slugFromPath(path);
 
     if (window.location.pathname !== path) {

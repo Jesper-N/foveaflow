@@ -1,9 +1,6 @@
-import { TAU, clamp, itemAt, positiveModulo } from "./math";
+import { TAU, assertNever, clamp, itemAt, positiveModulo } from "./core";
+import type { MotionDirection } from "./core";
 
-/**
- * How speed changes over time, as multipliers of the base speed. Motion
- * integrates the multiplier over time, so changes never make the target jump.
- */
 export type SpeedProfile =
   | { kind: "constant" }
   | {
@@ -13,14 +10,12 @@ export type SpeedProfile =
       periodSec: number;
     }
   | {
-      /** Holds each multiplier for one interval, easing into the next one. */
       kind: "steps";
       multipliers: number[];
       intervalSec: number;
       transitionSec: number;
     }
   | {
-      /** Eases up from one multiplier to another, then eases back. */
       kind: "loopRamp";
       fromMultiplier: number;
       toMultiplier: number;
@@ -37,321 +32,216 @@ export type SizeProfile =
       periodSec: number;
     };
 
-type SineProfile = Extract<SpeedProfile, { kind: "sine" }>;
+interface StepsSpec {
+  m: number[];
+  iv: number;
+  tr: number;
+}
 
-type StepsProfile = Extract<SpeedProfile, { kind: "steps" }>;
+interface RampSpec {
+  from: number;
+  to: number;
+  up: number;
+  rst: number;
+}
 
-type LoopRampProfile = Extract<SpeedProfile, { kind: "loopRamp" }>;
+const ease = (p: number) => {
+  const c = clamp(p, 0, 1);
 
-const MIN_RADIUS_PX = 1;
-const MAX_RADIUS_PX = 100;
-
-/** Floor for periods and intervals, so the math never divides by zero. */
-const MIN_PERIOD_SEC = 0.1;
-
-const clampRadius = (radiusPx: number) =>
-  clamp(radiusPx, MIN_RADIUS_PX, MAX_RADIUS_PX);
-
-/** Integral of the smoothstep-like ease `3p² - 2p³` from 0 to `progress`. */
-const easeIntegral = (progress: number) => {
-  const clamped = clamp(progress, 0, 1);
-
-  return clamped ** 3 - clamped ** 4 / 2;
+  return c ** 3 - c ** 4 / 2;
 };
 
-const integrateSine = (profile: SineProfile, elapsedSec: number) => {
-  if (profile.periodSec <= 0) {
-    return profile.minMultiplier * elapsedSec;
+const ramp = (a: number, b: number, t: number, d: number) =>
+  a * t + (b - a) * d * ease(t / d);
+
+const stepInt = ({ m, iv, tr }: StepsSpec, i: number, t: number) => {
+  const cur = itemAt(m, i);
+  const next = itemAt(m, (i + 1) % m.length);
+  const blend = tr > 0 ? (next - cur) * tr * ease((t - (iv - tr)) / tr) : 0;
+
+  return cur * t + blend;
+};
+
+const stepsAt = (s: StepsSpec, t: number) => {
+  const n = s.m.length;
+  const cycle = s.iv * n;
+  const cycles = Math.floor(t / cycle);
+  const rem = Math.max(0, t - cycles * cycle);
+  const full = Math.min(n, Math.floor(rem / s.iv));
+  let sum = 0;
+
+  for (let i = 0; i < n; i += 1) {
+    sum += itemAt(s.m, i);
   }
 
-  const angularFrequency = TAU / profile.periodSec;
-  const midpoint = (profile.minMultiplier + profile.maxMultiplier) / 2;
-  const amplitude = (profile.maxMultiplier - profile.minMultiplier) / 2;
+  let out = cycles * s.iv * sum;
 
-  return (
-    midpoint * elapsedSec -
-    (amplitude * Math.cos(angularFrequency * elapsedSec)) / angularFrequency +
-    amplitude / angularFrequency
-  );
+  for (let i = 0; i < full; i += 1) {
+    out += stepInt(s, i, s.iv);
+  }
+
+  return full === n ? out : out + stepInt(s, full, rem - full * s.iv);
 };
 
-/** Integral within one step: hold `current`, then ease toward `next` at the end. */
-const integrateStep = (
-  current: number,
-  next: number,
-  elapsedSec: number,
-  intervalSec: number,
-  transitionSec: number
+const rampAt = ({ from, to, up, rst }: RampSpec, u: number) =>
+  ramp(from, to, Math.min(u, up), up) +
+  (rst > 0 ? ramp(to, from, Math.max(0, u - up), rst) : 0);
+
+const integrateSteps = (
+  p: Extract<SpeedProfile, { kind: "steps" }>,
+  a: number,
+  b: number
 ) => {
-  if (transitionSec === 0) {
-    return current * elapsedSec;
+  const n = p.multipliers.length;
+
+  if (n === 0 || p.intervalSec <= 0) {
+    return b - a;
   }
 
-  const transitionStartSec = intervalSec - transitionSec;
+  const iv = Math.max(0.1, p.intervalSec);
 
-  if (elapsedSec <= transitionStartSec) {
-    return current * elapsedSec;
-  }
+  const spec: StepsSpec = {
+    iv,
+    m: p.multipliers,
+    tr: clamp(p.transitionSec, 0, iv),
+  };
 
-  const transitionElapsedSec = elapsedSec - transitionStartSec;
+  const step = Math.floor(a / iv);
 
-  return (
-    current * elapsedSec +
-    (next - current) *
-      transitionSec *
-      easeIntegral(transitionElapsedSec / transitionSec)
-  );
-};
-
-const integrateStepAt = (
-  { multipliers }: StepsProfile,
-  stepIndex: number,
-  elapsedSec: number,
-  intervalSec: number,
-  transitionSec: number
-) =>
-  integrateStep(
-    itemAt(multipliers, stepIndex),
-    itemAt(multipliers, (stepIndex + 1) % multipliers.length),
-    elapsedSec,
-    intervalSec,
-    transitionSec
-  );
-
-const stepIntervalSec = (profile: StepsProfile) =>
-  Math.max(MIN_PERIOD_SEC, profile.intervalSec);
-
-const stepTransitionSec = (profile: StepsProfile, intervalSec: number) =>
-  Math.min(Math.max(0, profile.transitionSec), intervalSec);
-
-const integrateSteps = (profile: StepsProfile, elapsedSec: number) => {
-  const stepCount = profile.multipliers.length;
-
-  if (stepCount === 0 || profile.intervalSec <= 0) {
-    return elapsedSec;
-  }
-
-  const intervalSec = stepIntervalSec(profile);
-  const transitionSec = stepTransitionSec(profile, intervalSec);
-  const cycleSec = intervalSec * stepCount;
-  const fullCycleCount = Math.floor(elapsedSec / cycleSec);
-  const cycleRemainderSec = elapsedSec - fullCycleCount * cycleSec;
-
-  let integral = 0;
-
-  for (let index = 0; index < stepCount; index += 1) {
-    integral += integrateStepAt(
-      profile,
-      index,
-      intervalSec,
-      intervalSec,
-      transitionSec
-    );
-  }
-
-  integral *= fullCycleCount;
-
-  const fullStepCount = Math.min(
-    stepCount,
-    Math.floor(cycleRemainderSec / intervalSec)
-  );
-
-  for (let index = 0; index < fullStepCount; index += 1) {
-    integral += integrateStepAt(
-      profile,
-      index,
-      intervalSec,
-      intervalSec,
-      transitionSec
-    );
-  }
-
-  if (fullStepCount === stepCount) {
-    return integral;
-  }
-
-  return (
-    integral +
-    integrateStepAt(
-      profile,
-      fullStepCount,
-      cycleRemainderSec - fullStepCount * intervalSec,
-      intervalSec,
-      transitionSec
-    )
-  );
-};
-
-const integrateStepsBetween = (
-  profile: StepsProfile,
-  startSec: number,
-  endSec: number
-) => {
-  const stepCount = profile.multipliers.length;
-  const intervalSec = stepIntervalSec(profile);
-  const startStep = Math.floor(startSec / intervalSec);
-
-  const isWithinOneStep =
-    stepCount > 0 &&
-    profile.intervalSec > 0 &&
-    startStep === Math.floor(endSec / intervalSec);
-
-  // Frame-sized ranges almost always stay inside one step, which avoids
-  // integrating every full cycle since the start of the drill.
-  if (isWithinOneStep) {
-    const stepIndex = startStep % stepCount;
-    const transitionSec = stepTransitionSec(profile, intervalSec);
-    const stepStartSec = startStep * intervalSec;
+  if (step === Math.floor(b / iv)) {
+    const start = step * iv;
 
     return (
-      integrateStepAt(
-        profile,
-        stepIndex,
-        endSec - stepStartSec,
-        intervalSec,
-        transitionSec
-      ) -
-      integrateStepAt(
-        profile,
-        stepIndex,
-        startSec - stepStartSec,
-        intervalSec,
-        transitionSec
-      )
+      stepInt(spec, step % n, b - start) - stepInt(spec, step % n, a - start)
     );
   }
 
-  return integrateSteps(profile, endSec) - integrateSteps(profile, startSec);
+  return stepsAt(spec, b) - stepsAt(spec, a);
 };
 
-const integrateLoopRampCycle = (
-  profile: LoopRampProfile,
-  elapsedSec: number
+const integrateRamp = (
+  p: Extract<SpeedProfile, { kind: "loopRamp" }>,
+  a: number,
+  b: number
 ) => {
-  const periodSec = Math.max(MIN_PERIOD_SEC, profile.periodSec);
-  const resetSec = Math.min(Math.max(0, profile.resetSec), periodSec);
-  const rampSec = Math.max(MIN_PERIOD_SEC, periodSec - resetSec);
-  const rampElapsedSec = Math.min(elapsedSec, rampSec);
+  const per = Math.max(0.1, p.periodSec);
+  const rst = clamp(p.resetSec, 0, per);
 
-  const rampIntegral =
-    profile.fromMultiplier * rampElapsedSec +
-    (profile.toMultiplier - profile.fromMultiplier) *
-      rampSec *
-      easeIntegral(rampElapsedSec / rampSec);
+  const spec: RampSpec = {
+    from: p.fromMultiplier,
+    rst,
+    to: p.toMultiplier,
+    up: Math.max(0.1, per - rst),
+  };
 
-  if (elapsedSec <= rampSec || resetSec === 0) {
-    return rampIntegral;
-  }
+  const ca = Math.floor(a / per);
+  const cb = Math.floor(b / per);
+  const full = ca === cb ? 0 : (cb - ca) * rampAt(spec, per);
 
-  const resetElapsedSec = elapsedSec - rampSec;
-
-  return (
-    rampIntegral +
-    profile.toMultiplier * resetElapsedSec +
-    (profile.fromMultiplier - profile.toMultiplier) *
-      resetSec *
-      easeIntegral(resetElapsedSec / resetSec)
-  );
+  return full + rampAt(spec, b - cb * per) - rampAt(spec, a - ca * per);
 };
 
-const integrateLoopRamp = (profile: LoopRampProfile, elapsedSec: number) => {
-  const periodSec = Math.max(MIN_PERIOD_SEC, profile.periodSec);
-  const fullCycleCount = Math.floor(elapsedSec / periodSec);
-  const cycleRemainderSec = elapsedSec - fullCycleCount * periodSec;
-
-  return (
-    fullCycleCount * integrateLoopRampCycle(profile, periodSec) +
-    integrateLoopRampCycle(profile, cycleRemainderSec)
-  );
-};
-
-const integrateMultiplier = (
-  profile: SpeedProfile,
-  startSec: number,
-  endSec: number
-) => {
-  switch (profile.kind) {
+const profileBetween = (p: SpeedProfile, a: number, b: number): number => {
+  switch (p.kind) {
     case "constant": {
-      return endSec - startSec;
+      return b - a;
     }
 
     case "sine": {
-      return integrateSine(profile, endSec) - integrateSine(profile, startSec);
+      if (p.periodSec <= 0) {
+        return p.minMultiplier * (b - a);
+      }
+
+      const w = TAU / p.periodSec;
+      const mid = (p.minMultiplier + p.maxMultiplier) / 2;
+      const amp = (p.maxMultiplier - p.minMultiplier) / 2;
+
+      return mid * (b - a) + (amp * (Math.cos(w * a) - Math.cos(w * b))) / w;
     }
 
     case "steps": {
-      return integrateStepsBetween(profile, startSec, endSec);
+      return integrateSteps(p, a, b);
     }
 
     case "loopRamp": {
-      return (
-        integrateLoopRamp(profile, endSec) -
-        integrateLoopRamp(profile, startSec)
-      );
+      return integrateRamp(p, a, b);
     }
 
     default: {
-      throw new Error(
-        `Unsupported speed profile: ${String(profile satisfies never)}`
-      );
+      return assertNever(p);
     }
   }
 };
 
-/** Distance in pixels covered between two points in time. Negative when time runs backward. */
 export const integrateSpeedProfile = (
-  profile: SpeedProfile,
+  p: SpeedProfile,
   fromSec: number,
   toSec: number,
-  basePxPerSec: number
+  pxPerSec: number
 ) => {
-  if (
-    !Number.isFinite(fromSec) ||
-    !Number.isFinite(toSec) ||
-    !Number.isFinite(basePxPerSec)
-  ) {
+  if (!Number.isFinite(fromSec + toSec + pxPerSec)) {
     return 0;
   }
 
-  const startSec = Math.max(0, Math.min(fromSec, toSec));
-  const endSec = Math.max(0, Math.max(fromSec, toSec));
-  const direction = toSec < fromSec ? -1 : 1;
+  const a = Math.max(0, Math.min(fromSec, toSec));
+  const b = Math.max(0, Math.max(fromSec, toSec));
+  const d = Math.max(0, pxPerSec) * profileBetween(p, a, b);
 
-  const distancePx =
-    Math.max(0, basePxPerSec) * integrateMultiplier(profile, startSec, endSec);
-
-  return distancePx * direction;
+  return toSec < fromSec ? -d : d;
 };
 
-export const sampleSizeProfile = (
-  profile: SizeProfile,
-  elapsedSec: number,
-  baseRadiusPx: number
-) => {
-  if (profile.kind === "constant" || profile.periodSec <= 0) {
-    return clampRadius(baseRadiusPx);
+export const sampleSizeProfile = (p: SizeProfile, t: number, r: number) => {
+  if (p.kind === "constant" || p.periodSec <= 0) {
+    return clamp(r, 1, 100);
   }
 
-  const phase = positiveModulo(elapsedSec, profile.periodSec);
-  const wave = (Math.sin((phase / profile.periodSec) * TAU) + 1) / 2;
+  const w =
+    (Math.sin((positiveModulo(t, p.periodSec) / p.periodSec) * TAU) + 1) / 2;
 
-  const multiplier =
-    profile.minMultiplier +
-    (profile.maxMultiplier - profile.minMultiplier) * wave;
-
-  return clampRadius(baseRadiusPx * multiplier);
-};
-
-/** The largest radius a size profile reaches, used to keep pulsing targets on screen. */
-export const maxSizeProfileRadius = (
-  profile: SizeProfile,
-  baseRadiusPx: number
-) => {
-  if (profile.kind === "constant" || profile.periodSec <= 0) {
-    return clampRadius(baseRadiusPx);
-  }
-
-  return clampRadius(
-    baseRadiusPx * Math.max(profile.minMultiplier, profile.maxMultiplier)
+  return clamp(
+    r * (p.minMultiplier + (p.maxMultiplier - p.minMultiplier) * w),
+    1,
+    100
   );
 };
+
+export const maxSizeProfileRadius = (p: SizeProfile, r: number) =>
+  clamp(
+    p.kind === "constant" || p.periodSec <= 0
+      ? r
+      : r * Math.max(p.minMultiplier, p.maxMultiplier),
+    1,
+    100
+  );
+
+export class MotionClock {
+  elapsedSec = 0;
+  travelPx = 0;
+  #last = 0;
+
+  stop() {
+    this.#last = 0;
+  }
+  reset() {
+    this.elapsedSec = 0;
+    this.travelPx = 0;
+    this.#last = 0;
+  }
+  advance(ts: number, speed: number, p: SpeedProfile, dir: MotionDirection) {
+    const dt =
+      this.#last === 0 ? 0 : Math.min(80, Math.max(0, ts - this.#last)) / 1000;
+
+    const next = this.elapsedSec + dt;
+    this.travelPx +=
+      integrateSpeedProfile(p, this.elapsedSec, next, speed) * dir;
+    this.elapsedSec = next;
+    this.#last = ts;
+  }
+  advanceTime(ts: number) {
+    if (this.#last !== 0) {
+      this.elapsedSec += Math.max(0, ts - this.#last) / 1000;
+    }
+
+    this.#last = ts;
+  }
+}

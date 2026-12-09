@@ -1,12 +1,33 @@
 ---
-import AgentTools from "$lib/components/site/agent-tools.astro";
 import NoscriptFallback from "$lib/components/site/noscript-fallback.astro";
 import TrainerApp from "$lib/components/trainer/trainer-app.svelte";
-import { siteMetadata } from "$lib/content/site";
-import { getSiteOrigin } from "$lib/seo/site-url";
-import { homeStructuredData } from "$lib/seo/structured-data";
+import { siteMetadata } from "$lib/content/content";
+import { inlineScriptHash } from "$lib/csp";
+import { getSiteOrigin, homeStructuredData } from "$lib/seo/head";
 
 import BaseLayout from "../layouts/base-layout.astro";
+
+const agentToolsScript = `(() => {
+  const routes = { guide: "/guide/", "lilac-chaser": "/lilac-chaser/", "multiple-distractions": "/multiple-distractions/", "reaction-jumps": "/reaction-jumps/", "smooth-pursuit": "/smooth-pursuit/" };
+  const mc = document.modelContext ?? navigator.modelContext;
+  if (!mc?.registerTool) return;
+  const reg = (t) => { try { mc.registerTool(t); } catch (e) { if (!(e instanceof DOMException && e.name === "InvalidStateError")) throw e; } };
+  const url = (p) => new URL(p, location.origin).toString();
+  reg({
+    name: "open_foveaflow_route", title: "Open FoveaFlow Route",
+    description: "Open a FoveaFlow drill or guide route in the current browser tab.",
+    inputSchema: { type: "object", additionalProperties: false, required: ["route"], properties: { route: { type: "string", description: "The FoveaFlow route to open.", enum: Object.keys(routes) } } },
+    execute: ({ route }) => { const target = url(routes[route] ?? "/"); location.assign(target); return { content: [{ type: "text", text: "Opening " + target }] }; },
+  });
+  reg({
+    name: "get_foveaflow_resources", title: "Get FoveaFlow Resources",
+    description: "Return public FoveaFlow discovery, documentation, and safety resources.",
+    inputSchema: { type: "object", additionalProperties: false, properties: {} },
+    execute: () => ({ content: [{ type: "json", json: { app: url("/"), guide: url("/guide/"), llms: url("/llms.txt"), note: "FoveaFlow is practice software, not medical advice, diagnosis, treatment, vision therapy, or a medical device.", sitemap: url("/sitemap.xml") } }] }),
+  });
+})();`;
+
+Astro.csp?.insertScriptHash(inlineScriptHash(agentToolsScript));
 ---
 
 <BaseLayout
@@ -17,7 +38,7 @@ import BaseLayout from "../layouts/base-layout.astro";
   twitterDescription={siteMetadata.twitterDescription}
   structuredData={homeStructuredData(getSiteOrigin(Astro.site))}
 >
-  <AgentTools />
+  <script is:inline set:html={agentToolsScript} />
   <TrainerApp client:load />
   <NoscriptFallback
     heading={siteMetadata.name}

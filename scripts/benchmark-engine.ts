@@ -1,98 +1,78 @@
-// Times the motion engine without a browser. Run it on two checkouts to
-// compare: `bun scripts/benchmark-engine.ts`. Checksums must match between
-// runs when a change should not move any target.
-import { FrameSampler } from "../src/lib/trainer/canvas/frame-sampler";
-import { itemAt } from "../src/lib/trainer/engine/math";
+import { FrameSampler } from "../src/lib/trainer/canvas/render";
+import { createRng, itemAt } from "../src/lib/trainer/engine/core";
+import type { PatternId } from "../src/lib/trainer/engine/core";
 import { integrateSpeedProfile } from "../src/lib/trainer/engine/profiles";
-import { createRng } from "../src/lib/trainer/engine/random";
-import type { PatternId } from "../src/lib/trainer/engine/types";
-import {
-  behaviors,
-  profilesForBehavior,
-} from "../src/lib/trainer/settings/behaviors";
-import { getDrill } from "../src/lib/trainer/settings/drills";
-import { pursuitPatterns } from "../src/lib/trainer/settings/patterns";
-import { createDefaultSettings } from "../src/lib/trainer/settings/settings";
+import * as S from "../src/lib/trainer/settings/settings";
 
-const SAMPLE_COUNT = 100_000;
-const ROUNDS = 5;
-const SEED = 12_345;
-
-const median = (values: number[]) =>
-  values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)];
+const SAMPLES = 100_000;
+const ARENA = { height: 1080, width: 1920 };
 
 const time = (run: () => number) => {
   const times: number[] = [];
   let checksum = 0;
 
-  for (let round = 0; round < ROUNDS; round += 1) {
-    const start = performance.now();
+  for (let i = 0; i < 5; i += 1) {
+    const t0 = performance.now();
     checksum += run();
-    times.push(performance.now() - start);
+    times.push(performance.now() - t0);
   }
 
-  return { checksum, milliseconds: median(times), samples: SAMPLE_COUNT };
+  return {
+    checksum,
+    milliseconds: times.toSorted((a, b) => a - b).at(2),
+    samples: SAMPLES,
+  };
 };
 
-const patterns: { drillId: string; patternId: PatternId }[] = [
-  ...pursuitPatterns.map(({ id }) => ({ drillId: "pursuit", patternId: id })),
-  { drillId: "reactionTime", patternId: "teleport" },
-  { drillId: "mot", patternId: "multipleObjectTracking" },
+const patterns: [string, PatternId][] = [
+  ...S.pursuitPatterns.map(({ id }): [string, PatternId] => ["pursuit", id]),
+  ["reactionTime", "teleport"],
+  ["mot", "multipleObjectTracking"],
 ];
 
-const patternResults = patterns.map(({ drillId, patternId }) => {
+const patternResults = patterns.map(([drillId, patternId]) => {
   const settings = {
-    ...createDefaultSettings(getDrill(drillId)),
+    ...S.createDefaultSettings(S.getDrill(drillId)),
     distractorCount: 10,
     patternId,
     targetCount: 6,
   };
 
-  const arena = { height: 1080, width: 1920 };
+  return {
+    pattern: patternId,
+    ...time(() => {
+      const sampler = new FrameSampler();
+      const rng = createRng(12_345);
+      const clock = { elapsedSec: 0, travelPx: 0 };
+      let sum = 0;
 
-  const result = time(() => {
-    const sampler = new FrameSampler();
-    const rng = createRng(SEED);
-    let checksum = 0;
+      for (let i = 0; i < SAMPLES; i += 1) {
+        clock.elapsedSec = i / 120;
+        clock.travelPx = i * 3;
+        const s = sampler.sample(settings, ARENA, clock, rng);
+        sum += itemAt(s.frames, 0).x + itemAt(s.frames, s.count - 1).y;
+      }
 
-    for (let index = 0; index < SAMPLE_COUNT; index += 1) {
-      const sample = sampler.sample(
-        settings,
-        arena,
-        index / 120,
-        index * 3,
-        rng
-      );
-
-      checksum +=
-        itemAt(sample.frames, 0).x + itemAt(sample.frames, sample.count - 1).y;
-    }
-
-    return checksum;
-  });
-
-  return { pattern: patternId, ...result };
+      return sum;
+    }),
+  };
 });
 
-const profileResults = behaviors.map(({ id }) => {
-  const { speedProfile } = profilesForBehavior(id);
+const profileResults = S.behaviors.map(({ id }) => {
+  const { speedProfile } = S.profilesForBehavior(id);
 
-  const result = time(() => {
-    let checksum = 0;
+  return {
+    behavior: id,
+    ...time(() => {
+      let sum = 0;
 
-    for (let index = 0; index < SAMPLE_COUNT; index += 1) {
-      checksum += integrateSpeedProfile(
-        speedProfile,
-        index / 120,
-        (index + 1) / 120,
-        360
-      );
-    }
+      for (let i = 0; i < SAMPLES; i += 1) {
+        sum += integrateSpeedProfile(speedProfile, i / 120, (i + 1) / 120, 360);
+      }
 
-    return checksum;
-  });
-
-  return { behavior: id, ...result };
+      return sum;
+    }),
+  };
 });
 
 process.stdout.write(

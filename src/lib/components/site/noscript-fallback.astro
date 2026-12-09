@@ -4,12 +4,10 @@ import { inlineStyleHash } from "$lib/csp";
 interface Props {
   heading: string;
   description: string;
-  /** Drill pages link back to the homepage. */
   showHomeLink?: boolean;
 }
 
 const { heading, description, showHomeLink = false } = Astro.props;
-
 const hideTrainer = ".trainer-stage { display: none !important; }";
 
 Astro.csp?.insertStyleHash(inlineStyleHash(hideTrainer));

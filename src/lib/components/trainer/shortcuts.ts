@@ -10,14 +10,6 @@ export type ShortcutAction =
   | "openControls"
   | "openGuide";
 
-interface TrainerShortcut {
-  action: ShortcutAction;
-  /** Keys as ui-sdk's shortcuts name them. */
-  keys: string;
-  /** Holding the keys repeats the action. */
-  repeat?: boolean;
-}
-
 export const trainerShortcuts = [
   { action: "togglePause", keys: "space" },
   { action: "growTarget", keys: "arrowup", repeat: true },
@@ -29,53 +21,37 @@ export const trainerShortcuts = [
   { action: "openDrillSelect", keys: "m" },
   { action: "openPatternSelect", keys: "p" },
   { action: "openControls", keys: "s" },
-] as const satisfies readonly TrainerShortcut[];
+] as const satisfies readonly {
+  action: ShortcutAction;
+  keys: string;
+  repeat?: boolean;
+}[];
 
-/** Focused controls that keep every key for themselves. */
-const keyCapturingSelector = [
-  "input:not([type='hidden'])",
-  "select",
-  "textarea",
-  "[contenteditable='']",
-  "[contenteditable='true']",
-  "dialog[open]",
-  "[role='combobox']",
-  "[role='dialog']",
-  "[role='listbox']",
-  "[role='option']",
-  "[role='slider']",
-  "[role='spinbutton']",
-  "[role='textbox']",
-].join(",");
+const keyCapturing =
+  "input:not([type='hidden']),select,textarea,[contenteditable=''],[contenteditable='true'],dialog[open],[role='combobox'],[role='dialog'],[role='listbox'],[role='option'],[role='slider'],[role='spinbutton'],[role='textbox']";
 
-/** Focused controls that move between options with the arrow keys. */
-const arrowCapturingSelector = "[role='radio'], [role='tab']";
+const pressable =
+  "a[href],button,[role='button'],[role='radio'],[role='switch'],[role='tab']";
 
-/** Focused controls that Space presses. Letters still reach the shortcuts. */
-const pressableSelector = [
-  "a[href]",
-  "button",
-  "[role='button']",
-  "[role='radio']",
-  "[role='switch']",
-  "[role='tab']",
-].join(",");
+export interface ClosestTarget {
+  closest: (selector: string) => object | null;
+}
 
-const closingPanelSelector = "[role='dialog'][data-closed]";
-
-/** Whether the focused element should get the keys instead of the shortcut. */
-export const isKeyCapturedBy = (target: Element | null, keys: string) => {
-  if (target === null || target.closest(closingPanelSelector)) {
+export const isKeyCapturedBy = (target: ClosestTarget | null, keys: string) => {
+  if (
+    target === null ||
+    target.closest("[role='dialog'][data-closed]") !== null
+  ) {
     return false;
   }
 
-  if (target.closest(keyCapturingSelector)) {
+  if (target.closest(keyCapturing) !== null) {
     return true;
   }
 
   if (keys.startsWith("arrow")) {
-    return target.closest(arrowCapturingSelector) !== null;
+    return target.closest("[role='radio'],[role='tab']") !== null;
   }
 
-  return keys === "space" && target.closest(pressableSelector) !== null;
+  return keys === "space" && target.closest(pressable) !== null;
 };

@@ -1,8 +1,3 @@
-import { llmsText } from "$lib/seo/llms";
-import { getSiteOrigin } from "$lib/seo/site-url";
-import type { APIRoute } from "astro";
+import { llmsText, serve } from "$lib/seo/endpoints";
 
-export const GET: APIRoute = ({ site }) =>
-  new Response(llmsText(getSiteOrigin(site)), {
-    headers: { "Content-Type": "text/markdown; charset=utf-8" },
-  });
+export const GET = serve("text/markdown", llmsText);

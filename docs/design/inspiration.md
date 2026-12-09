@@ -31,7 +31,7 @@ Each block also renders live on the home page wall, https://bencho.dev/ (press "
 - "Todo tower": https://bencho.dev/blocks/todo-tower — 46px row cards with 10px radius and a 19px check. Completed rows translate and rotate away.
 - "Search" (seek): https://bencho.dev/blocks/seek — 48px round button that grows into a search field. The lens icon's stroke animates.
 - "Aspect ratio": https://bencho.dev/blocks/aspect — Segmented icon control: 36px track with 2px padding and a 32px sliding thumb in the surface color with a 0 1px 2px shadow. The image resizes over 0.52s.
-- "Palette": https://bencho.dev/blocks/palette — Color swatches as 14px-radius segments inside a 24px-radius slab with 10px padding, which keeps the radii concentric. Useful for the ball color picker.
+- "Palette": https://bencho.dev/blocks/palette — Color swatches as 14px-radius segments inside a 24px-radius slab with 10px padding, which keeps the radii concentric. Useful for the target color picker.
 
 ### Sliders and scrubbing
 

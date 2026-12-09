@@ -1,6 +1,3 @@
-// Claude Code PostToolUse hook: fix and lint the file an agent just wrote.
-// Problems left after the fix go to stderr with exit code 2, which Claude Code
-// feeds back to the agent so it corrects them before moving on.
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -8,47 +5,41 @@ import { z } from "zod";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
-const hookInput = z.object({
-  tool_input: z.object({ file_path: z.string() }),
-});
+const input = z
+  .object({ tool_input: z.object({ file_path: z.string() }) })
+  .parse(await Bun.stdin.json());
 
-const { tool_input: toolInput } = hookInput.parse(await Bun.stdin.json());
-const filePath = path.relative(root, path.resolve(toolInput.file_path));
+const file = path.relative(root, path.resolve(input.tool_input.file_path));
 
-if (filePath.startsWith("..") || path.isAbsolute(filePath)) {
+if (file.startsWith("..") || path.isAbsolute(file)) {
   process.exit(0);
 }
 
-const commands = [
-  ["bunx", "ultracite", "fix", "--no-error-on-unmatched-pattern", filePath],
+const cmds = [
+  ...(file.endsWith(".svelte")
+    ? [
+        [
+          "bunx",
+          "eslint",
+          "--config",
+          "eslint.svelte.config.ts",
+          "--fix",
+          "--max-warnings",
+          "0",
+          "--no-warn-ignored",
+          file,
+        ],
+      ]
+    : []),
+  ["bunx", "ultracite", "fix", "--no-error-on-unmatched-pattern", file],
 ];
 
-if (filePath.endsWith(".svelte")) {
-  commands.unshift([
-    "bunx",
-    "eslint",
-    "--config",
-    "eslint.svelte.config.ts",
-    "--fix",
-    "--max-warnings",
-    "0",
-    "--no-warn-ignored",
-    filePath,
-  ]);
-}
+for (const cmd of cmds) {
+  const res = Bun.spawnSync(cmd, { cwd: root });
 
-let failed = false;
-
-for (const command of commands) {
-  const result = Bun.spawnSync(command, { cwd: root });
-
-  if (result.exitCode !== 0) {
-    failed = true;
-    process.stderr.write(result.stdout);
-    process.stderr.write(result.stderr);
+  if (res.exitCode !== 0) {
+    process.stderr.write(res.stdout);
+    process.stderr.write(res.stderr);
+    process.exitCode = 2;
   }
-}
-
-if (failed) {
-  process.exit(2);
 }

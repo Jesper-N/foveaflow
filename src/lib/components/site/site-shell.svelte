@@ -1,23 +1,30 @@
 <script lang="ts">
   import LanguageSelect from "$lib/components/language-select.svelte";
-  import SoundToggle from "$lib/components/sound-toggle.svelte";
-  import ThemeSelect from "$lib/components/theme-select.svelte";
-  import { mainRouteForDrill } from "$lib/content/drill-routes";
-  import { legalPageLinks } from "$lib/content/legal";
-  import { siteMetadata } from "$lib/content/site";
-  import { t } from "$lib/i18n/translate";
-  import { sound } from "$lib/sound/sound.svelte";
-  import { drills } from "$lib/trainer/settings/drills";
-  import { ModeWatcher } from "mode-watcher";
+  import {
+    legalPageLinks,
+    mainRouteForDrill,
+    siteMetadata,
+  } from "$lib/content/content";
+  import { t } from "$lib/i18n/i18n.svelte";
+  import { cueToggle, sound } from "$lib/sound/sound.svelte";
+  import { drills } from "$lib/trainer/settings/settings";
+  import {
+    MonitorIcon,
+    MoonIcon,
+    SunIcon,
+    Volume2Icon,
+    VolumeXIcon,
+  } from "@lucide/svelte";
+  import { Toggle } from "@ui-sdk/svelte/toggle";
+  import { ModeWatcher, userPrefersMode } from "mode-watcher";
   import { onMount } from "svelte";
   import type { Snippet } from "svelte";
 
-  import { startAgentBridge } from "../agent-bridge";
   import DrillIcon from "../icons/drill-icon.svelte";
   import BrandMark from "../ui/brand-mark.svelte";
-  import { buttonClass } from "../ui/button-variants";
+  import Select from "../ui/select.svelte";
+  import * as U from "../ui/styles";
   import TooltipGroup from "../ui/tooltip-group.svelte";
-  import { pageWidth, pillLink } from "./layout";
 
   let { path, children }: { path: string; children: Snippet } = $props();
 
@@ -29,20 +36,39 @@
     })),
   ];
 
-  const drillLinks = drills.map((drill) => ({
-    href: mainRouteForDrill(drill.id)?.path ?? "/",
-    id: drill.id,
-    label: drill.name,
+  const drillLinks = drills.map(({ id, name }) => ({
+    href: mainRouteForDrill(id).path,
+    id,
+    label: name,
   }));
 
   const footerLink =
     "flex items-center gap-2.5 text-md text-muted-foreground transition-colors duration-160 ease-out hover:text-foreground aria-[current=page]:text-foreground";
 
+  const themeIcons = new Map<string, typeof SunIcon>([
+    ["dark", MoonIcon],
+    ["light", SunIcon],
+  ]);
+
+  let themeGroups = $derived([
+    {
+      options: U.themeOptions.map((o) => ({
+        label: t(o.label),
+        value: o.value,
+      })),
+    },
+  ]);
+
   onMount(() => {
     sound.start();
-    startAgentBridge();
+    U.startAgentBridge();
   });
 </script>
+
+{#snippet themeIcon(value: string)}
+  {const Icon = $derived(themeIcons.get(value) ?? MonitorIcon)}
+  <Icon class="size-4" aria-hidden="true" />
+{/snippet}
 
 <ModeWatcher
   disableHeadScriptInjection
@@ -59,7 +85,7 @@
   <header
     class="bg-background short:static sticky top-0 z-10 shadow-[0_1px_0_var(--background)] [view-transition-name:site-header]"
   >
-    <div class={[pageWidth, "flex h-16 items-center gap-1"]}>
+    <div class={[U.pageWidth, "flex h-16 items-center gap-1"]}>
       <a
         class="text-md me-auto flex items-center gap-2.5 rounded-full font-medium"
         href="/"
@@ -69,16 +95,43 @@
       </a>
       <nav class="flex items-center gap-1" aria-label={t("Page navigation")}>
         {#if path !== "/guide/"}
-          <a class={pillLink} href="/guide/">{t("Guide")}</a>
+          <a class={U.pillLink} href="/guide/">{t("Guide")}</a>
         {/if}
-        <a class={buttonClass("secondary", "md")} href="/"
-          >{t("Open FoveaFlow")}</a
-        >
+        <a class={U.buttonClass("secondary", "md")} href="/">
+          {t("Open FoveaFlow")}
+        </a>
       </nav>
       <TooltipGroup class="flex items-center gap-1" side="bottom">
-        <LanguageSelect compact tip />
-        <ThemeSelect />
-        <SoundToggle />
+        <LanguageSelect compact />
+        <Select
+          compact
+          groups={themeGroups}
+          hideLabel
+          icon={themeIcon}
+          label={t("Theme")}
+          onValueChange={U.selectTheme}
+          tip={t("Theme")}
+          value={userPrefersMode.current}
+        >
+          {#snippet trigger()}
+            {@render themeIcon(userPrefersMode.current)}
+          {/snippet}
+        </Select>
+        <Toggle
+          class={[
+            "text-muted-foreground hover:bg-fill hover:text-foreground inline-flex h-9 items-center rounded-full px-2.5 pointer-coarse:h-11",
+            U.pressable,
+          ]}
+          aria-label={t("Sound")}
+          data-tip={t("Sound")}
+          onPressedChange={cueToggle}
+          bind:pressed={() => sound.enabled, sound.setEnabled}
+        >
+          {const SoundIcon = $derived(
+            sound.enabled ? Volume2Icon : VolumeXIcon
+          )}
+          <SoundIcon class="size-4" aria-hidden="true" />
+        </Toggle>
       </TooltipGroup>
     </div>
   </header>
@@ -87,7 +140,7 @@
     {@render children()}
   </main>
 
-  <footer class={[pageWidth, "mt-24 pb-6 lg:mt-32"]}>
+  <footer class={[U.pageWidth, "mt-24 pb-6 lg:mt-32"]}>
     <div
       class="border-border grid grid-cols-2 gap-x-6 gap-y-10 border-t pt-12 pb-10 md:grid-cols-[minmax(0,1fr)_auto_auto] md:gap-16"
     >

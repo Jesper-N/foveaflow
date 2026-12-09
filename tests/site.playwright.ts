@@ -1,18 +1,27 @@
 import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
-import { articles } from "../src/lib/content/articles";
-import { legalPages } from "../src/lib/content/legal";
-import { expectNoHorizontalScroll, openPage, test } from "./fixtures";
-
-const contentPages = [
-  "/guide/",
-  ...Object.values(legalPages).map(({ path }) => path),
-  ...articles.map(({ path }) => path),
-];
+import { drillRoutes } from "../src/lib/content/content";
+import {
+  contentPages,
+  expectExactPreloads,
+  expectNoHorizontalScroll,
+  openPage,
+  test,
+} from "./fixtures";
 
 /** Same-site links, without their query or fragment. */
 const INTERNAL_LINK_PATTERN = /<a\b[^>]*\shref="(?<href>\/[^"#?]*)/gu;
+
+const MACHINE_ENDPOINTS = [
+  "/robots.txt",
+  "/sitemap.xml",
+  "/llms.txt",
+  "/pricing.md",
+  "/index.md",
+  "/.well-known/agent-skills/index.json",
+  "/.well-known/agent-skills/foveaflow/SKILL.md",
+];
 
 const languageSelect = (page: Page) =>
   page.getByRole("combobox", { exact: true, name: "Language" });
@@ -25,24 +34,29 @@ for (const path of contentPages) {
   });
 }
 
-test("content pages link only to pages that exist", async ({ request }) => {
-  const fetchHtml = async (path: string) => {
-    const response = await request.get(path);
+test("all internal links, drill routes, and machine endpoints return 200", async ({
+  request,
+}) => {
+  const pages = await Promise.all(
+    contentPages.map(async (path) => {
+      const response = await request.get(path);
 
-    return await response.text();
-  };
+      return await response.text();
+    })
+  );
 
-  const pages = await Promise.all(contentPages.map(fetchHtml));
-
-  const links = new Set(
-    pages.flatMap((html) =>
+  const links = new Set([
+    "/",
+    ...drillRoutes.map(({ path }) => path),
+    ...MACHINE_ENDPOINTS,
+    ...pages.flatMap((html) =>
       [...html.matchAll(INTERNAL_LINK_PATTERN)].map(
         ({ groups }) => groups?.["href"] ?? ""
       )
-    )
-  );
+    ),
+  ]);
 
-  expect(links.size, "The pages should have links to check").toBeGreaterThan(0);
+  expect(links.size, "The site should have links to check").toBeGreaterThan(0);
 
   const statuses = await Promise.all(
     [...links].map(async (href) => {
@@ -55,33 +69,11 @@ test("content pages link only to pages that exist", async ({ request }) => {
   expect(statuses).toEqual([...links].map((href) => `${href} 200`));
 });
 
-// Preloads let a page download its scripts together instead of one import
-// level at a time.
 for (const path of ["/", "/guide/"]) {
   test(`${path} preloads exactly the scripts it loads at startup`, async ({
     page,
   }) => {
-    await openPage(page, path);
-    await page.waitForLoadState("networkidle");
-
-    const { loaded, preloaded } = await page.evaluate(() => ({
-      loaded: performance
-        .getEntriesByType("resource")
-        .map(({ name }) => new URL(name).pathname)
-        .filter((pathname) => pathname.endsWith(".js")),
-      preloaded: [
-        ...document.querySelectorAll<HTMLLinkElement>(
-          'link[rel="modulepreload"]'
-        ),
-      ].flatMap(({ href, media }) =>
-        media === "" || matchMedia(media).matches
-          ? [new URL(href).pathname]
-          : []
-      ),
-    }));
-
-    expect(loaded.length, "The page should load scripts").toBeGreaterThan(0);
-    expect([...new Set(loaded)].toSorted()).toEqual(preloaded.toSorted());
+    await expectExactPreloads(page, path);
   });
 }
 
@@ -108,14 +100,29 @@ test.describe("in a German browser", () => {
       page.getByRole("button", { exact: true, name: "Bewegung pausieren" })
     ).toBeVisible();
 
-    await page
-      .context()
-      .addCookies([{ name: "PARAGLIDE_LOCALE", url: baseURL, value: "en" }]);
+    await page.context().addCookies([
+      {
+        name: "PARAGLIDE_LOCALE",
+        url: baseURL ?? page.url(),
+        value: "en",
+      },
+    ]);
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(
       page.getByRole("button", { exact: true, name: "Pause motion" })
     ).toBeVisible();
+  });
+});
+
+test.describe("with a regional locale alias", () => {
+  test.use({ locale: "zh-TW" });
+
+  test("zh-TW resolves to Traditional Chinese (zh-HK)", async ({ page }) => {
+    await page.context().clearCookies();
+    await openPage(page, "/guide/");
+    await expect(page.locator("html")).toHaveAttribute("lang", "zh-HK");
+    await expect(page.locator("h1")).not.toHaveText("FoveaFlow guide");
   });
 });
 

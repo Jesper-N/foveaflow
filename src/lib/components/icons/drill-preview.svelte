@@ -1,17 +1,11 @@
 <script lang="ts">
   import { patternGlyphs } from "$lib/trainer/glyphs/pattern-glyphs";
-  import type { DrillId } from "$lib/trainer/settings/drills";
-  import { isPursuitPattern } from "$lib/trainer/settings/patterns";
+  import { isPursuitPattern } from "$lib/trainer/settings/settings";
+  import type { DrillId } from "$lib/trainer/settings/settings";
   import type { Attachment } from "svelte/attachments";
   import type { ClassValue } from "svelte/elements";
 
-  interface Props {
-    drillId: DrillId;
-    patternId?: string;
-    backdrop?: "grid" | "fovea";
-    playing?: boolean;
-    class?: ClassValue;
-  }
+  import { setStyle } from "../ui/styles";
 
   let {
     drillId,
@@ -19,50 +13,57 @@
     playing,
     backdrop = "grid",
     class: className,
-  }: Props = $props();
+  }: {
+    drillId: DrillId;
+    patternId?: string | undefined;
+    backdrop?: "grid" | "fovea";
+    playing?: boolean | undefined;
+    class?: ClassValue;
+  } = $props();
 
   const FIGURE_EIGHT =
     "M16 12C19 8 26 7.5 26 12S19 16 16 12 6 7.5 6 12 13 16 16 12Z";
 
-  let pursuitRoute = $derived(
-    patternId !== undefined &&
-      patternId !== "figureEight" &&
-      isPursuitPattern(patternId)
+  let route = $derived(
+    isPursuitPattern(patternId) && patternId !== "figureEight"
       ? patternGlyphs[patternId]
       : FIGURE_EIGHT
   );
 
-  const jumps = [
-    { x: 8, y: 7 },
-    { x: 24, y: 16 },
-    { x: 10, y: 17.5 },
-    { x: 23.5, y: 7 },
-  ];
+  let bg = $derived.by(() => {
+    if (drillId === "lilacChaser") {
+      return "bg-lilac-stage";
+    }
 
-  const swarm = [
-    patternGlyphs.clover,
-    patternGlyphs.lissajous,
-    patternGlyphs.ellipse,
-    patternGlyphs.wave,
-    patternGlyphs.diamondLoop,
-    patternGlyphs.hourglass,
-  ];
-
-  const lilacDots = Array.from({ length: 12 }, (_, index) => {
-    const angle = (index / 12) * Math.PI * 2 - Math.PI / 2;
-
-    return {
-      cx: Math.round((16 + Math.cos(angle) * 7.5) * 100) / 100,
-      cy: Math.round((12 + Math.sin(angle) * 7.5) * 100) / 100,
-      index,
-    };
+    return backdrop === "fovea" ? "fovea-grid" : "bg-canvas";
   });
 
-  const route =
-    (path: string): Attachment<SVGElement> =>
-    (node) => {
-      node.style.setProperty("offset-path", `path("${path}")`);
-    };
+  const jumps = [
+    [8, 7, 0],
+    [24, 16, -2.4],
+    [10, 17.5, -1.6],
+    [23.5, 7, -0.8],
+  ] as const;
+
+  const swarm = [
+    [patternGlyphs.clover, 11, -2, false],
+    [patternGlyphs.lissajous, 13, -7, false],
+    [patternGlyphs.ellipse, 8, -5, true],
+    [patternGlyphs.wave, 7, -1, false],
+    [patternGlyphs.diamondLoop, 10, -4, true],
+    [patternGlyphs.hourglass, 12, -9, false],
+  ] as const;
+
+  const lilacDots = Array.from({ length: 12 }, (_, i) => {
+    const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+
+    return [
+      Math.round((16 + Math.cos(a) * 7.5) * 100) / 100,
+      Math.round((12 + Math.sin(a) * 7.5) * 100) / 100,
+      i ? `${(-1.2 + i * 0.1).toFixed(1)}s` : undefined,
+      i,
+    ] as const;
+  });
 
   const playWhenVisible: Attachment<SVGSVGElement> = (node) => {
     const observer =
@@ -88,13 +89,7 @@
 </script>
 
 <svg
-  class={[
-    "preview text-foreground",
-    drillId === "lilacChaser" && "bg-lilac-stage",
-    drillId !== "lilacChaser" &&
-      (backdrop === "fovea" ? "fovea-grid" : "canvas-grid"),
-    className,
-  ]}
+  class={["preview text-foreground", bg, className]}
   {@attach playWhenVisible}
   aria-hidden="true"
   fill="none"
@@ -102,47 +97,69 @@
 >
   {#if drillId === "pursuit"}
     <path
-      d={pursuitRoute}
+      d={route}
       stroke="currentColor"
       stroke-linecap="round"
       stroke-linejoin="round"
       stroke-opacity="0.16"
       stroke-width="0.3"
     />
-    <circle class="mover fill-target" {@attach route(pursuitRoute)} r="1.5" />
+    <circle
+      class="mover fill-target"
+      {@attach setStyle({ offsetPath: `path("${route}")` })}
+      r="1.5"
+    />
   {:else if drillId === "reactionTime"}
-    {#each jumps as jump (jump.x)}
-      <g class="jump">
+    {#each jumps as [x, y, delay] (x)}
+      <g class="jump" {@attach setStyle({ animationDelay: `${delay}s` })}>
         <circle
           class="ripple stroke-target"
-          cx={jump.x}
-          cy={jump.y}
+          cx={x}
+          cy={y}
           r="1.6"
           stroke-width="0.3"
         />
-        <circle class="fill-target" cx={jump.x} cy={jump.y} r="1.6" />
+        <circle class="fill-target" cx={x} cy={y} r="1.6" />
       </g>
     {/each}
   {:else if drillId === "mot"}
-    {#each swarm as path (path)}
-      <circle class="drifter distractor" {@attach route(path)} r="1.35" />
+    {#each swarm as [path, dur, delay, rev] (path)}
+      <circle
+        class="distractor"
+        {@attach setStyle({
+          animationDelay: `${delay}s`,
+          animationDirection: rev ? "reverse" : undefined,
+          animationDuration: `${dur}s`,
+          offsetPath: `path("${path}")`,
+        })}
+        r="1.35"
+      />
     {/each}
-    <g class="drifter lead">
-      <circle class="fill-target" {@attach route(FIGURE_EIGHT)} r="1.5" />
+    <g class="lead">
+      <circle
+        class="fill-target"
+        {@attach setStyle({ offsetPath: `path("${FIGURE_EIGHT}")` })}
+        r="1.5"
+      />
       <circle
         class="stroke-target"
-        {@attach route(FIGURE_EIGHT)}
+        {@attach setStyle({ offsetPath: `path("${FIGURE_EIGHT}")` })}
         r="2.7"
         stroke-opacity="0.55"
         stroke-width="0.25"
       />
     </g>
   {:else}
-    <g>
-      {#each lilacDots as dot (dot.index)}
-        <circle class="lilac" cx={dot.cx} cy={dot.cy} fill="#ff00fe" r="1.25" />
-      {/each}
-    </g>
+    {#each lilacDots as [cx, cy, delay, i] (i)}
+      <circle
+        class="lilac"
+        {@attach setStyle({ animationDelay: delay })}
+        {cx}
+        {cy}
+        fill="#ff00fe"
+        r="1.25"
+      />
+    {/each}
     <path
       d="M16 11v2M15 12h2"
       stroke="#050505"
@@ -162,14 +179,14 @@
   }
 
   .mover,
-  .drifter circle,
+  .lead circle,
   .distractor {
     offset-rotate: 0deg;
     offset-distance: 62%;
   }
 
   .distractor {
-    fill: color-mix(in srgb, var(--target) 42%, var(--canvas));
+    fill: color-mix(in srgb, var(--foreground) 42%, var(--background));
   }
 
   .jump {
@@ -191,28 +208,8 @@
       animation: travel 6s linear infinite;
     }
 
-    .mover {
-      animation-delay: 0s;
-    }
-
     .jump {
       animation: jump 3.2s steps(1, end) infinite;
-    }
-
-    .jump:nth-child(1) {
-      animation-delay: 0s;
-    }
-
-    .jump:nth-child(2) {
-      animation-delay: -2.4s;
-    }
-
-    .jump:nth-child(3) {
-      animation-delay: -1.6s;
-    }
-
-    .jump:nth-child(4) {
-      animation-delay: -0.8s;
     }
 
     .jump .ripple {
@@ -225,100 +222,14 @@
       animation: travel 9s linear infinite;
     }
 
-    .distractor:nth-child(1) {
-      animation-duration: 11s;
-      animation-delay: -2s;
-    }
-
-    .distractor:nth-child(2) {
-      animation-duration: 13s;
-      animation-delay: -7s;
-    }
-
-    .distractor:nth-child(3) {
-      animation-duration: 8s;
-      animation-delay: -5s;
-      animation-direction: reverse;
-    }
-
-    .distractor:nth-child(4) {
-      animation-duration: 7s;
-      animation-delay: -1s;
-    }
-
-    .distractor:nth-child(5) {
-      animation-duration: 10s;
-      animation-delay: -4s;
-      animation-direction: reverse;
-    }
-
-    .distractor:nth-child(6) {
-      animation-duration: 12s;
-      animation-delay: -9s;
-    }
-
     .lilac {
       animation: lilac 1.2s steps(1, end) infinite;
-    }
-
-    .lilac:nth-child(2) {
-      animation-delay: -1.1s;
-    }
-
-    .lilac:nth-child(3) {
-      animation-delay: -1s;
-    }
-
-    .lilac:nth-child(4) {
-      animation-delay: -0.9s;
-    }
-
-    .lilac:nth-child(5) {
-      animation-delay: -0.8s;
-    }
-
-    .lilac:nth-child(6) {
-      animation-delay: -0.7s;
-    }
-
-    .lilac:nth-child(7) {
-      animation-delay: -0.6s;
-    }
-
-    .lilac:nth-child(8) {
-      animation-delay: -0.5s;
-    }
-
-    .lilac:nth-child(9) {
-      animation-delay: -0.4s;
-    }
-
-    .lilac:nth-child(10) {
-      animation-delay: -0.3s;
-    }
-
-    .lilac:nth-child(11) {
-      animation-delay: -0.2s;
-    }
-
-    .lilac:nth-child(12) {
-      animation-delay: -0.1s;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .lilac:first-child {
       opacity: 0;
-    }
-  }
-
-  @keyframes travel {
-    from {
-      offset-distance: 0%;
-    }
-
-    to {
-      offset-distance: 100%;
     }
   }
 
@@ -338,11 +249,7 @@
       scale: 1;
     }
 
-    22% {
-      opacity: 0;
-      scale: 2.6;
-    }
-
+    22%,
     100% {
       opacity: 0;
       scale: 2.6;

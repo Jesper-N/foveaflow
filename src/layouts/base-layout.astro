@@ -1,22 +1,78 @@
 ---
 import "../styles/global.css";
-import Favicons from "$lib/components/head/favicons.astro";
-import SeoHead from "$lib/components/head/seo-head.astro";
-import type { Props as SeoHeadProps } from "$lib/components/head/seo-head.astro";
+import { siteMetadata } from "$lib/content/content";
 import { inlineScriptHash } from "$lib/csp";
 import { localeBootScript } from "$lib/i18n/boot-script";
+import { absoluteUrl, getSiteOrigin, robotsMeta } from "$lib/seo/head";
+import type { StructuredData } from "$lib/seo/head";
 import { createInitialModeExpression } from "mode-watcher";
 
 import interLatin from "../assets/fonts/inter-latin.woff2?url";
 
-type Props = SeoHeadProps;
+export interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: `/${string}`;
+  structuredData?: StructuredData;
+  ogType?: "website" | "article";
+  ogDescription?: string;
+  twitterDescription?: string;
+  robots?: string;
+}
 
-// Applies the saved theme before first paint, so the page never flashes.
+const {
+  title,
+  description,
+  canonicalPath,
+  structuredData,
+  ogType = "website",
+  ogDescription = description,
+  twitterDescription = ogDescription,
+  robots = robotsMeta.index,
+} = Astro.props;
+
+const site = getSiteOrigin(Astro.site);
+const canonicalUrl = canonicalPath && absoluteUrl(canonicalPath, site);
+const ogImageUrl = absoluteUrl(siteMetadata.imagePath, site);
 const themeBootScript = createInitialModeExpression({ defaultMode: "system" });
 
 Astro.csp?.insertScriptHash(inlineScriptHash(themeBootScript));
 
 Astro.csp?.insertScriptHash(inlineScriptHash(localeBootScript));
+
+const icons = [
+  ["image/x-icon", "16x16 32x32 48x48", "/favicon.ico?v=15"],
+  ["image/png", "96x96", "/metadata/favicon-96x96.png?v=15"],
+  ["image/png", "32x32", "/metadata/favicon-32x32.png?v=15"],
+  ["image/png", "16x16", "/metadata/favicon-16x16.png?v=15"],
+  ["image/svg+xml", "any", "/logo-render/logo.svg"],
+] as const;
+
+const namedMeta = [
+  ["viewport", "width=device-width, initial-scale=1, viewport-fit=cover"],
+  ["generator", Astro.generator],
+  ["description", description],
+  ["robots", robots],
+  ["application-name", siteMetadata.name],
+  ["apple-mobile-web-app-title", siteMetadata.name],
+  ["twitter:card", "summary_large_image"],
+  ["twitter:title", title],
+  ["twitter:description", twitterDescription],
+  ["twitter:image", ogImageUrl],
+  ["twitter:image:alt", siteMetadata.imageAlt],
+] as const;
+
+const ogMeta = [
+  ["og:type", ogType],
+  ["og:site_name", siteMetadata.name],
+  ["og:title", title],
+  ["og:description", ogDescription],
+  ...(canonicalUrl ? ([["og:url", canonicalUrl]] as const) : []),
+  ["og:image", ogImageUrl],
+  ["og:image:alt", siteMetadata.imageAlt],
+  ["og:image:width", "1200"],
+  ["og:image:height", "630"],
+] as const;
 ---
 
 <html lang="en">
@@ -32,8 +88,31 @@ Astro.csp?.insertScriptHash(inlineScriptHash(localeBootScript));
       type="font/woff2"
       crossorigin
     />
-    <Favicons />
-    <SeoHead {...Astro.props} />
+    {icons.map(([type, sizes, href]) => (
+      <link rel="icon" {type} {sizes} {href} />
+    ))}
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/metadata/apple-touch-icon.png?v=15"
+    />
+    <link rel="manifest" href="/metadata/site.webmanifest?v=15" />
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    {namedMeta.map(([name, content]) => (
+      <meta {name} {content} />
+    ))}
+    {ogMeta.map(([property, content]) => (
+      <meta {property} {content} />
+    ))}
+    {structuredData && (
+      <script
+        is:inline
+        type="application/ld+json"
+        data-seo-structured-data
+        set:html={JSON.stringify(structuredData)}
+      />
+    )}
+    <title>{title}</title>
   </head>
   <body>
     <slot />

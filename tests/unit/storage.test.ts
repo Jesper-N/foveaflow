@@ -1,8 +1,10 @@
 import { beforeEach, expect, test } from "bun:test";
 
-import { profilesForBehavior } from "../../src/lib/trainer/settings/behaviors";
-import { getDrill } from "../../src/lib/trainer/settings/drills";
-import { createDefaultSettings } from "../../src/lib/trainer/settings/settings";
+import {
+  profilesForBehavior,
+  getDrill,
+  createDefaultSettings,
+} from "../../src/lib/trainer/settings/settings";
 import {
   SettingsSaver,
   loadSettings,
