@@ -529,8 +529,8 @@ export const createTrainerCanvas = (getScene: () => CanvasScene) => {
       resetPattern();
       requestDraw(true);
     },
-    syncPlayback() {
-      if (getScene().paused) {
+    syncPlayback(paused = getScene().paused) {
+      if (paused) {
         stop();
       }
 

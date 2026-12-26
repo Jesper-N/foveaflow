@@ -7,47 +7,23 @@
   import { prefersReducedMotion } from "../ui/browser";
   import { pageWidth } from "../ui/styles";
 
-  let { links }: { links: readonly { id: string; label: string }[] } = $props();
+  interface Props {
+    links: readonly { id: string; label: string }[];
+  }
 
-  const JUMP_FALLBACK_MS = 180;
+  let { links }: Props = $props();
+
+  const SCROLL_REST_MS = 180;
+  const READING_LINE = 0.3;
+
+  const chip =
+    "flex h-9 items-center rounded-sm px-3.5 text-sm font-medium whitespace-nowrap pointer-coarse:h-11";
 
   let activeId = $state<string | null>(null);
-  let indicatorLeft: number | null = null;
-
-  const placeIndicator = (
-    indicator: HTMLLIElement | null,
-    link: HTMLElement | null,
-    list: HTMLElement,
-    snap = false
-  ) => {
-    if (!indicator) {
-      return;
-    }
-
-    if (!link) {
-      indicator.style.opacity = "0";
-      indicatorLeft = null;
-
-      return;
-    }
-
-    const { offsetLeft: left, offsetWidth: width } = link;
-    const listWidth = list.clientWidth;
-    const isInitial = snap || indicatorLeft === null;
-
-    indicator.toggleAttribute("data-snap", isInitial);
-    list.dataset["direction"] =
-      left >= (indicatorLeft ?? left) ? "right" : "left";
-    indicatorLeft = left;
-    indicator.style.opacity = "1";
-    indicator.style.left = `${left}px`;
-    indicator.style.right = `${listWidth - left - width}px`;
-  };
 
   const followSections: Attachment<HTMLElement> = (list) => {
-    const indicator = list.querySelector<HTMLLIElement>("[data-indicator]");
-    const visible: Record<string, boolean> = {};
-    let jumpingTo: string | null = null;
+    const pill = list.querySelector<HTMLElement>("[data-pill]");
+    let jump: "idle" | "moving" | "arrived" = "idle";
     let jumpTimer: number | undefined;
 
     const targets = links.flatMap(({ id }) => {
@@ -56,17 +32,35 @@
       return target ? [target] : [];
     });
 
-    const linkFor = (id: string | null) =>
-      id === null
-        ? null
-        : list.querySelector<HTMLElement>(`a[href="#${CSS.escape(id)}"]`);
+    const placePill = (snap: boolean) => {
+      const index = links.findIndex(({ id }) => id === activeId);
+      const label = pill?.children[index];
 
-    const show = (id: string | null, snap = false) => {
+      if (!pill || !label) {
+        return;
+      }
+
+      const row = pill.getBoundingClientRect();
+      const { left, right } = label.getBoundingClientRect();
+
+      pill.toggleAttribute("data-snap", snap);
+      pill.style.clipPath = `inset(1px ${row.right - right}px 1px ${left - row.left}px round 0.5rem)`;
+    };
+
+    const show = (id: string | null) => {
+      if (id === null || id === activeId) {
+        return;
+      }
+
+      const isFirst = activeId === null;
       activeId = id;
-      const link = linkFor(activeId);
-      placeIndicator(indicator, link, list, snap);
+      placePill(isFirst);
 
-      if (link && !snap) {
+      const link = list.querySelector<HTMLElement>(
+        `a[href="#${CSS.escape(id)}"]`
+      );
+
+      if (link) {
         list.scrollTo({
           behavior: prefersReducedMotion() ? "auto" : "smooth",
           left: link.offsetLeft - list.clientWidth / 2 + link.offsetWidth / 2,
@@ -75,32 +69,36 @@
     };
 
     const update = () => {
-      if (jumpingTo !== null) {
+      if (jump !== "idle") {
         return;
       }
 
-      const middle = window.innerHeight / 2;
+      const readingLine = window.innerHeight * READING_LINE;
 
       const passed = targets.filter(
-        (target) => target.getBoundingClientRect().top < middle
+        (target) => target.getBoundingClientRect().top < readingLine
       );
 
-      show(
-        links.find(({ id }) => visible[id] === true)?.id ??
-          passed.at(-1)?.id ??
-          links[0]?.id ??
-          null
-      );
+      show(passed.at(-1)?.id ?? links[0]?.id ?? null);
     };
 
-    const settle = () => {
+    const waitForArrival = () => {
       window.clearTimeout(jumpTimer);
-      jumpTimer = undefined;
-      jumpingTo = null;
-      update();
+      jumpTimer = window.setTimeout(() => {
+        jump = "arrived";
+      }, SCROLL_REST_MS);
     };
 
-    const jump = (event: MouseEvent) => {
+    const followScroll = () => {
+      if (jump === "moving") {
+        waitForArrival();
+      } else if (jump === "arrived") {
+        jump = "idle";
+        update();
+      }
+    };
+
+    const jumpToSection = (event: MouseEvent) => {
       const link =
         event.target instanceof Element
           ? event.target.closest<HTMLAnchorElement>("a[href^='#']")
@@ -110,51 +108,39 @@
         return;
       }
 
-      jumpingTo = link.hash.slice(1);
-      const from = links.findIndex(({ id }) => id === activeId);
-      const to = links.findIndex(({ id }) => id === jumpingTo);
+      const id = link.hash.slice(1);
+      const from = links.findIndex((item) => item.id === activeId);
+      const to = links.findIndex((item) => item.id === id);
 
       if (from !== to) {
         cueNavigate(to >= from);
       }
 
-      show(jumpingTo);
-      window.clearTimeout(jumpTimer);
-      jumpTimer = window.setTimeout(settle, JUMP_FALLBACK_MS);
+      jump = "moving";
+      show(id);
+      waitForArrival();
     };
 
-    const intersectionObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          visible[entry.target.id] = entry.isIntersecting;
-        }
-
-        update();
-      },
-      { rootMargin: "-30% 0px -60% 0px" }
-    );
+    const intersectionObserver = new IntersectionObserver(update, {
+      rootMargin: `${-READING_LINE * 100}% 0px ${READING_LINE * 100 - 100}% 0px`,
+    });
 
     for (const target of targets) {
       intersectionObserver.observe(target);
     }
 
     const resizeObserver = new ResizeObserver(() => {
-      if (activeId !== null) {
-        placeIndicator(indicator, linkFor(activeId), list, true);
-      }
+      placePill(true);
     });
 
-    resizeObserver.observe(list);
+    if (pill) {
+      resizeObserver.observe(pill);
+    }
 
     const stops = [
-      on(list, "click", jump),
-      on(window, "scroll", () => {
-        if (jumpingTo !== null) {
-          window.clearTimeout(jumpTimer);
-          jumpTimer = undefined;
-        }
-      }),
-      on(window, "scrollend", settle),
+      on(list, "click", jumpToSection),
+      on(window, "scroll", followScroll),
+      on(window, "scrollend", update),
     ];
 
     return () => {
@@ -171,33 +157,30 @@
 </script>
 
 <nav
-  class="bg-background short:top-0 sticky top-16 z-9"
+  class="bg-background short:top-0 after:from-background sticky top-16 z-9 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-4 after:bg-linear-to-b after:to-transparent"
   aria-labelledby="page-toc"
 >
-  <div class={[pageWidth, "flex items-center gap-4"]}>
+  <div class={[pageWidth, "flex items-center gap-3"]}>
     <h2
       id="page-toc"
-      class="text-muted-foreground shrink-0 text-xs max-md:sr-only"
+      class="text-muted-foreground shrink-0 text-xs font-medium max-md:sr-only"
     >
       {t("On this page")}
     </h2>
+    <span
+      class="bg-border h-3.5 w-px shrink-0 max-md:hidden"
+      aria-hidden="true"
+    ></span>
     <ul
-      class="scroll-fade-x relative flex min-w-0 flex-1 snap-x scroll-px-6 scrollbar-none gap-1 overflow-x-auto px-6 py-2.5"
+      class="scroll-fade-x relative flex min-w-0 flex-1 snap-x scroll-px-4 scrollbar-none gap-1 overflow-x-auto py-2.5 ps-4 pe-6 max-md:-mx-4 sm:scroll-px-6 sm:ps-6 sm:max-md:-mx-6 md:-ms-6"
       {@attach followSections}
     >
-      <li
-        class="bg-primary stretch-indicator pointer-events-none absolute top-2.5 h-9 rounded-full opacity-0 pointer-coarse:h-11"
-        aria-hidden="true"
-        data-indicator
-      ></li>
       {#each links as link (link.id)}
         <li class="snap-start">
           <a
             class={[
-              "relative flex h-9 items-center rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors duration-160 ease-out pointer-coarse:h-11",
-              activeId === link.id
-                ? "text-primary-foreground delay-100"
-                : "text-muted-foreground hover:bg-fill hover:text-foreground",
+              chip,
+              "text-muted-foreground not-aria-current:hover:bg-fill hover:text-foreground transition-colors duration-160 ease-out",
             ]}
             aria-current={activeId === link.id ? "location" : undefined}
             href="#{link.id}"
@@ -206,6 +189,22 @@
           </a>
         </li>
       {/each}
+      <li
+        class="pointer-events-none absolute inset-s-4 top-2.25 filter-[drop-shadow(0_0_0.5px_light-dark(rgb(26_27_30/0.22),rgb(255_255_255/0.24)))_drop-shadow(var(--drop-shadow-thumb))] will-change-[filter] select-none sm:inset-s-6"
+        aria-hidden="true"
+      >
+        <div
+          class={[
+            "bg-thumb text-foreground ease-edge-lead flex w-max gap-1 py-px transition-[clip-path,opacity] duration-330 data-snap:transition-opacity",
+            activeId === null && "opacity-0",
+          ]}
+          data-pill
+        >
+          {#each links as link (link.id)}
+            <span class={chip}>{t(link.label)}</span>
+          {/each}
+        </div>
+      </li>
     </ul>
   </div>
 </nav>

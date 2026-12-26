@@ -46,7 +46,7 @@ Built with [Astro](https://astro.build/), [Svelte 5](https://svelte.dev/), [ui-s
 - Browser tests require Chromium (`bunx playwright install chromium`) and run on port `4323` (override with `TEST_PORT`).
 - UI copy uses English strings at call sites (`t("...")`) and positional JSON arrays across the 10 dictionaries in `src/lib/i18n/dictionaries/` aligned by index with `en.json` (checked by `bun run check:i18n`).
 - Motion paths are snapshot-tested. When a path changes intentionally, run `bun test tests/unit --update-snapshots`.
-- Tokens, components, and motion follow [`docs/design/system.md`](docs/design/system.md).
+- Tokens, components, and motion follow [`docs/design/design.md`](docs/design/design.md).
 
 <br />
 

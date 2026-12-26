@@ -1,25 +1,28 @@
 <script lang="ts">
-  import { inkOn, isNearlyNeutralEdge } from "$lib/trainer/settings/settings";
-  import { CheckIcon } from "@lucide/svelte";
+  import { inkOn } from "$lib/trainer/settings/settings";
+  import CheckIcon from "@hugeicons/core-free-icons/CheckIcon";
 
   import { setStyle } from "./browser";
+  import Icon from "./icon.svelte";
 
-  let { color }: { color: string } = $props();
+  interface Props {
+    color: string;
+  }
+
+  let { color }: Props = $props();
 </script>
 
 <span
-  class="ease-spring grid size-6 scale-80 place-items-center rounded-full transition-[scale] duration-220 group-hover/swatch:scale-90 group-data-checked/swatch:scale-100 group-data-selected/swatch:scale-100"
+  class="ease-spring shadow-swatch group-data-checked/swatch:shadow-thumb group-data-selected/swatch:shadow-thumb grid size-5.5 place-items-center rounded-full transition-[scale,box-shadow] duration-220 group-hover/swatch:scale-108"
   {@attach setStyle({
     "background-color": color,
-    "box-shadow": isNearlyNeutralEdge(color)
-      ? "inset 0 0 0 1px var(--border)"
-      : undefined,
     color: inkOn(color),
   })}
   aria-hidden="true"
 >
-  <CheckIcon
+  <Icon
     class="ease-spring size-3.5 scale-50 opacity-0 transition-[opacity,scale] duration-220 group-data-checked/swatch:scale-100 group-data-checked/swatch:opacity-100 group-data-selected/swatch:scale-100 group-data-selected/swatch:opacity-100"
-    stroke-width={3}
+    icon={CheckIcon}
+    strokeWidth={2.75}
   />
 </span>

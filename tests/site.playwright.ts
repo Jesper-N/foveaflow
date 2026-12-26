@@ -178,7 +178,7 @@ test("moving between pages runs a view transition", async ({ page }) => {
     addEventListener("pagereveal", (event) => {
       sessionStorage.setItem(
         "view-transition",
-        String("viewTransition" in event && event.viewTransition !== null)
+        `${location.pathname}:${String("viewTransition" in event && event.viewTransition !== null)}`
       );
     });
   });
@@ -186,7 +186,10 @@ test("moving between pages runs a view transition", async ({ page }) => {
   await openPage(page, "/guide/");
   await page.locator("a[href='/fps-eye-training/']").first().click();
   await expect(page).toHaveURL(/\/fps-eye-training\/$/u);
-  expect(
-    await page.evaluate(() => sessionStorage.getItem("view-transition"))
-  ).toBe("true");
+  await expect
+    .poll(
+      async () =>
+        await page.evaluate(() => sessionStorage.getItem("view-transition"))
+    )
+    .toBe("/fps-eye-training/:true");
 });

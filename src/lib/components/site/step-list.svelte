@@ -1,19 +1,26 @@
 <script lang="ts">
   import { t } from "$lib/i18n/i18n.svelte";
+  import type { ClassValue } from "svelte/elements";
 
-  let { steps }: { steps: readonly string[] } = $props();
+  interface Props {
+    steps: readonly string[];
+    class?: ClassValue;
+  }
+
+  let { steps, class: className = "gap-3 text-base text-pretty" }: Props =
+    $props();
 </script>
 
-<ol class="grid gap-3">
+<ol class={["grid", className]}>
   {#each steps as step, index (step)}
-    <li class="text-md flex gap-3">
+    <li class="flex gap-3">
       <span
-        class="bg-fill grid size-6 shrink-0 place-items-center rounded-full text-xs font-medium tabular-nums"
+        class="bg-secondary text-foreground shadow-thumb mt-0.5 grid size-5.5 shrink-0 place-items-center rounded-full text-xs font-semibold tabular-nums"
         aria-hidden="true"
       >
         {index + 1}
       </span>
-      <span class="pt-0.5 text-pretty">{t(step)}</span>
+      <span>{t(step)}</span>
     </li>
   {/each}
 </ol>

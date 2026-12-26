@@ -6,14 +6,20 @@
   import {
     Slider,
     SliderControl,
+    SliderIndicator,
     SliderThumb,
     SliderTrack,
     SliderValue,
   } from "@ui-sdk/svelte/slider";
-  import type { Attachment } from "svelte/attachments";
-  import type { ClassValue } from "svelte/elements";
 
-  import { prefersReducedMotion } from "./browser";
+  interface Props {
+    setting: RangedSetting;
+    label: string;
+    value: number;
+    onValueChange: (value: number) => void;
+    mutedLabel?: boolean;
+    thumbLabel?: string;
+  }
 
   let {
     setting,
@@ -22,187 +28,54 @@
     onValueChange,
     mutedLabel = false,
     thumbLabel = label,
-    class: className,
-  }: {
-    setting: RangedSetting;
-    label: string;
-    value: number;
-    onValueChange: (value: number) => void;
-    mutedLabel?: boolean;
-    thumbLabel?: string;
-    class?: ClassValue;
-  } = $props();
+  }: Props = $props();
 
   const activeText =
-    "text-muted-foreground group-data-dragging/slider:text-foreground group-has-focus-visible/slider:text-foreground";
+    "text-muted-foreground group-hover/slider:text-foreground group-data-dragging/slider:text-foreground group-has-focus-visible/slider:text-foreground";
 
-  const WAKE_HEIGHT = 1.3;
-  const WAKE_DECAY = 6.5;
-  const WAKE_EPSILON = 0.002;
-  const KEY_PUSH = 0.3;
-  const TICK_PITCH = 7;
-  const TICK_WIDTH = 3;
+  let pressed = $state(false);
 
   let range = $derived(settingRanges[setting]);
-  let ticks = $state(28);
-
-  const bars: (HTMLSpanElement | undefined)[] = [];
-  let energy = new Float32Array(0);
-  let frameId = 0;
-  let lastFrameMs = 0;
-  let lastPointerX = 0;
-  let lastPointerMs = 0;
-  let dragSpeed = 0;
+  let span = $derived(range.max - range.min);
+  let tickCount = $derived(Math.min(10, Math.round(span / range.step)) + 1);
 
   let ownName = $derived(
     thumbLabel === label
       ? {}
       : { "aria-label": thumbLabel, "aria-labelledby": "" }
   );
-
-  let span = $derived(range.max - range.min || 1);
-
-  const indexOf = (next: number) =>
-    Math.round(((next - range.min) / span) * (ticks - 1));
-
-  let valueIndex = $derived(indexOf(value));
-
-  const fitTicks: Attachment<HTMLElement> = (row) => {
-    const observer = new ResizeObserver(([entry]) => {
-      const width = entry?.contentBoxSize[0]?.inlineSize ?? row.clientWidth;
-
-      const nextTicks = Math.max(
-        8,
-        Math.floor((width + TICK_PITCH - TICK_WIDTH) / TICK_PITCH)
-      );
-
-      ticks = nextTicks;
-      bars.length = Math.min(bars.length, nextTicks);
-    });
-
-    observer.observe(row);
-
-    return () => {
-      observer.disconnect();
-      cancelAnimationFrame(frameId);
-      frameId = 0;
-    };
-  };
-
-  const registerBar =
-    (index: number): Attachment<HTMLSpanElement> =>
-    (node) => {
-      bars[index] = node;
-
-      return () => {
-        if (bars[index] === node) {
-          bars[index] = undefined;
-        }
-      };
-    };
-
-  const settle = (now: number) => {
-    const elapsedSec = Math.min(0.05, Math.max(0, (now - lastFrameMs) / 1000));
-    lastFrameMs = now;
-    const decay = Math.exp(-elapsedSec * WAKE_DECAY);
-    const count = Math.min(ticks, energy.length);
-    let moving = false;
-
-    for (let index = 0; index < count; index += 1) {
-      const current = energy[index] ?? 0;
-
-      if (current === 0) {
-        continue;
-      }
-
-      const next = current * decay;
-      const bar = bars[index];
-
-      if (next < WAKE_EPSILON) {
-        energy[index] = 0;
-        bar?.style.removeProperty("scale");
-      } else {
-        energy[index] = next;
-        moving = true;
-        bar?.style.setProperty(
-          "scale",
-          `1 ${(1 + next * WAKE_HEIGHT).toFixed(3)}`
-        );
-      }
-    }
-
-    frameId = moving ? requestAnimationFrame(settle) : 0;
-  };
-
-  const wake = (from: number, to: number, push: number) => {
-    if (push <= 0 || prefersReducedMotion()) {
-      return;
-    }
-
-    if (energy.length !== ticks) {
-      energy = new Float32Array(ticks);
-    }
-
-    const start = Math.max(0, Math.min(from, to));
-    const end = Math.min(ticks - 1, Math.max(from, to));
-
-    for (let index = start; index <= end; index += 1) {
-      energy[index] = Math.max(energy[index] ?? 0, push);
-    }
-
-    if (frameId === 0) {
-      lastFrameMs = performance.now();
-      frameId = requestAnimationFrame(settle);
-    }
-  };
-
-  const trackSpeed = (event: PointerEvent) => {
-    if (event.buttons === 0) {
-      return;
-    }
-
-    const now = performance.now();
-    const elapsedSec = Math.max(0.008, (now - lastPointerMs) / 1000);
-    dragSpeed =
-      dragSpeed * 0.5 +
-      (Math.abs(event.clientX - lastPointerX) / elapsedSec) * 0.5;
-    lastPointerX = event.clientX;
-    lastPointerMs = now;
-  };
-
-  const resetDragSpeed = () => {
-    dragSpeed = 0;
-  };
 </script>
 
-<Field class={className} data-setting-row>
+<Field data-setting-row>
   <Slider
-    class="group/slider grid grid-cols-[1fr_auto] items-center gap-x-3"
+    class="group/slider grid grid-cols-[1fr_auto] gap-x-3 select-none"
     format={(current) => formatSetting(setting, current)}
     max={range.max}
     min={range.min}
     onValueChange={(next, details) => {
-      if (typeof next !== "number") {
-        return;
+      if (
+        typeof next === "number" &&
+        isPersonChange(details) &&
+        next !== value
+      ) {
+        sound.slide((next - range.min) / span);
       }
-
-      if (isPersonChange(details)) {
-        if (next !== value) {
-          sound.slide((next - range.min) / span);
-        }
-
-        const push =
-          details.reason === "step-key"
-            ? KEY_PUSH
-            : 1 - Math.exp(-dragSpeed / 900);
-
-        wake(valueIndex, indexOf(next), push);
-      }
-
-      onValueChange(next);
+    }}
+    onfocusout={() => {
+      pressed = false;
+    }}
+    onkeydown={() => {
+      pressed = false;
     }}
     step={range.step}
-    {value}
+    bind:value={
+      () => value,
+      (next) => {
+        if (typeof next === "number") {
+          onValueChange(next);
+        }
+      }
+    }
   >
     <FieldLabel
       class={[
@@ -213,55 +86,38 @@
       {label}
     </FieldLabel>
     <SliderValue
-      class={[
-        "text-md font-medium tabular-nums transition-colors duration-160 ease-out",
-        activeText,
-      ]}
+      class="text-md text-foreground font-medium tabular-nums transition-colors duration-160 ease-out"
     />
     <SliderControl
-      class="col-span-2 flex h-10 cursor-pointer touch-pan-y items-center pointer-coarse:h-11"
-      onpointercancel={resetDragSpeed}
-      onpointerdown={(event: PointerEvent) => {
-        dragSpeed = 0;
-        lastPointerX = event.clientX;
-        lastPointerMs = performance.now();
+      class="group/track col-span-2 -mb-2 flex h-10 cursor-pointer touch-pan-y items-center pointer-coarse:mb-0 pointer-coarse:h-11"
+      onpointerdown={() => {
+        pressed = true;
       }}
-      onpointermove={trackSpeed}
-      onpointerup={resetDragSpeed}
     >
-      <SliderTrack class="relative h-4 w-full">
-        <div
-          class="flex h-full w-full items-center justify-between"
-          {@attach fitTicks}
-          aria-hidden="true"
-        >
-          {#each { length: ticks }, index (index)}
-            <span
-              class={[
-                "tick h-4 w-0.75 transition-colors duration-160 ease-out",
-                index <= valueIndex ? "bg-foreground" : "bg-faint",
-              ]}
-              {@attach registerBar(index)}
-            ></span>
-          {/each}
-        </div>
-        <SliderThumb
-          class="has-focus-visible:outline-ring top-1/2 h-7 w-2.5 -translate-1/2 rounded-full outline-none has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
-          {...ownName}
-        />
-      </SliderTrack>
+      <div
+        class={[
+          "bg-fill outline-ring after:shadow-inset relative h-4.5 w-full overflow-hidden rounded-xs px-3 outline-offset-2 after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] pointer-coarse:h-8 pointer-coarse:rounded-sm",
+          !pressed && "has-focus-visible:outline-2",
+        ]}
+      >
+        <SliderTrack class="relative h-full">
+          <span
+            class="absolute inset-0 flex items-center justify-between opacity-0 transition-opacity duration-160 ease-out group-hover/track:opacity-100 group-data-dragging/track:opacity-100"
+            aria-hidden="true"
+          >
+            {#each { length: tickCount }, index (index)}
+              <span class="bg-foreground/22 h-2 w-px"></span>
+            {/each}
+          </span>
+          <SliderIndicator
+            class="before:bg-track-fill group-hover/track:before:bg-track-fill-hover group-data-dragging/track:before:bg-track-fill-active h-full before:absolute before:-inset-x-3 before:inset-y-0 before:rounded-xs before:transition-colors before:duration-160 before:ease-out pointer-coarse:before:rounded-sm"
+          />
+          <SliderThumb
+            class="bg-primary-foreground dark:bg-primary ease-spring shadow-knob top-1/2 h-3 w-1.25 -translate-1/2 rounded-full transition-[scale] duration-160 outline-none motion-safe:group-hover/track:scale-y-114 motion-safe:data-dragging:scale-y-125 rtl:translate-x-1/2 pointer-coarse:h-4.5 pointer-coarse:w-1.5"
+            {...ownName}
+          />
+        </SliderTrack>
+      </div>
     </SliderControl>
   </Slider>
 </Field>
-
-<style>
-  .tick:first-child {
-    border-start-start-radius: 3px 6px;
-    border-end-start-radius: 3px 6px;
-  }
-
-  .tick:last-child {
-    border-start-end-radius: 3px 6px;
-    border-end-end-radius: 3px 6px;
-  }
-</style>

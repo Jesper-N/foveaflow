@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { z } from "zod";
 
 import { drillRoutes, homeCopy } from "../src/lib/content/content";
 import { getCanvasTheme } from "../src/lib/trainer/canvas/render";
@@ -592,11 +593,12 @@ test("the target color follows the color mode until a custom color is chosen", a
       });
   };
 
-  await expectThemeTarget("light");
-  await openTab(page, "General");
-  await page.getByRole("radio", { exact: true, name: "Dark" }).click();
-  await openTab(page, "Targets");
   await expectThemeTarget("dark");
+  await openTab(page, "General");
+  await expect(page.getByRole("radio", { name: "System" })).toHaveCount(0);
+  await page.getByRole("radio", { exact: true, name: "Light" }).click();
+  await openTab(page, "Targets");
+  await expectThemeTarget("light");
 
   // The old default stays available as a chosen color.
   await color.click();
@@ -613,13 +615,34 @@ test("the target color follows the color mode until a custom color is chosen", a
   await expectTrainer(page, "pursuit", "circle");
   await openControls(page);
   await openTab(page, "General");
-  await page.getByRole("radio", { exact: true, name: "Light" }).click();
+  await page.getByRole("radio", { exact: true, name: "Dark" }).click();
   await openTab(page, "Targets");
   await expect(color).toContainText("#76d900");
 
   await resetToDefaults(page);
   await openTab(page, "Targets");
-  await expectThemeTarget("light");
+  await expectThemeTarget("dark");
+});
+
+test("dark mode is the default regardless of browser preference or legacy system save", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await openPage(page, "/circle/");
+  expect(await isDark(page)).toBe(true);
+
+  await page.evaluate(() => {
+    localStorage.setItem("mode-watcher-mode", "system");
+  });
+  await page.reload();
+  expect(await isDark(page)).toBe(true);
+
+  await openPage(page, "/guide/");
+  expect(await isDark(page)).toBe(true);
+  await page.getByRole("combobox", { exact: true, name: "Theme" }).click();
+  await expect(page.getByRole("option", { name: "Dark" })).toBeVisible();
+  await expect(page.getByRole("option", { name: "Light" })).toBeVisible();
+  await expect(page.getByRole("option", { name: "System" })).toHaveCount(0);
 });
 
 test("Lilac color and scale redraw the paused drill and persist", async ({
@@ -670,7 +693,19 @@ interface AgentStep {
 interface ToolInput {
   route?: string;
   steps?: AgentStep[];
+  within?: string;
 }
+
+const snapshotEntrySchema = z.looseObject({
+  component: z.string(),
+  items: z
+    .array(z.looseObject({ label: z.string(), value: z.string() }))
+    .optional(),
+  label: z.string().optional(),
+  more: z.number().optional(),
+  offPage: z.boolean().optional(),
+  ref: z.string(),
+});
 
 interface WebMcpTool {
   name: string;
@@ -717,6 +752,28 @@ const callTool = async (page: Page, name: string, input: ToolInput) =>
     { toolInput: input, toolName: name }
   );
 
+const snapshotEntries = async (page: Page) => {
+  const entries = z
+    .array(snapshotEntrySchema)
+    .parse(JSON.parse(await callTool(page, "snapshot", {})));
+
+  const active = entries.filter(
+    (entry) =>
+      entry.offPage !== true &&
+      entry.component !== "more" &&
+      entry.component !== "closed"
+  );
+
+  for (const entry of active) {
+    expect(
+      entry.label,
+      `${entry.component} ${entry.ref} has no name`
+    ).toBeTruthy();
+  }
+
+  return active;
+};
+
 test("a browser agent can read the trainer, change its drill, and query site resources", async ({
   page,
 }) => {
@@ -729,7 +786,8 @@ test("a browser agent can read the trainer, change its drill, and query site res
   expect(resources).toContain("/llms.txt");
   expect(resources).toContain("/sitemap.xml");
 
-  const snapshot = await callTool(page, "snapshot", {});
+  const homeComponents = await snapshotEntries(page);
+  const homeLabels = homeComponents.map((entry) => entry.label);
 
   for (const label of [
     "Language",
@@ -741,10 +799,20 @@ test("a browser agent can read the trainer, change its drill, and query site res
     "Target size",
     "Target speed",
   ]) {
-    expect(snapshot, `${label} is missing from the snapshot`).toContain(
-      `"label":"${label}"`
+    expect(homeLabels, `${label} is missing from the snapshot`).toContain(
+      label
     );
   }
+
+  expect(
+    homeComponents.find((entry) => entry.label === "Language")?.items?.length
+  ).toBe(10);
+  expect(
+    homeComponents.find((entry) => entry.label === "Motion path")?.more
+  ).toBe(20);
+  expect(await callTool(page, "query", { within: "Motion path" })).toContain(
+    '"label":"Figure eight"'
+  );
 
   const result = await callTool(page, "act", {
     steps: [
@@ -758,6 +826,28 @@ test("a browser agent can read the trainer, change its drill, and query site res
   await expect
     .poll(async () => await readSettings(page))
     .toMatchObject({ patternId: "figureEight", speed: 30 });
+
+  await openControls(page);
+  await page.getByRole("switch", { name: "Show target letters" }).click();
+  const controlsComponents = await snapshotEntries(page);
+  const controlsLabels = controlsComponents.map((entry) => entry.label);
+  expect(controlsLabels).toContain("Target color");
+  expect(controlsLabels).toContain("Letter weight");
+  expect(
+    await callTool(page, "act", {
+      steps: [
+        { action: "setValue", args: ["#ff8a00"], ref: "Target color" },
+        { action: "setValue", args: ["Bold"], ref: "Letter weight" },
+      ],
+    })
+  ).toContain('"ok":true');
+  await closeControls(page);
+
+  await openGuide(page);
+  const guideComponents = await snapshotEntries(page);
+  expect(guideComponents.map((entry) => entry.label)).toContain(
+    "Quick answers"
+  );
 });
 
 test("a browser agent cannot reset settings without the person", async ({

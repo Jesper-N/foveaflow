@@ -1,8 +1,9 @@
 <script lang="ts">
   import { t } from "$lib/i18n/i18n.svelte";
-  import { ChevronRightIcon } from "@lucide/svelte";
+  import ChevronRightIcon from "@hugeicons/core-free-icons/ChevronRightIcon";
   import type { Snippet } from "svelte";
 
+  import Icon from "../ui/icon.svelte";
   import { pageWidth } from "../ui/styles";
 
   let {
@@ -50,32 +51,24 @@
   <div class={["motion-safe:animate-rise grid max-w-3xl gap-6", ui.box]}>
     {#if breadcrumb}
       <nav aria-label={t("Breadcrumb")}>
-        <ol
-          class={[
-            "bg-fill flex flex-wrap items-center gap-1 rounded-full p-1 text-sm",
-            ui.crumbs,
-          ]}
-        >
+        <ol class={["flex flex-wrap items-center gap-1.5 text-sm", ui.crumbs]}>
           {#each breadcrumb as crumb, index (crumb.label)}
-            <li class="flex items-center gap-1">
+            <li class="flex items-center gap-1.5">
               {#if index > 0}
-                <ChevronRightIcon
+                <Icon
                   class="text-faint size-3.5 rtl:rotate-180"
-                  aria-hidden="true"
+                  icon={ChevronRightIcon}
                 />
               {/if}
               {#if crumb.href}
                 <a
-                  class="text-muted-foreground hover:text-foreground rounded-full px-2.5 py-1 transition-colors duration-160 ease-out"
+                  class="text-muted-foreground hover:text-foreground transition-colors duration-160 ease-out"
                   href={crumb.href}
                 >
                   {t(crumb.label)}
                 </a>
               {:else}
-                <span
-                  class="bg-popover shadow-thumb rounded-full px-2.5 py-1 font-medium"
-                  aria-current="page"
-                >
+                <span class="text-foreground font-medium" aria-current="page">
                   {t(crumb.label)}
                 </span>
               {/if}

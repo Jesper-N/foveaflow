@@ -5,12 +5,17 @@
     isAppLocale,
     languageOptions,
   } from "$lib/i18n/locales";
-  import { LanguagesIcon } from "@lucide/svelte";
+  import LanguagesIcon from "@hugeicons/core-free-icons/LanguagesIcon";
   import { onMount } from "svelte";
 
+  import Icon from "./ui/icon.svelte";
   import Select from "./ui/select.svelte";
 
-  let { compact = false }: { compact?: boolean } = $props();
+  interface Props {
+    compact?: boolean;
+  }
+
+  let { compact = false }: Props = $props();
 
   onMount(() => {
     void languageState.init();
@@ -22,7 +27,7 @@
         label:
           o.nativeLabel === o.label
             ? o.nativeLabel
-            : `${o.nativeLabel} (${o.label})`,
+            : `${o.nativeLabel} (${o.label.replace(" (", ", ").replace(")", "")})`,
         value: o.locale,
       })),
     },
@@ -44,7 +49,7 @@
 >
   {#snippet trigger()}
     {#if compact}
-      <LanguagesIcon class="size-4" aria-hidden="true" />
+      <Icon class="size-4.5" icon={LanguagesIcon} />
       <span class="text-sm uppercase max-sm:hidden">
         {languageState.locale.split("-")[0]}
       </span>

@@ -1,45 +1,43 @@
 <script lang="ts">
   import { cuePanel, cueSelect, isPersonChange } from "$lib/sound/sound.svelte";
-  import { CheckIcon, ChevronDownIcon } from "@lucide/svelte";
+  import CheckIcon from "@hugeicons/core-free-icons/CheckIcon";
+  import ChevronDownIcon from "@hugeicons/core-free-icons/ChevronDownIcon";
   import {
     Select,
     SelectContent,
     SelectGroup as UiSelectGroup,
     SelectGroupLabel,
     SelectItem,
+    SelectItemIcon,
     SelectItemIndicator,
     SelectLabel,
     SelectTrigger,
+    SelectValue,
   } from "@ui-sdk/svelte/select";
+  import type { ListData } from "@ui-sdk/svelte/select";
   import type { ComponentProps, Snippet } from "svelte";
   import type { Attachment } from "svelte/attachments";
+  import { quintOut } from "svelte/easing";
   import type { ClassValue } from "svelte/elements";
   import { fly } from "svelte/transition";
 
-  import { prefersReducedMotion, setStyle } from "./browser";
-  import { followIndicator, smoothResize } from "./motion";
-  import { listGroupLabel, listItem, popupSurface, pressable } from "./styles";
+  import { prefersReducedMotion } from "./browser";
+  import Icon from "./icon.svelte";
+  import { smoothResize } from "./motion";
+  import {
+    fieldTrigger,
+    listGroupLabel,
+    listItem,
+    popupSurface,
+    pressable,
+  } from "./styles";
   import type { SelectGroup, SelectOption } from "./styles";
 
-  let {
-    label,
-    hideLabel = false,
-    compact = false,
-    triggerLabel,
-    tip,
-    groups,
-    value,
-    onValueChange,
-    controller,
-    icon,
-    trigger,
-    class: className,
-    triggerClass,
-    "data-hud-select": hudSelect,
-  }: {
+  interface Props {
     label: string;
     hideLabel?: boolean;
     compact?: boolean;
+    iconOnly?: boolean;
     triggerLabel?: string | undefined;
     tip?: string | undefined;
     groups: readonly SelectGroup[];
@@ -53,34 +51,56 @@
     class?: ClassValue;
     triggerClass?: ClassValue;
     "data-hud-select"?: string | undefined;
-  } = $props();
+  }
 
-  let allOptions = $derived(groups.flatMap((group) => group.options));
-  let optionValues = $derived(allOptions.map((option) => option.value));
+  let {
+    label,
+    hideLabel = false,
+    compact = false,
+    iconOnly = false,
+    triggerLabel,
+    tip,
+    groups,
+    value,
+    onValueChange,
+    controller,
+    icon,
+    trigger,
+    class: className,
+    triggerClass,
+    "data-hud-select": hudSelect,
+  }: Props = $props();
 
-  let selectedLabel = $derived(
-    allOptions.find((option) => option.value === value)?.label ?? ""
+  let optionValues = $derived(
+    groups.flatMap((group) => group.options.map((option) => option.value))
   );
 
-  let groupOffsets = $derived.by(() => {
-    const offsets: number[] = [];
-    let running = 0;
+  let items = $derived<ListData>(
+    groups.flatMap((group): ListData =>
+      group.label === undefined
+        ? group.options.map((option) => ({
+            label: option.label,
+            value: option.value,
+          }))
+        : [
+            {
+              items: group.options.map((option) => ({
+                label: option.label,
+                value: option.value,
+              })),
+              label: group.label,
+              type: "group",
+            },
+          ]
+    )
+  );
 
-    for (const group of groups) {
-      offsets.push(running);
-      running += group.options.length;
-    }
-
-    return offsets;
+  const rise = () => ({
+    duration: prefersReducedMotion() ? 0 : 220,
+    easing: quintOut,
+    opacity: 0.7,
+    y: 6,
   });
-
-  const followHighlight = followIndicator({
-    axis: "y",
-    item: "[data-slot='select-item'][data-highlighted]",
-    watch: "data-highlighted",
-  });
-
-  const rollDistance = () => (prefersReducedMotion() ? 0 : 10);
 
   let rootRow: HTMLDivElement | undefined;
   let blurAfterClose = false;
@@ -151,8 +171,6 @@
     if (isPersonChange(details) && from !== to) {
       cueSelect(to < from ? "back" : "forward");
     }
-
-    onValueChange(next);
   };
 
   let compactUi = $derived(
@@ -160,21 +178,27 @@
       ? {
           chevron: "max-sm:hidden",
           presentation: "popover" as const,
-          trigger:
-            "text-muted-foreground hover:bg-fill hover:text-foreground data-open:bg-fill data-open:text-foreground gap-1.5 px-2.5 max-sm:pe-3",
+          sideOffset: 8,
+          trigger: iconOnly
+            ? "size-9 justify-center rounded-full text-muted-foreground hover:bg-fill hover:text-foreground data-open:bg-fill data-open:text-foreground pointer-coarse:size-11"
+            : "justify-center gap-2 rounded-sm px-2.5 text-muted-foreground hover:bg-fill hover:text-foreground data-open:bg-fill data-open:text-foreground max-sm:size-9 max-sm:rounded-full max-sm:px-0 pointer-coarse:min-w-11",
         }
       : {
           chevron: "",
           presentation: "auto" as const,
-          trigger:
-            "bg-fill hover:bg-fill-hover data-open:bg-fill-hover gap-2 ps-3 pe-2.5",
+          sideOffset: 6,
+          trigger: `${fieldTrigger} gap-2.5 ps-3 pe-2.5`,
         }
   );
 
   let labelUi = $derived(
     hideLabel
-      ? { cls: "sr-only", row: undefined }
-      : { cls: "text-md min-w-0 truncate font-medium", row: "" }
+      ? { cls: "sr-only", content: {}, row: undefined }
+      : {
+          cls: "text-md min-w-0 truncate font-medium",
+          content: { align: "end" as const },
+          row: "",
+        }
   );
 
   let controllerProp = $derived(controller ? { controller } : {});
@@ -182,11 +206,19 @@
 
 <Select
   {...controllerProp}
+  {items}
   onOpenChange={handleOpenChange}
   onOpenChangeComplete={handleOpenChangeComplete}
   onValueChange={handleValueChange}
   presentation={compactUi.presentation}
-  {value}
+  bind:value={
+    () => value,
+    (next) => {
+      if (typeof next === "string") {
+        onValueChange(next);
+      }
+    }
+  }
 >
   <div
     class={["flex items-center justify-between gap-3", className]}
@@ -194,16 +226,20 @@
     data-setting-row={labelUi.row}
   >
     <SelectLabel class={labelUi.cls}>
-      {label}
+      {#if triggerLabel}
+        <span class="sr-only">{triggerLabel}</span>
+        <span aria-hidden="true">{label}</span>
+      {:else}
+        {label}
+      {/if}
     </SelectLabel>
     <SelectTrigger
       class={[
-        "group/trigger text-md inline-flex h-9 min-w-0 items-center rounded-full font-medium pointer-coarse:h-11",
+        "group/trigger text-md inline-flex h-9 min-w-0 items-center font-medium pointer-coarse:h-11",
         compactUi.trigger,
         pressable,
         triggerClass,
       ]}
-      aria-label={triggerLabel}
       data-hud-select={hudSelect}
       data-tip={tip}
     >
@@ -211,88 +247,77 @@
         {@render trigger()}
       {:else}
         {#if icon}
-          <span class="text-muted-foreground flex shrink-0" data-trigger-icon>
-            {@render icon(value)}
+          <span class="text-muted-foreground flex shrink-0">
+            {#key value}
+              <span class="flex" in:fly={rise()}>{@render icon(value)}</span>
+            {/key}
           </span>
         {/if}
         <span
-          class="me-auto min-w-0 overflow-clip text-start"
+          class="me-auto min-w-0 overflow-clip text-start [overflow-clip-margin:0.5rem]"
           {@attach smoothResize("width")}
         >
-          <span class="relative block w-max">
-            <span
-              class="invisible block whitespace-nowrap before:content-[attr(data-label)]"
-              aria-hidden="true"
-              data-label={selectedLabel}
-            ></span>
-            {#key value}
-              <span
-                class="absolute inset-0 whitespace-nowrap"
-                in:fly={{ duration: 260, opacity: 0, y: rollDistance() }}
-                out:fly={{ duration: 160, opacity: 0, y: -rollDistance() }}
-              >
-                {selectedLabel}
-              </span>
-            {/key}
-          </span>
+          <SelectValue class="block w-max">
+            {#snippet children(state)}
+              {#key state.value}
+                <span class="block whitespace-nowrap" in:fly={rise()}>
+                  {state.label}
+                </span>
+              {/key}
+            {/snippet}
+          </SelectValue>
         </span>
       {/if}
-      <ChevronDownIcon
+      <Icon
         class={[
           compactUi.chevron,
           "text-muted-foreground group-hover/trigger:text-foreground group-data-open/trigger:text-foreground size-4 shrink-0 transition-[rotate,color] duration-220 ease-out group-data-open/trigger:rotate-180",
         ]}
-        aria-hidden="true"
+        data-select-chevron
+        icon={ChevronDownIcon}
       />
     </SelectTrigger>
   </div>
   <SelectContent
+    {...labelUi.content}
     class={[
       popupSurface,
-      "popup-unfold data-[presentation=sheet]:before:bg-fill-active max-h-(--available-height) min-w-(--anchor-width) overflow-y-auto overscroll-contain data-[presentation=sheet]:max-h-[85dvh] data-[presentation=sheet]:rounded-t-4xl data-[presentation=sheet]:rounded-b-none data-[presentation=sheet]:p-2 data-[presentation=sheet]:pb-[calc(0.5rem+env(safe-area-inset-bottom))] data-[presentation=sheet]:before:mx-auto data-[presentation=sheet]:before:mb-1 data-[presentation=sheet]:before:block data-[presentation=sheet]:before:h-1 data-[presentation=sheet]:before:w-9 data-[presentation=sheet]:before:rounded-full",
+      "popup-grow data-[presentation=sheet]:before:bg-fill-active max-h-[min(22.25rem,var(--available-height))] min-w-(--anchor-width) scrollbar-none overflow-y-auto overscroll-contain data-[presentation=sheet]:max-h-[85dvh] data-[presentation=sheet]:rounded-t-3xl data-[presentation=sheet]:rounded-b-none data-[presentation=sheet]:p-2 data-[presentation=sheet]:pb-[calc(0.5rem+env(safe-area-inset-bottom))] data-[presentation=sheet]:before:mx-auto data-[presentation=sheet]:before:mb-1 data-[presentation=sheet]:before:block data-[presentation=sheet]:before:h-1 data-[presentation=sheet]:before:w-9 data-[presentation=sheet]:before:rounded-full",
     ]}
-    {@attach followHighlight}
     collisionPadding={12}
-    sideOffset={8}
+    sideOffset={compactUi.sideOffset}
   >
-    <span
-      class="bg-fill stretch-indicator-y pointer-events-none absolute inset-x-2 rounded-xl opacity-0"
-      aria-hidden="true"
-      data-indicator
-    ></span>
     {#each groups as group, index (group.label ?? index)}
       {#if group.label}
-        <UiSelectGroup>
+        <UiSelectGroup
+          class="not-first:border-border not-first:mt-2 not-first:border-t not-first:pt-2"
+        >
           <SelectGroupLabel class={listGroupLabel}>
             {group.label}
           </SelectGroupLabel>
-          {@render options(group.options, groupOffsets[index] ?? 0)}
+          {@render options(group.options)}
         </UiSelectGroup>
       {:else}
-        {@render options(group.options, groupOffsets[index] ?? 0)}
+        {@render options(group.options)}
       {/if}
     {/each}
+    <div class="list-more" aria-hidden="true"></div>
   </SelectContent>
 </Select>
 
-{#snippet options(list: readonly SelectOption[], offset: number)}
-  {#each list as option, index (option.value)}
-    <SelectItem
-      class={listItem}
-      {@attach setStyle({ "--deal-index": String(offset + index) })}
-      label={option.label}
-      value={option.value}
-    >
+{#snippet options(list: readonly SelectOption[])}
+  {#each list as option (option.value)}
+    <SelectItem class={listItem} label={option.label} value={option.value}>
       {#if icon}
-        <span class="text-muted-foreground flex shrink-0">
+        <SelectItemIcon class="text-muted-foreground flex shrink-0">
           {@render icon(option.value)}
-        </span>
+        </SelectItemIcon>
       {/if}
       <span class="min-w-0 flex-1 truncate">{option.label}</span>
       <SelectItemIndicator
-        class="bg-foreground text-background grid size-4.5 shrink-0 place-items-center rounded-md"
+        class="text-foreground grid size-4.5 shrink-0 place-items-center"
       >
-        <CheckIcon class="size-3.5" aria-hidden="true" stroke-width={2.5} />
+        <Icon class="size-4" icon={CheckIcon} strokeWidth={2.25} />
       </SelectItemIndicator>
     </SelectItem>
   {/each}

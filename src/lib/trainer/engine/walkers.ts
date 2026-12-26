@@ -278,7 +278,9 @@ export const createHardTurns = (
   let waypointIndex = 2;
 
   const chooseNextTarget = (box: Box) => {
-    [target.x, target.y] = pickWaypoint(rng, waypointIndex, position, box);
+    const [nextX, nextY] = pickWaypoint(rng, waypointIndex, position, box);
+    target.x = nextX;
+    target.y = nextY;
     waypointIndex += 1;
   };
 

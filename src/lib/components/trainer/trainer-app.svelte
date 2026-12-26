@@ -12,7 +12,11 @@
   import { isKeyCapturedBy, trainerShortcuts } from "./shortcuts";
   import { Trainer, setTrainer } from "./trainer.svelte";
 
-  let { routeSlug = "" }: { routeSlug?: string } = $props();
+  interface Props {
+    routeSlug?: string;
+  }
+
+  let { routeSlug = "" }: Props = $props();
 
   const trainer = setTrainer(new Trainer(untrack(() => routeSlug)));
 
@@ -32,7 +36,12 @@
   }
 </script>
 
-<ModeWatcher disableHeadScriptInjection {themeColors} />
+<ModeWatcher
+  defaultMode="dark"
+  disableHeadScriptInjection
+  {themeColors}
+  track={false}
+/>
 <svelte:window
   onpagehide={trainer.flushSettings}
   onpointermove={(event) => {

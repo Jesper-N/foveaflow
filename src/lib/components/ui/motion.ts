@@ -1,4 +1,5 @@
 import type { Attachment } from "svelte/attachments";
+import type { TransitionConfig } from "svelte/transition";
 
 import { prefersReducedMotion } from "./browser";
 
@@ -14,19 +15,6 @@ const directionFor = (axis: "x" | "y", forward: boolean) => {
   }
 
   return forward ? "right" : "left";
-};
-
-export const setTravelDirection = (
-  element: HTMLElement | undefined,
-  from: number,
-  to: number
-) => {
-  if (element) {
-    element.dataset["direction"] =
-      to >= from === (document.documentElement.dir === "rtl")
-        ? "left"
-        : "right";
-  }
 };
 
 const attachIndicator = (
@@ -61,7 +49,10 @@ const attachIndicator = (
       Math.min(790, Math.max(420, 300 + distance * 1.6))
     );
 
-    marker.toggleAttribute("data-snap", previousStart === null);
+    marker.toggleAttribute(
+      "data-snap",
+      previousStart === null || (axis === "y" && distance > height * 1.5)
+    );
     container.style.setProperty("--trail", `${trailMs}ms`);
     container.dataset["direction"] = directionFor(
       axis,
@@ -184,3 +175,17 @@ export const smoothResize =
       ? attachSmoothResize(outer, inner, axis)
       : undefined;
   };
+
+export const leaveInPlace = (
+  row: HTMLElement,
+  { delay = 0 }: { delay?: number } = {}
+): TransitionConfig => {
+  const { offsetLeft, offsetTop, offsetWidth } = row;
+
+  return {
+    css: (progress) =>
+      `position: absolute; left: ${offsetLeft}px; top: ${offsetTop}px; width: ${offsetWidth}px; opacity: ${progress}`,
+    delay,
+    duration: 140,
+  };
+};

@@ -90,7 +90,8 @@ export class Trainer {
 
   colorMode = $derived<ColorMode>(
     mode.current ??
-      (globalThis.document?.documentElement.classList.contains("dark")
+      (typeof document === "undefined" ||
+      document.documentElement.classList.contains("dark")
         ? "dark"
         : "light")
   );
@@ -113,9 +114,11 @@ export class Trainer {
   behavior = $derived(
     behaviorFromProfiles(this.settings.speedProfile, this.settings.sizeProfile)
   );
-  canReverse = $derived(isReversible(this.settings.patternId));
   isPursuit = $derived(this.settings.drillId === "pursuit");
   isLilacChaser = $derived(this.settings.drillId === "lilacChaser");
+  canReverse = $derived(
+    this.isPursuit && isReversible(this.settings.patternId)
+  );
 
   patternGroups = $derived<readonly SelectGroup[]>([
     toGroup(unpredictablePatterns, t("Unpredictable")),
@@ -186,16 +189,23 @@ export class Trainer {
       }
     });
     $effect(() => {
-      void this.#canvasPaused;
+      const paused = this.#canvasPaused;
       untrack(() => {
-        this.#canvas.syncPlayback();
+        this.#canvas.syncPlayback(paused);
       });
     });
+
+    let lastColorMode: ColorMode | undefined;
+
     $effect(() => {
-      void this.colorMode;
-      untrack(() => {
-        this.#canvas.requestDraw(true);
-      });
+      const current = this.colorMode;
+
+      if (current !== lastColorMode) {
+        lastColorMode = current;
+        untrack(() => {
+          this.#canvas.requestDraw(true);
+        });
+      }
     });
     $effect(() => {
       const { paused, settings } = this.#scene;

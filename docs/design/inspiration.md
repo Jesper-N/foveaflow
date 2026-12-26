@@ -2,7 +2,7 @@
 
 Where FoveaFlow's look comes from. Open these links and use the real components while designing, instead of working only from this summary.
 
-- **bencho.dev** sets the theme: colors, Inter, Lucide icons, spacing, radii, and motion. Tokens in [`system.md`](./system.md) come from measurements of these blocks.
+- **bencho.dev** sets the theme: colors, Inter, Lucide icons, spacing, radii, and motion. Tokens in [`design.md`](./design.md) come from measurements of these blocks.
 - **designbookmark.com/motion** gives ideas for components and interactions only. Don't take its colors, type, or radii.
 
 Bencho has light and dark themes. Use the sun/moon button in its header to compare both.

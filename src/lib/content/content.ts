@@ -108,7 +108,7 @@ const drillGuideCatalog = {
       "Trains steady gaze and peripheral awareness. Useful for spotting movement at the edge of your vision without looking away.",
     drillId: "lilacChaser",
     steps: [
-      "Keep your eyes on the black cross in the middle.",
+      "Keep your eyes on the cross in the middle.",
       "Don't follow the ring or the moving gap.",
       "Notice the gap moving around the ring in your peripheral vision. Hold steady and the dots fade, leaving a moving green afterimage.",
     ],

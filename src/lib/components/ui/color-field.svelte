@@ -19,7 +19,12 @@
     PopoverTrigger,
   } from "@ui-sdk/svelte/popover";
 
-  import { popupSurface, pressable } from "./styles";
+  import {
+    fieldSurface,
+    fieldTrigger,
+    popupSurface,
+    pressable,
+  } from "./styles";
   import SwatchDot from "./swatch-dot.svelte";
 
   interface Props {
@@ -33,8 +38,15 @@
 
   const triggerId = $props.id();
 
-  const colorThumb =
-    "size-5 -translate-1/2 rounded-full bg-(--color-picker-color) shadow-[0_0_0_2px_white,0_1px_6px_rgb(0_0_0/0.35)] outline-none transition-[scale] duration-160 ease-out has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-ring data-dragging:scale-115";
+  let row = $state<HTMLDivElement>();
+  let pickedPreset = $state(false);
+
+  let colorThumb = $derived([
+    "focus-visible:outline-ring group-active/plane:scale-115 size-3.5 -translate-1/2 rounded-full shadow-[0_0_0_2px_white,0_0_0_3px_rgb(0_0_0/0.24),0_2px_4px_rgb(0_0_0/0.3)] duration-220 ease-out outline-none focus-visible:outline-2 focus-visible:outline-offset-3",
+    pickedPreset
+      ? "transition-[left,top,scale,background-color]"
+      : "transition-[scale]",
+  ]);
 </script>
 
 <ColorPicker
@@ -42,14 +54,16 @@
   data-setting-row
   format="hex"
   onValueChange={(next, details) => {
-    if (details.reason === "item-press" && next !== value) {
+    pickedPreset = details.reason === "item-press";
+
+    if (pickedPreset && next !== value) {
       cueSelect();
     }
   }}
   space="hsv"
   bind:value={() => value, onValueChange}
 >
-  <div class="flex min-h-9 items-center justify-between gap-3">
+  <div bind:this={row} class="flex min-h-9 items-center justify-between gap-3">
     <Label
       class="text-md min-w-0 cursor-pointer truncate font-medium"
       for={triggerId}
@@ -60,34 +74,40 @@
       <PopoverTrigger
         id={triggerId}
         class={[
-          "group/color bg-fill hover:bg-fill-hover data-open:bg-fill-hover flex h-9 items-center gap-2 rounded-full ps-1.5 pe-3 pointer-coarse:h-11",
+          "group/color flex h-9 items-center gap-2 ps-2 pe-2.5 pointer-coarse:h-11",
+          fieldTrigger,
           pressable,
         ]}
       >
         <ColorPickerSwatch
-          class="ease-spring size-6 rounded-full bg-(--color-picker-color) transition-[scale] duration-220 group-hover/color:scale-108"
+          class="ease-spring shadow-swatch size-4.5 rounded-xs bg-(--color-picker-color) transition-[scale] duration-220 group-hover/color:scale-106"
         />
-        <span
-          class="text-muted-foreground text-sm font-medium uppercase tabular-nums"
-        >
+        <span class="text-sm font-medium uppercase tabular-nums">
           {value}
         </span>
       </PopoverTrigger>
       <PopoverContent
-        class={[popupSurface, "popup-unfold grid w-64 gap-3 p-3"]}
-        align="end"
-        sideOffset={8}
+        class={[popupSurface, "popup-grow grid w-64 gap-2.5"]}
+        align="start"
+        anchor={row}
+        collisionPadding={12}
+        side="left"
+        sideOffset={40}
       >
         <ColorPickerArea
-          class="relative h-36 cursor-crosshair touch-none rounded-xl bg-(image:--color-area-background) shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]"
+          class="group/plane shadow-swatch relative h-36 cursor-crosshair touch-none rounded-sm bg-(image:--color-area-background)"
         >
-          <ColorPickerAreaThumb class={colorThumb} />
+          <ColorPickerAreaThumb
+            class={[colorThumb, "bg-(--color-picker-color)"]}
+          />
         </ColorPickerArea>
         <ColorPickerSlider
-          class="relative h-3 cursor-pointer touch-none rounded-full bg-(image:--color-slider-background)"
+          class="group/plane shadow-swatch relative h-5 cursor-pointer touch-none rounded-xs bg-(image:--color-slider-spectrum) px-1.5"
           channel="hue"
         >
-          <ColorPickerSliderThumb class={[colorThumb, "top-1/2"]} />
+          <ColorPickerSliderThumb
+            class="focus-visible:outline-ring shadow-knob top-1/2 h-3.5 w-1.5 -translate-1/2 rounded-full bg-white transition-[scale] duration-160 ease-out outline-none group-active/plane:scale-y-115 focus-visible:outline-2 focus-visible:outline-offset-2"
+          />
         </ColorPickerSlider>
         <ColorPickerSwatches class="grid grid-cols-8 gap-1" aria-label={label}>
           {#each presets as preset (preset)}
@@ -100,7 +120,10 @@
           {/each}
         </ColorPickerSwatches>
         <ColorPickerInput
-          class="bg-fill text-md focus-visible:outline-ring h-9 w-full rounded-xl px-3 font-medium uppercase tabular-nums outline-none focus-visible:outline-2 pointer-coarse:h-11 pointer-coarse:text-base"
+          class={[
+            fieldSurface,
+            "text-md focus-visible:outline-ring h-9 w-full px-3 font-medium uppercase tabular-nums outline-none focus-visible:shadow-none focus-visible:outline-2 pointer-coarse:h-11 pointer-coarse:text-base",
+          ]}
           aria-label={t("Hex")}
           data-cuelume-type
           spellcheck={false}

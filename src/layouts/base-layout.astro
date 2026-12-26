@@ -39,7 +39,7 @@ const {
 const site = getSiteOrigin(Astro.site);
 const canonicalUrl = canonicalPath && absoluteUrl(canonicalPath, site);
 const ogImageUrl = absoluteUrl(siteMetadata.imagePath, site);
-const themeBootScript = createInitialModeExpression({ defaultMode: "system" });
+const themeBootScript = `try{if(localStorage.getItem("mode-watcher-mode")!=="light")localStorage.removeItem("mode-watcher-mode")}catch{}${createInitialModeExpression({ defaultMode: "dark" })}`;
 
 Astro.csp?.insertScriptHash(inlineScriptHash(themeBootScript));
 
@@ -80,7 +80,7 @@ const ogMeta = [
 ] as const;
 ---
 
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="utf-8" />
     <meta property="csp-nonce" />

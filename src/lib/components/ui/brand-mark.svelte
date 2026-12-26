@@ -1,11 +1,15 @@
 <script lang="ts">
   import type { ClassValue } from "svelte/elements";
 
-  let { class: className }: { class?: ClassValue } = $props();
+  interface Props {
+    class?: ClassValue;
+  }
+
+  let { class: className }: Props = $props();
 </script>
 
 <svg
-  class={["shrink-0 rounded-lg", className]}
+  class={["shrink-0 rounded-sm", className]}
   aria-hidden="true"
   viewBox="0 0 1024 1024"
 >

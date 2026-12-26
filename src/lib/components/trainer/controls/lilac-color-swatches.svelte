@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t } from "$lib/i18n/i18n.svelte";
-  import { onPick } from "$lib/sound/sound.svelte";
+  import { cuePick } from "$lib/sound/sound.svelte";
   import { lilacChaserColors } from "$lib/trainer/settings/settings";
   import { Radio, RadioGroup } from "@ui-sdk/svelte/radio";
 
@@ -16,14 +16,20 @@
     {t("Dot color")}
   </span>
   <RadioGroup
-    class="flex items-center gap-1"
+    class="-me-1 flex items-center gap-1"
     aria-label={t("Lilac Chaser dot color")}
-    onValueChange={onPick(
+    onValueChange={cuePick(
       colorIds,
-      () => trainer.settings.lilacChaserBallColor,
-      trainer.setLilacColor
+      () => trainer.settings.lilacChaserBallColor
     )}
-    value={trainer.settings.lilacChaserBallColor}
+    bind:value={
+      () => trainer.settings.lilacChaserBallColor,
+      (next) => {
+        if (typeof next === "string") {
+          trainer.setLilacColor(next);
+        }
+      }
+    }
   >
     {#each lilacChaserColors as color (color.id)}
       <Radio

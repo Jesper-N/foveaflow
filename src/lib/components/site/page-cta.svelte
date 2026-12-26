@@ -1,21 +1,41 @@
 <script lang="ts">
-  import DrillPreview from "../icons/drill-preview.svelte";
+  import { patternGlyphs } from "$lib/trainer/glyphs/pattern-glyphs";
+
+  import HalftoneRoute from "../icons/halftone-route.svelte";
+  import { setStyle } from "../ui/browser";
   import { buttonClass } from "../ui/styles";
 
-  let { title, href, label }: { title: string; href: string; label: string } =
-    $props();
+  interface Props {
+    title: string;
+    href: string;
+    label: string;
+  }
+
+  let { title, href, label }: Props = $props();
+
+  const route = patternGlyphs.wave;
 </script>
 
 <section
-  class="dark text-foreground ring-border in-[html.dark]:bg-card grid items-center gap-2 overflow-hidden rounded-4xl bg-black p-2 ring-1 md:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]"
+  class="dark text-foreground in-[html.dark]:bg-card in-[html.dark]:shadow-card bg-background relative overflow-hidden rounded-3xl lg:flex lg:min-h-104 lg:items-center"
 >
-  <div class="grid justify-items-start gap-4 p-6 sm:p-10">
-    <h2 class="text-xl font-semibold text-balance sm:text-2xl">{title}</h2>
-    <a class={[buttonClass("primary", "lg"), "mt-3"]} {href}>{label}</a>
+  <div
+    class="relative z-1 grid justify-items-start gap-8 p-8 sm:p-12 lg:max-w-104 lg:pe-0"
+  >
+    <h2 class="text-2xl font-semibold text-balance sm:text-3xl">{title}</h2>
+    <a class={buttonClass("primary", "lg")} {href}>{label}</a>
   </div>
-  <DrillPreview
-    class="aspect-4/3 w-full rounded-3xl"
-    backdrop="fovea"
-    drillId="pursuit"
-  />
+  <div
+    class="px-8 pt-8 pb-12 [content-visibility:auto] lg:absolute lg:inset-y-0 lg:inset-e-0 lg:w-3/4 lg:py-0 lg:ps-36 lg:pe-0 xl:ps-28"
+    aria-hidden="true"
+  >
+    <svg class="size-full overflow-visible" viewBox="-1 3 35 18">
+      <HalftoneRoute class="opacity-56" d={route} spread={2} />
+      <circle
+        class="travel-dot fill-target motion-safe:animate-[travel_8s_linear_infinite]"
+        {@attach setStyle({ "offset-path": `path("${route}")` })}
+        r="1.5"
+      />
+    </svg>
+  </div>
 </section>

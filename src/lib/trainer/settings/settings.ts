@@ -284,8 +284,39 @@ export const fadeHexColor = (hex: string, toward: string, amount: number) => {
   return `#${mixChannelHex(fromR, toR, weight)}${mixChannelHex(fromG, toG, weight)}${mixChannelHex(fromB, toB, weight)}`;
 };
 
-export const inkOn = (hex: string) =>
-  relativeLuminance(hex) > 0.6 ? "#17181a" : "#ffffff";
+const linearizeChannel = (channel: number) => {
+  const srgb = channel / 255;
+
+  return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+};
+
+const wcagLuminance = (hex: string) => {
+  const [red, green, blue] = parseHexRgb(hex);
+
+  return (
+    0.2126 * linearizeChannel(red) +
+    0.7152 * linearizeChannel(green) +
+    0.0722 * linearizeChannel(blue)
+  );
+};
+
+const contrastRatio = (lumA: number, lumB: number) => {
+  const bright = Math.max(lumA, lumB);
+  const dark = Math.min(lumA, lumB);
+
+  return (bright + 0.05) / (dark + 0.05);
+};
+
+const DARK_INK_LUMINANCE = wcagLuminance("#17181a");
+
+export const inkOn = (hex: string) => {
+  const luminance = wcagLuminance(hex);
+
+  return contrastRatio(luminance, DARK_INK_LUMINANCE) >=
+    contrastRatio(1, luminance)
+    ? "#17181a"
+    : "#ffffff";
+};
 
 export const isNearlyNeutralEdge = (hex: string) => {
   const luminance = relativeLuminance(hex);
@@ -350,7 +381,7 @@ export const settingRanges = {
     0.75,
     1.25,
     0.05,
-    (value) => `${value.toFixed(2)}x`
+    (value) => `${value.toFixed(2)}×`
   ),
   speed: integerRange(1, 100),
   targetCount: integerRange(1, 6),

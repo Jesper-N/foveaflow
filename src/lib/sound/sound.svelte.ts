@@ -186,12 +186,8 @@ class Sound {
 
 export const sound = new Sound();
 
-export const onPick =
-  (
-    values: readonly string[],
-    current: () => string,
-    apply: (next: string) => void
-  ) =>
+export const cuePick =
+  (values: readonly string[], current: () => string) =>
   (next: string | null, details: { readonly reason: string }) => {
     if (next === null) {
       return;
@@ -203,6 +199,4 @@ export const onPick =
     if (isPersonChange(details) && from !== to) {
       cueSelect(to < from ? "back" : "forward");
     }
-
-    apply(next);
   };

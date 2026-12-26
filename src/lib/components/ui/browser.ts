@@ -1,11 +1,10 @@
 import { createAgent, registerTools } from "@ui-sdk/svelte/agent";
-import { setMode } from "mode-watcher";
+import { setMode, userPrefersMode } from "mode-watcher";
 import type { Attachment } from "svelte/attachments";
 
 export const themeOptions = [
-  { label: "Light", value: "light" },
   { label: "Dark", value: "dark" },
-  { label: "System", value: "system" },
+  { label: "Light", value: "light" },
 ] as const;
 
 type ThemeMode = (typeof themeOptions)[number]["value"];
@@ -13,6 +12,9 @@ type ThemeMode = (typeof themeOptions)[number]["value"];
 const themeByValue = new Map<string, ThemeMode>(
   themeOptions.map((option) => [option.value, option.value])
 );
+
+export const resolvedTheme = (): ThemeMode =>
+  userPrefersMode.current === "light" ? "light" : "dark";
 
 export const selectTheme = (value: string) => {
   const next = themeByValue.get(value);
@@ -27,8 +29,14 @@ let agentStarted = false;
 export const startAgentBridge = () => {
   if (!agentStarted) {
     agentStarted = true;
-    registerTools(createAgent(), {
+
+    const unregister = registerTools(createAgent(), {
       allow: (step) => step.confirm === undefined,
+    });
+
+    import.meta.hot?.dispose(() => {
+      unregister();
+      agentStarted = false;
     });
   }
 };

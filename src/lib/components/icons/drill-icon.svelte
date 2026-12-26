@@ -33,15 +33,22 @@
     <path d="M8.5 14.5c1-3 3.5-6 7-7M16 5l2.5 2.5L16 10" />
     <circle class="fill-target stroke-target" cx="19" cy="17.5" r="2.5" />
   {:else if drillId === "mot"}
-    {#each [[5, 6], [19, 6.5], [5.5, 18.5], [18.5, 18]] as const as [cx, cy] (cx)}
-      <circle {cx} {cy} r="2" />
+    {#each
+      [
+        [5, 6],
+        [19, 6.5],
+        [5.5, 18.5],
+        [18.5, 18],
+      ] as const as [cx, cy] (cx)
+    }
+      <circle {cx} {cy} r="1.9" />
     {/each}
-    <circle class="fill-target stroke-target" cx="12" cy="12" r="3" />
+    <circle class="fill-target stroke-target" cx="12" cy="12" r="2.75" />
   {:else}
     {#each dots as [cx, cy], i (i)}
-      <circle class="fill-current" {cx} {cy} r="1.25" stroke="none" />
+      <circle class="fill-current" {cx} {cy} r="1.65" stroke="none" />
     {/each}
-    <circle class="fill-target" cx="12" cy="4" r="1.6" stroke="none" />
-    <path d="M12 9.5v5M9.5 12h5" />
+    <circle class="fill-target" cx="12" cy="4" r="2" stroke="none" />
+    <path d="M12 9v6M9 12h6" />
   {/if}
 </svg>

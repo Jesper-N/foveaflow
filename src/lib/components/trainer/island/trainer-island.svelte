@@ -2,67 +2,75 @@
   import LanguageSelect from "$lib/components/language-select.svelte";
   import { getDrillGuide } from "$lib/content/content";
   import { t } from "$lib/i18n/i18n.svelte";
-  import { cuePanel, onPick } from "$lib/sound/sound.svelte";
+  import { cuePanel, cuePick } from "$lib/sound/sound.svelte";
   import { drills, isPursuitPattern } from "$lib/trainer/settings/settings";
   import type { RangedSetting } from "$lib/trainer/settings/settings";
-  import {
-    ArrowLeftRightIcon,
-    BookOpenIcon,
-    PauseIcon,
-    PlayIcon,
-    SlidersHorizontalIcon,
-  } from "@lucide/svelte";
+  import ArrowLeftRightIcon from "@hugeicons/core-free-icons/ArrowLeftRightIcon";
+  import BookOpen01Icon from "@hugeicons/core-free-icons/BookOpen01Icon";
+  import PauseIcon from "@hugeicons/core-free-icons/PauseIcon";
+  import PlayIcon from "@hugeicons/core-free-icons/PlayIcon";
+  import SlidersHorizontalIcon from "@hugeicons/core-free-icons/SlidersHorizontalIcon";
+  import type { IconSvgElement } from "@hugeicons/svelte";
   import { Button } from "@ui-sdk/svelte/button";
   import {
     SegmentedControl,
-    SegmentedControlIndicator,
     SegmentedControlItem,
   } from "@ui-sdk/svelte/segmented-control";
   import { untrack } from "svelte";
   import type { Attachment } from "svelte/attachments";
+  import { cubicOut } from "svelte/easing";
   import type { ClassValue } from "svelte/elements";
   import { on } from "svelte/events";
+  import { blur, fade } from "svelte/transition";
 
   import DrillIcon from "../../icons/drill-icon.svelte";
   import DrillPreview from "../../icons/drill-preview.svelte";
   import PatternGlyph from "../../icons/pattern-glyph.svelte";
-  import { setTravelDirection } from "../../ui/motion";
+  import { prefersReducedMotion, setStyle } from "../../ui/browser";
+  import Icon from "../../ui/icon.svelte";
   import Select from "../../ui/select.svelte";
   import Slider from "../../ui/slider.svelte";
-  import { buttonClass, segmentIndicator } from "../../ui/styles";
+  import { buttonClass } from "../../ui/styles";
   import type { ButtonVariant } from "../../ui/styles";
   import TooltipGroup from "../../ui/tooltip-group.svelte";
   import LilacColorSwatches from "../controls/lilac-color-swatches.svelte";
   import { getTrainer } from "../trainer.svelte";
 
-  const HOVER_INTENT_MS = 30;
+  const PASS_BY_MS = 120;
   const COLLAPSE_DELAY_MS = 220;
   const INTRO_MS = 3000;
 
   const POPUP_SELECTOR =
     "[data-slot='select-content'],[data-slot='popover-content'],[data-slot='tooltip-content']";
 
+  const swapLayer = "[&[inert]]:absolute [&[inert]]:inset-x-0";
+
+  const lilacRows =
+    "grid-cols-[minmax(0,1fr)] [&_[data-setting-row]>span]:text-muted-foreground max-sm:[&_[data-setting-row]>span]:hidden max-sm:[&_[data-setting-row]>[role=radiogroup]]:-ms-2.5";
+
   const trainer = getTrainer();
   const drillIds: readonly string[] = drills.map((drill) => drill.id);
   let island: HTMLElement | undefined;
-  let drillTrack: HTMLElement | undefined;
-  let expandTimer: number | undefined;
   let collapseTimer: number | undefined;
   let introFrame = 0;
+  let hoverOpenedAt = 0;
   let openedByKeyboard = false;
   let lastPointerType = "mouse";
+  let openHeight = $state<number>();
+  const labelWidths = $state<number[]>([]);
   let expanded = $derived(trainer.islandExpanded);
+  let drillIndex = $derived(drillIds.indexOf(trainer.settings.drillId));
 
   let pauseButton = $derived(
     trainer.motionPaused
       ? {
           icon: PlayIcon,
-          iconClass: "translate-x-px fill-current stroke-0",
+          iconClass: "translate-x-px fill-current",
           label: t("Resume motion"),
         }
       : {
           icon: PauseIcon,
-          iconClass: "fill-current stroke-0",
+          iconClass: "fill-current",
           label: t("Pause motion"),
         }
   );
@@ -88,25 +96,22 @@
   };
 
   const expand = (quiet = false) => {
-    window.clearTimeout(expandTimer);
     window.clearTimeout(collapseTimer);
     setExpanded(true, quiet);
   };
 
   const collapse = () => {
-    window.clearTimeout(expandTimer);
     window.clearTimeout(collapseTimer);
     setExpanded(false);
   };
 
-  const scheduleCollapse = (quiet = false) => {
-    window.clearTimeout(expandTimer);
+  const scheduleCollapse = (quiet = false, delay = COLLAPSE_DELAY_MS) => {
     window.clearTimeout(collapseTimer);
     collapseTimer = window.setTimeout(() => {
       if (!isBusy() && island?.matches(":hover") !== true) {
         setExpanded(false, quiet);
       }
-    }, COLLAPSE_DELAY_MS);
+    }, delay);
   };
 
   const islandEvents: Attachment<HTMLElement> = (node) => {
@@ -125,16 +130,17 @@
     const stops = [
       on(node, "pointerenter", (event) => {
         if (event.pointerType !== "touch") {
-          window.clearTimeout(collapseTimer);
-          window.clearTimeout(expandTimer);
-          expandTimer = window.setTimeout(() => {
-            expand();
-          }, HOVER_INTENT_MS);
+          if (!expanded) {
+            hoverOpenedAt = event.timeStamp;
+          }
+
+          expand();
         }
       }),
       on(node, "pointerleave", (event) => {
         if (event.pointerType !== "touch" && lastPointerType !== "touch") {
-          scheduleCollapse();
+          const passedBy = event.timeStamp - hoverOpenedAt < PASS_BY_MS;
+          scheduleCollapse(passedBy, passedBy ? 0 : COLLAPSE_DELAY_MS);
         }
       }),
       on(node, "focusin", (event) => {
@@ -167,7 +173,6 @@
     return () => {
       island = undefined;
       cancelAnimationFrame(introFrame);
-      window.clearTimeout(expandTimer);
       window.clearTimeout(collapseTimer);
 
       for (const stop of stops) {
@@ -176,34 +181,22 @@
     };
   };
 
-  const measurePanel: Attachment<HTMLElement> = (panel) => {
-    const notch = panel.closest<HTMLElement>(".notch");
-
-    const syncHeight = (entry?: ResizeObserverEntry) => {
-      const height = Math.round(
-        entry?.borderBoxSize[0]?.blockSize ?? panel.offsetHeight
-      );
-
-      notch?.style.setProperty("--open-height", `${height}px`);
-    };
-
-    const observer = new ResizeObserver(([entry]) => {
-      syncHeight(entry);
+  const swapIn = (node: Element) =>
+    blur(node, {
+      amount: prefersReducedMotion() ? 0 : 4,
+      delay: 45,
+      duration: 140,
+      easing: cubicOut,
     });
 
-    observer.observe(panel);
-    syncHeight();
+  const swapOut = (node: Element) =>
+    blur(node, {
+      amount: prefersReducedMotion() ? 0 : 4,
+      duration: 90,
+      easing: cubicOut,
+    });
 
-    return () => {
-      observer.disconnect();
-    };
-  };
-
-  const pickDrill = onPick(
-    drillIds,
-    () => trainer.settings.drillId,
-    trainer.selectDrill
-  );
+  const pickDrill = cuePick(drillIds, () => trainer.settings.drillId);
 </script>
 
 {#snippet hudSlider(setting: RangedSetting, label: string, thumbLabel: string)}
@@ -222,12 +215,13 @@
 {#snippet iconBtn(
   label: string,
   onclick: () => void,
-  Icon: typeof BookOpenIcon,
+  icon: IconSvgElement,
   extra: {
     shortcut?: string;
     variant?: ButtonVariant;
     class?: ClassValue;
     iconClass?: ClassValue;
+    strokeWidth?: number;
     controls?: string;
     describedBy?: string;
   } = {}
@@ -242,7 +236,7 @@
     data-tip-key={extra.shortcut}
     {onclick}
   >
-    <Icon class={extra.iconClass} aria-hidden="true" />
+    <Icon class={extra.iconClass} {icon} strokeWidth={extra.strokeWidth} />
   </Button>
 {/snippet}
 
@@ -263,13 +257,20 @@
 
 <div
   id="trainer-controls"
-  class="notch-shadow pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center"
+  class={[
+    "notch-shadow pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center",
+    trainer.isLilacChaser && "light-stage",
+  ]}
+  data-covered={trainer.panel !== "none"}
   data-idle={trainer.cursorHidden && !trainer.motionPaused && !expanded}
   data-nosnippet
 >
   <section
     class="notch island bg-popover text-foreground pointer-events-auto relative"
     {@attach islandEvents}
+    {@attach setStyle({
+      "--open-height": openHeight === undefined ? undefined : `${openHeight}px`,
+    })}
     aria-label={t("Trainer controls")}
     data-expanded={expanded}
   >
@@ -286,70 +287,71 @@
       tabindex={-1}
     ></Button>
 
-    <div class="notch-clip absolute inset-0 overflow-hidden rounded-[inherit]">
+    <div class="notch-clip absolute inset-0 overflow-clip rounded-[inherit]">
       <div
-        class="notch-panel absolute top-0 left-1/2 -ml-[calc(var(--open-width)/2)] grid w-(--open-width) gap-4 px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-4 sm:px-5 sm:pb-5"
-        {@attach measurePanel}
+        class={[
+          "absolute inset-x-0 top-0 grid grid-cols-[minmax(0,1fr)] gap-5 px-(--pad) pt-[calc(env(safe-area-inset-top)+1rem)] pb-(--pad)",
+          !expanded && "pointer-events-none",
+        ]}
+        bind:offsetHeight={openHeight}
       >
-        <div class="flex items-center justify-between gap-3">
+        <div class="notch-row relative flex items-center justify-between gap-3">
           <SegmentedControl
-            class="bg-fill relative flex w-max items-center rounded-full p-0.5"
-            {@attach (node: HTMLElement) => {
-              drillTrack = node;
-
-              return () => {
-                drillTrack = undefined;
-              };
-            }}
+            class="drill-track bg-fill shadow-inset relative flex shrink-0 items-center rounded-lg p-1"
+            {@attach setStyle({
+              "--drill-index": String(drillIndex),
+              "--drill-label": `${labelWidths[drillIndex] ?? 0}px`,
+            })}
             aria-label={t("Drill")}
             data-island-drills
-            onValueChange={(next, details) => {
-              if (typeof next === "string") {
-                setTravelDirection(
-                  drillTrack,
-                  drillIds.indexOf(trainer.settings.drillId),
-                  drillIds.indexOf(next)
-                );
-                pickDrill(next, details);
+            onValueChange={pickDrill}
+            bind:value={
+              () => trainer.settings.drillId,
+              (next) => {
+                if (typeof next === "string") {
+                  trainer.selectDrill(next);
+                }
               }
-            }}
-            value={trainer.settings.drillId}
+            }
           >
-            <SegmentedControlIndicator class={segmentIndicator} />
-            {#each drills as drill (drill.id)}
+            {#each drills as drill, index (drill.id)}
               <SegmentedControlItem
-                class="group/drill text-muted-foreground hover:text-foreground data-checked:text-foreground relative z-1 flex h-8 cursor-pointer items-center rounded-full px-2.5 text-sm font-medium transition-colors duration-160 ease-out outline-none select-none focus-visible:outline-2 pointer-coarse:h-10"
+                class="drill-tab text-muted-foreground hover:text-foreground data-checked:text-foreground data-checked:bg-thumb data-checked:shadow-thumb relative flex h-7.5 shrink-0 cursor-pointer items-center overflow-clip rounded-sm outline-none select-none focus-visible:outline-2 max-sm:h-8 pointer-coarse:h-9.5"
                 aria-label={t(drill.name)}
                 value={drill.id}
               >
                 <DrillIcon class="size-4.5 shrink-0" drillId={drill.id} />
                 <span
-                  class="ease-drawer grid grid-cols-[0fr] transition-[grid-template-columns] duration-300 max-sm:hidden sm:group-data-checked/drill:grid-cols-[1fr]"
+                  class={[
+                    "drill-label pointer-events-none absolute ps-2 text-sm font-medium whitespace-nowrap max-sm:hidden",
+                    index !== drillIndex && "opacity-0",
+                  ]}
+                  aria-hidden="true"
+                  bind:offsetWidth={labelWidths[index]}
                 >
-                  <span
-                    class="overflow-hidden ps-0 whitespace-nowrap transition-[padding] duration-300 group-data-checked/drill:ps-2"
-                    aria-hidden="true"
-                  >
-                    {t(drill.name)}
-                  </span>
+                  {t(drill.name)}
                 </span>
               </SegmentedControlItem>
             {/each}
           </SegmentedControl>
-          <nav aria-label={t("App actions")}>
+          <nav
+            class="island-part -me-2.5 shrink-0 max-sm:-me-2 pointer-coarse:-me-2.5"
+            aria-label={t("App actions")}
+          >
             <TooltipGroup
-              class="flex items-center gap-0.5"
-              clearOf=".notch"
-              offset={10}
+              class="flex items-center gap-1 **:data-select-chevron:hidden **:data-tip:not-data-open:bg-transparent **:data-tip:not-data-open:before:hidden max-sm:**:data-tip:size-9 max-sm:**:data-tip:px-0"
+              clearOf=".notch-row"
+              contained
+              highlight
+              offset={2}
               side="bottom"
             >
-              <LanguageSelect compact />
               {@render iconBtn(
                 trainer.route ? t("Open guide") : t("About FoveaFlow"),
                 () => {
                   trainer.openPanel("guide");
                 },
-                BookOpenIcon,
+                BookOpen01Icon,
                 { controls: "trainer-guide", shortcut: "G" }
               )}
               {@render iconBtn(
@@ -360,64 +362,101 @@
                 SlidersHorizontalIcon,
                 { shortcut: "S" }
               )}
+              <LanguageSelect compact />
             </TooltipGroup>
           </nav>
         </div>
 
         <div
-          class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:grid-cols-[auto_minmax(0,1fr)_auto]"
+          class="island-body grid w-(--body-width) origin-top grid-cols-[minmax(0,1fr)_auto] items-stretch gap-4 justify-self-center sm:grid-cols-[auto_minmax(0,1fr)_auto]"
         >
-          <DrillPreview
-            class="h-24 w-32 shrink-0 rounded-2xl max-sm:hidden"
-            drillId={trainer.settings.drillId}
-            patternId={trainer.settings.patternId}
-            playing={false}
-          />
-          <div class="grid min-w-0 gap-3">
-            {#if trainer.isPursuit}
-              <Select
-                class="min-w-0"
-                controller={trainer.patternSelect}
-                data-hud-select="pattern"
-                groups={trainer.patternGroups}
-                hideLabel
-                label={t("Motion path")}
-                onValueChange={trainer.selectPattern}
-                triggerClass="w-full"
-                value={trainer.settings.patternId}
-              >
-                {#snippet icon(patternId)}
-                  {#if isPursuitPattern(patternId)}
-                    <PatternGlyph class="h-4 w-5.5" {patternId} />
-                  {/if}
-                {/snippet}
-              </Select>
-            {:else}
-              <p class="text-muted-foreground text-sm text-pretty">
-                {t(getDrillGuide(trainer.settings.drillId).summary)}
-              </p>
-            {/if}
+          <div
+            class="bg-canvas shadow-inset relative min-h-(--body-height) w-36 self-stretch rounded-lg max-sm:hidden"
+          >
+            {#key trainer.settings.drillId}
+              <div class="absolute inset-0" transition:fade={{ duration: 160 }}>
+                <DrillPreview
+                  class="size-full rounded-lg"
+                  drillId={trainer.settings.drillId}
+                  patternId={trainer.settings.patternId}
+                  playing={false}
+                />
+              </div>
+            {/key}
+          </div>
+          <div
+            class={[
+              "grid min-w-0 grid-cols-[minmax(0,1fr)]",
+              trainer.isLilacChaser ? "gap-3" : "gap-5",
+            ]}
+          >
             <div
-              class={[
-                "grid gap-x-5 gap-y-1",
-                !trainer.isLilacChaser && "grid-cols-2",
-              ]}
+              class="relative grid min-h-9 items-center pointer-coarse:min-h-11"
             >
-              {#if trainer.isLilacChaser}
-                <LilacColorSwatches />
-                {@render hudSlider(
-                  "lilacChaserScale",
-                  t("Scale"),
-                  t("Lilac Chaser scale")
-                )}
-              {:else}
-                {@render hudSlider("baseRadiusPx", t("Size"), t("Target size"))}
-                {@render hudSlider("speed", t("Speed"), t("Target speed"))}
-              {/if}
+              {#key trainer.settings.drillId}
+                <div class={swapLayer} in:swapIn out:swapOut>
+                  {#if trainer.isPursuit}
+                    <Select
+                      class="min-w-0"
+                      controller={trainer.patternSelect}
+                      data-hud-select="pattern"
+                      groups={trainer.patternGroups}
+                      hideLabel
+                      label={t("Motion path")}
+                      onValueChange={trainer.selectPattern}
+                      triggerClass="w-full"
+                      value={trainer.settings.patternId}
+                    >
+                      {#snippet icon(patternId)}
+                        {#if isPursuitPattern(patternId)}
+                          <PatternGlyph class="h-4 w-5.5" {patternId} />
+                        {/if}
+                      {/snippet}
+                    </Select>
+                  {:else}
+                    <p
+                      class="text-muted-foreground -my-0.5 text-sm text-pretty"
+                    >
+                      {t(getDrillGuide(trainer.settings.drillId).summary)}
+                    </p>
+                  {/if}
+                </div>
+              {/key}
+            </div>
+            <div class="relative pointer-coarse:-mb-1">
+              {#key trainer.isLilacChaser}
+                <div
+                  class={[
+                    "grid",
+                    trainer.isLilacChaser
+                      ? [lilacRows, "gap-y-2.5"]
+                      : "before:bg-border relative grid-cols-2 gap-x-7 gap-y-1 before:pointer-events-none before:absolute before:inset-y-0.5 before:left-1/2 before:w-px before:-translate-x-1/2 sm:gap-x-8",
+                    swapLayer,
+                  ]}
+                  in:swapIn
+                  out:swapOut
+                >
+                  {#if trainer.isLilacChaser}
+                    <LilacColorSwatches />
+                    {@render hudSlider(
+                      "lilacChaserScale",
+                      t("Scale"),
+                      t("Lilac Chaser scale")
+                    )}
+                  {:else}
+                    {@render hudSlider(
+                      "baseRadiusPx",
+                      t("Size"),
+                      t("Target size")
+                    )}
+                    {@render hudSlider("speed", t("Speed"), t("Target speed"))}
+                  {/if}
+                </div>
+              {/key}
             </div>
           </div>
           <TooltipGroup
-            class="flex flex-col items-center"
+            class="flex min-h-(--body-height) flex-col items-center justify-center self-stretch"
             clearOf=".notch"
             offset={10}
             side="bottom"
@@ -427,16 +466,18 @@
               trainer.togglePaused,
               pauseButton.icon,
               {
-                class: "size-12 rounded-full [&_svg]:size-5",
+                class:
+                  "size-12 rounded-full pointer-coarse:size-12 [&_svg]:size-5",
                 describedBy: "trainer-motion-status",
                 iconClass: pauseButton.iconClass,
                 shortcut: "Space",
+                strokeWidth: 0,
                 variant: "primary",
               }
             )}
             <div
               class={[
-                "ease-drawer grid transition-[grid-template-rows] duration-300 motion-reduce:transition-none",
+                "grid [transition:grid-template-rows_var(--switch)] motion-reduce:transition-none",
                 trainer.canReverse ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
               ]}
               inert={!trainer.canReverse}
@@ -448,12 +489,13 @@
                   ArrowLeftRightIcon,
                   {
                     class: [
-                      "mt-1 transition-[opacity,scale,visibility] duration-200 ease-out",
+                      "mt-1.5 transition-[opacity,scale,visibility] duration-200 ease-out",
                       !trainer.canReverse &&
                         "invisible opacity-0 motion-safe:scale-75",
                       directionButton.active,
                     ],
                     describedBy: "trainer-motion-status",
+                    variant: "secondary",
                   }
                 )}
               </div>
@@ -466,15 +508,27 @@
 </div>
 
 <style>
+  @property --grown {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+  }
+
   .notch-shadow {
-    filter: drop-shadow(0 0 0.5px rgb(0 0 0 / 0.22))
-      drop-shadow(0 1px 2px rgb(0 0 0 / 0.06));
-    transition: opacity 160ms var(--ease-out);
+    filter: drop-shadow(
+        0 0 0.75px light-dark(rgb(26 27 30 / 0.16), rgb(255 255 255 / 0.28))
+      )
+      drop-shadow(0 1px 2px light-dark(rgb(26 27 30 / 0.07), rgb(0 0 0 / 0.28)));
+    transition:
+      opacity 160ms var(--ease-out),
+      filter 220ms var(--ease-out);
   }
 
   .notch-shadow:has(:global(.notch[data-expanded="true"])) {
-    filter: drop-shadow(0 0 0.5px rgb(0 0 0 / 0.16))
-      drop-shadow(0 12px 28px rgb(0 0 0 / 0.12));
+    filter: drop-shadow(
+        0 0 0.75px light-dark(rgb(26 27 30 / 0.16), rgb(255 255 255 / 0.26))
+      )
+      drop-shadow(0 6px 14px light-dark(rgb(26 27 30 / 0.09), rgb(0 0 0 / 0.3)));
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -484,36 +538,66 @@
     }
   }
 
+  .notch-shadow[data-covered="true"] {
+    opacity: 0;
+  }
+
   .notch {
     --ear-x: 0.75rem;
     --ear-y: 1rem;
     --radius: 0.875rem;
+    --rest-width: 11rem;
+    --rest-height: calc(2rem + env(safe-area-inset-top));
     --open-width: min(36rem, calc(100vw - 1rem - 2 * var(--ear-x)));
+    --pad: 1rem;
+    --body-height: 6.75rem;
+    --tab-width: 2.375rem;
+    --tab-icon: 1.125rem;
+    --lift: -0.875rem;
+    --body-width: calc(var(--open-width) - 2 * var(--pad));
+    --spring: 400ms var(--ease-spring-soft) -16ms;
+    --switch: 340ms var(--ease-spring-soft);
+    --fold: 260ms var(--ease-in-out);
 
-    width: 11rem;
-    height: calc(2rem + env(safe-area-inset-top));
+    width: var(--rest-width);
+    height: var(--rest-height);
     border-radius: 0 0 var(--radius) var(--radius);
     transition:
-      width 220ms var(--ease-out) 40ms,
-      height 220ms var(--ease-out) 40ms,
-      border-radius 220ms var(--ease-out) 40ms;
+      width var(--fold),
+      height var(--fold),
+      border-radius var(--fold);
   }
 
   .notch[data-expanded="true"] {
-    --radius: 2rem;
+    --radius: 1.5rem;
 
     width: var(--open-width);
     height: var(--open-height, 12rem);
     transition:
-      width 380ms var(--ease-spring-soft),
-      height 420ms var(--ease-spring-soft),
-      border-radius 380ms var(--ease-spring-soft);
+      width var(--spring),
+      height var(--spring),
+      border-radius var(--spring);
+  }
+
+  @media (width < 40rem) {
+    .notch {
+      --tab-width: 2rem;
+    }
+  }
+
+  @media (width >= 40rem) {
+    .notch {
+      --pad: 1.25rem;
+    }
   }
 
   @media (pointer: coarse) {
-    .notch:not([data-expanded="true"]) {
-      width: 11.5rem;
-      height: calc(2.25rem + env(safe-area-inset-top));
+    .notch {
+      --rest-width: 11.5rem;
+      --rest-height: calc(2.25rem + env(safe-area-inset-top));
+      --lift: -1rem;
+      --body-height: 7.5rem;
+      --tab-width: min(2.5rem, calc((var(--open-width) - 10.75rem) / 4));
     }
   }
 
@@ -553,7 +637,7 @@
     }
 
     .notch[data-expanded="true"] {
-      --radius: 3rem;
+      --radius: 2.25rem;
     }
 
     .notch-clip {
@@ -561,33 +645,111 @@
     }
   }
 
-  .notch-panel {
-    opacity: 0;
-    translate: 0 -6px;
-    pointer-events: none;
-    transition:
-      opacity 90ms var(--ease-out),
-      translate 90ms var(--ease-out);
+  .notch-row {
+    top: 0;
+    transition: top var(--spring);
   }
 
-  .notch[data-expanded="true"] .notch-panel {
-    opacity: 1;
-    translate: 0 0;
-    pointer-events: auto;
-    transition-duration: 200ms;
-    transition-delay: 60ms;
+  .notch[data-expanded="false"] .notch-row {
+    top: var(--lift);
+    transition: top var(--fold);
+  }
+
+  .island-part {
+    transition: opacity 160ms var(--ease-out) 100ms;
+  }
+
+  .notch[data-expanded="false"] .island-part {
+    opacity: 0;
+    transition: opacity 70ms linear;
+  }
+
+  .island-body {
+    --grown: 1;
+
+    scale: calc(0.35 + 0.65 * var(--grown));
+    translate: 0 calc((1 - var(--grown)) * -3rem);
+    transition:
+      --grown var(--spring),
+      opacity 160ms var(--ease-out) 80ms;
+  }
+
+  .notch[data-expanded="false"] .island-body {
+    --grown: 0;
+
+    opacity: 0;
+    transition:
+      --grown var(--fold),
+      opacity 70ms linear;
+  }
+
+  .notch :global(.drill-track) {
+    --pill-width: calc(var(--tab-width) + var(--drill-label));
+
+    inset-inline-start: 0;
+    transition:
+      inset-inline-start var(--spring),
+      background-color 160ms var(--ease-out) 45ms,
+      box-shadow 160ms var(--ease-out) 45ms;
+  }
+
+  .notch[data-expanded="false"] :global(.drill-track) {
+    background-color: transparent;
+    box-shadow: none;
+    inset-inline-start: calc(
+      (var(--rest-width) - var(--pill-width)) / 2 - var(--pad) - 0.25rem -
+        var(--drill-index) * var(--tab-width)
+    );
+    transition:
+      inset-inline-start var(--fold),
+      background-color 80ms linear,
+      box-shadow 80ms linear;
+  }
+
+  .notch :global(.drill-tab) {
+    width: var(--tab-width);
+    padding-inline-start: calc((var(--tab-width) - var(--tab-icon)) / 2);
+    transition:
+      color 160ms var(--ease-out),
+      background-color 160ms var(--ease-out),
+      box-shadow 160ms var(--ease-out),
+      width var(--switch),
+      opacity 160ms var(--ease-out) 45ms;
+  }
+
+  .notch :global(.drill-tab[data-checked]) {
+    --label-delay: 110ms;
+
+    width: var(--pill-width);
+    transition-delay: 0ms;
+  }
+
+  .notch[data-expanded="false"] :global(.drill-tab) {
+    opacity: 0;
+    transition: opacity 80ms linear;
+  }
+
+  .notch[data-expanded="false"] :global(.drill-tab[data-checked]) {
+    background-color: transparent;
+    box-shadow: none;
+    transition:
+      background-color 80ms linear,
+      box-shadow 80ms linear,
+      opacity 100ms linear 60ms;
+  }
+
+  .drill-label {
+    inset-inline-start: calc((var(--tab-width) + var(--tab-icon)) / 2);
+    transition: opacity 160ms var(--ease-out) var(--label-delay, 0ms);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .notch,
-    .notch[data-expanded="true"] {
+    .notch[data-expanded="false"] .island-part,
+    .notch[data-expanded="false"] .island-body,
+    .notch[data-expanded="false"] :global(.drill-track),
+    .notch[data-expanded="false"] :global(.drill-tab),
+    .notch[data-expanded="false"] :global(.drill-tab[data-checked]) {
       transition: none;
-    }
-
-    .notch-panel,
-    .notch[data-expanded="true"] .notch-panel {
-      translate: 0 0;
-      transition: opacity 120ms var(--ease-out);
     }
   }
 </style>
