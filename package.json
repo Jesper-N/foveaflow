@@ -42,7 +42,7 @@
     "@types/bun": "1.4.5",
     "eslint": "10.17.0",
     "eslint-plugin-svelte": "3.24.1",
-    "globals": "16.5.0",
+    "globals": "17.15.0",
     "oxfmt": "0.84.0",
     "oxlint": "1.99.0",
     "oxlint-tsgolint": "7.1.2000",
