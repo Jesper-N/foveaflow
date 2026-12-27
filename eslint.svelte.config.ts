@@ -1,62 +1,97 @@
-import typescriptPlugin from "@typescript-eslint/eslint-plugin";
+import type { Linter } from "eslint";
 import svelte from "eslint-plugin-svelte";
 import { defineConfig } from "eslint/config";
+import globals from "globals";
 import tseslint from "typescript-eslint";
-import core from "ultracite/oxlint/core";
 
-const svelteRules = Object.fromEntries(
-  Object.entries(svelte.rules)
-    .filter(([, rule]) => rule.meta?.deprecated !== true)
-    .map(([name]) => [`svelte/${name}`, "error"])
-);
+import {
+  browserRestrictedGlobals,
+  browserRestrictedImports,
+  sharedCodeLimits,
+  sharedTypeScriptOptions,
+} from "./oxlint.config.ts";
+import svelteConfig from "./svelte.config.js";
 
-const svelteFormattingRules = Object.fromEntries(
-  svelte.configs["flat/prettier"].flatMap((entry) =>
-    Object.entries(entry.rules ?? {})
+const typeAwareRules: Linter.RulesRecord = Object.fromEntries(
+  tseslint.configs.recommendedTypeCheckedOnly.flatMap((config) =>
+    Object.entries(config.rules ?? {}).filter(([name]) =>
+      name.startsWith("@typescript-eslint/")
+    )
   )
 );
 
-const typeAwareRules = Object.fromEntries(
-  Object.entries(core.rules ?? {}).flatMap(([name, setting]) => {
-    const ruleName = name.replace(/^typescript\//u, "");
-    const rule = typescriptPlugin.rules[ruleName];
+const sharedSvelteExtraRules: Linter.RulesRecord = {
+  "svelte/derived-has-same-inputs-outputs": "error",
+  "svelte/no-at-debug-tags": "error",
+  "svelte/no-conflicting-module-names": "error",
+  "svelte/no-export-load-in-svelte-module-in-kit-pages": "off",
+  "svelte/no-inspect": "error",
+  "svelte/no-navigation-without-resolve": "off",
+  "svelte/no-top-level-browser-globals": "error",
+  "svelte/prefer-derived-over-derived-by": "error",
+  // Runes-only Svelte 5 app (zero svelte/store imports); skips 27% of rule time.
+  "svelte/require-store-reactive-access": "off",
+  "svelte/valid-prop-names-in-kit-pages": "off",
+};
 
-    return name.startsWith("typescript/") &&
-      rule?.meta.docs.requiresTypeChecking === true
-      ? [[`@typescript-eslint/${ruleName}`, setting]]
-      : [];
-  })
-);
+const svelteComponentExtraRules: Linter.RulesRecord = {
+  "svelte/block-lang": ["error", { script: "ts", style: null }],
+  "svelte/button-has-type": "error",
+  "svelte/no-add-event-listener": "error",
+  "svelte/no-nested-style-tag": "error",
+  "svelte/no-target-blank": "error",
+  "svelte/prefer-style-directive": "error",
+};
 
 export default defineConfig(
   {
-    ignores: ["**/*", "!src/", "!src/**/", "!src/**/*.svelte"],
+    ignores: [
+      "**/*",
+      "!src/",
+      "!src/**/",
+      "!src/**/*.svelte",
+      "!src/**/*.svelte.ts",
+    ],
   },
-  ...svelte.configs["flat/base"],
+  ...svelte.configs.recommended,
+  ...svelte.configs.prettier,
   {
-    files: ["src/**/*.svelte"],
+    files: ["src/**/*.svelte", "src/**/*.svelte.ts"],
     languageOptions: {
+      globals: globals.browser,
       parserOptions: {
         extraFileExtensions: [".svelte"],
         parser: tseslint.parser,
         projectService: true,
+        svelteConfig,
         tsconfigRootDir: import.meta.dirname,
       },
     },
     linterOptions: {
       reportUnusedDisableDirectives: "error",
     },
+    rules: {
+      ...sharedSvelteExtraRules,
+      "no-restricted-globals": ["error", ...browserRestrictedGlobals],
+      "no-restricted-imports": ["error", browserRestrictedImports],
+    },
+  },
+  {
+    files: ["src/**/*.svelte"],
     plugins: {
       "@typescript-eslint": tseslint.plugin,
     },
     rules: {
-      ...svelteRules,
-      ...svelteFormattingRules,
       ...typeAwareRules,
+      ...sharedCodeLimits,
+      ...svelteComponentExtraRules,
       "@typescript-eslint/consistent-type-assertions": [
         "error",
-        { assertionStyle: "never" },
+        sharedTypeScriptOptions.consistentTypeAssertions,
       ],
+      "@typescript-eslint/no-explicit-any": "error",
+      // svelte-eslint-parser emits `error` types for Svelte 5 `{@const ...}` / `$derived(...)`
+      // and cross-component snippet/prop callbacks in template expressions.
       "@typescript-eslint/no-unsafe-argument": "off",
       "@typescript-eslint/no-unsafe-assignment": "off",
       "@typescript-eslint/no-unsafe-call": "off",
@@ -64,19 +99,9 @@ export default defineConfig(
       "@typescript-eslint/no-unsafe-return": "off",
       "@typescript-eslint/switch-exhaustiveness-check": [
         "error",
-        {
-          considerDefaultExhaustiveForUnions: false,
-          requireDefaultForNonUnion: true,
-        },
+        sharedTypeScriptOptions.switchExhaustivenessCheck,
       ],
-      complexity: ["error", 10],
-      "max-depth": ["error", 3],
-      "max-params": ["error", 4],
       "no-else-return": "error",
-      "svelte/block-lang": ["error", { script: "ts", style: null }],
-      "svelte/max-lines-per-block": "off",
-      "svelte/no-restricted-html-elements": "off",
-      "svelte/no-unused-class-name": "off",
     },
   }
 );

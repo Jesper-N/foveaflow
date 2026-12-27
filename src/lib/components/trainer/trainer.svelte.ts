@@ -1,11 +1,16 @@
+import { startAgentBridge } from "$lib/agent";
+import { fadeHexColor, isHexColor } from "$lib/color";
 import {
-  findDrillRoute,
-  routeForDrill,
+  HOME_TITLE,
+  findRouteRef,
+  homeCopy,
+  routeRefForDrill,
   slugFromPath,
-} from "$lib/content/content";
+} from "$lib/content/route-paths";
 import { languageState, t } from "$lib/i18n/i18n.svelte";
-import { syncDocumentHead } from "$lib/seo/head";
 import { cuePanel, cueToggle, sound } from "$lib/sound/sound.svelte";
+import type { ChangeDetails } from "$lib/sound/sound.svelte";
+import { theme } from "$lib/theme.svelte";
 import {
   createTrainerCanvas,
   getCanvasTheme,
@@ -15,9 +20,7 @@ import {
   behaviorFromProfiles,
   clampSetting,
   createDefaultSettings,
-  fadeHexColor,
   isBehaviorId,
-  isHexColor,
   isLetterWeight,
   isLilacChaserColor,
   isPursuitPattern,
@@ -37,26 +40,29 @@ import type {
   TrainerSettings,
 } from "$lib/trainer/settings/settings";
 import { SettingsSaver, loadSettings } from "$lib/trainer/settings/storage";
+import { createDialogController } from "@ui-sdk/svelte/dialog";
+import { createSegmentedControlController } from "@ui-sdk/svelte/segmented-control";
 import { createSelectController } from "@ui-sdk/svelte/select";
-import { mode, setMode } from "mode-watcher";
 import { createContext, tick, untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
+import { prefersReducedMotion } from "svelte/motion";
 
-import { getReducedMotionQuery, startAgentBridge } from "../ui/browser";
 import type { SelectGroup } from "../ui/styles";
 import type { ShortcutAction } from "./shortcuts";
 
-export type ActivePanel = "none" | "controls" | "guide";
+type ActivePanel = "none" | "controls" | "guide";
 
 export const [getTrainer, setTrainer] = createContext<Trainer>();
 
 const CURSOR_IDLE_MS = 2000;
+const SHORTCUTS_KEY = "foveaflow-shortcuts";
 
-const focusActiveDrill = async () => {
-  await tick();
-  document
-    .querySelector<HTMLElement>("[data-island-drills] [data-checked]")
-    ?.focus();
+const syncRouteTitle = (slug: string) => {
+  const route = findRouteRef(slug);
+  languageState.syncDocumentTitle(
+    route?.title ?? HOME_TITLE,
+    route?.heading ?? homeCopy.heading
+  );
 };
 
 export const toGroup = (
@@ -72,45 +78,54 @@ export const toGroup = (
 };
 
 export class Trainer {
-  settings = $state<TrainerSettings>(createDefaultSettings());
+  settings = $state.raw<TrainerSettings>(createDefaultSettings());
   routeSlug = $state("");
   motionPaused = $state(false);
   panel = $state<ActivePanel>("none");
   islandExpanded = $state(false);
-  cursorHidden = $state(false);
-  panelReturnFocus = $state.raw<HTMLElement | "none">("none");
+  characterShortcutsEnabled = $state(true);
+  statusAnnouncement = $state("");
 
   readonly patternSelect = createSelectController();
+  readonly drillSelect = createSegmentedControlController();
+  readonly guideDialog = createDialogController();
+  readonly controlsDialog = createDialogController();
 
-  #loaded = $state(false);
+  readonly #initialSlug: string;
+  #cursorHidden = $state(false);
   #idleTimer: number | undefined;
   #lastMoveMs = 0;
+  #patternTimer: number | undefined;
   readonly #saver = new SettingsSaver();
   readonly #canvas = createTrainerCanvas(() => this.#scene);
+  readonly #canvasTheme = $derived(getCanvasTheme(theme.mode));
 
-  colorMode = $derived<ColorMode>(
-    mode.current ??
-      (typeof document === "undefined" ||
-      document.documentElement.classList.contains("dark")
-        ? "dark"
-        : "light")
+  stageIdle = $derived(
+    this.#cursorHidden &&
+      !this.motionPaused &&
+      this.panel === "none" &&
+      !this.islandExpanded
   );
 
+  canvasColor = $derived(this.#canvasTheme.canvasColor);
   targetColor = $derived(
-    this.settings.ballColor ?? getCanvasTheme(this.colorMode).targetColor
+    this.settings.ballColor ?? this.#canvasTheme.targetColor
   );
   letterColor = $derived(
-    this.settings.letterColor ?? getCanvasTheme(this.colorMode).canvasColor
+    this.settings.letterColor ??
+      (this.settings.targetForm === "ring"
+        ? this.targetColor
+        : this.canvasColor)
   );
-  distractorColor = $derived(
+  readonly #distractorColor = $derived(
     fadeHexColor(
       this.targetColor,
-      getCanvasTheme(this.colorMode).canvasColor,
+      this.canvasColor,
       this.settings.distractorBrightness
     )
   );
 
-  route = $derived(findDrillRoute(this.routeSlug));
+  route = $derived(findRouteRef(this.routeSlug));
   behavior = $derived(
     behaviorFromProfiles(this.settings.speedProfile, this.settings.sizeProfile)
   );
@@ -126,136 +141,176 @@ export class Trainer {
   ]);
 
   readonly #canvasPaused = $derived(this.motionPaused || this.panel !== "none");
-  readonly #snapshot = $derived($state.snapshot(this.settings));
   readonly #scene = $derived<CanvasScene>({
-    colorMode: this.colorMode,
-    distractorColor: this.distractorColor,
+    colorMode: theme.mode,
+    distractorColor: this.#distractorColor,
     letterColor: this.letterColor,
     paused: this.#canvasPaused,
-    settings: this.#snapshot,
+    settings: this.settings,
     targetColor: this.targetColor,
   });
 
   readonly #shortcuts: Record<ShortcutAction, () => void> = {
     growTarget: () => {
-      this.#step("baseRadiusPx", 1);
+      this.#step(this.isLilacChaser ? "lilacChaserScale" : "baseRadiusPx", 1);
     },
     openControls: () => {
-      this.openPanel("controls");
+      this.#openPanel("controls");
     },
     openDrillSelect: () => {
       if (!this.islandExpanded) {
         cuePanel(true);
+        this.islandExpanded = true;
       }
 
-      this.islandExpanded = true;
-      void focusActiveDrill();
+      void this.focusDrill();
     },
     openGuide: () => {
-      this.openPanel("guide");
+      this.#openPanel("guide");
     },
     openPatternSelect: () => {
-      if (this.isPursuit) {
-        this.islandExpanded = true;
-        this.patternSelect.setOpen(true);
+      if (!this.isPursuit) {
+        return;
+      }
+
+      const wasOpen = this.islandExpanded;
+      this.islandExpanded = true;
+      window.clearTimeout(this.#patternTimer);
+
+      const openMenu = () => {
+        if (this.panel === "none" && this.isPursuit && this.islandExpanded) {
+          this.patternSelect.focus();
+          cuePanel(true);
+          this.patternSelect.setOpen(true);
+        }
+      };
+
+      if (wasOpen || prefersReducedMotion.current) {
+        void tick().then(openMenu);
+      } else {
+        this.#patternTimer = window.setTimeout(openMenu, 420);
       }
     },
     shrinkTarget: () => {
-      this.#step("baseRadiusPx", -1);
+      this.#step(this.isLilacChaser ? "lilacChaserScale" : "baseRadiusPx", -1);
     },
     slowDown: () => {
-      this.#step("speed", -1);
+      if (!this.isLilacChaser) {
+        this.#step("speed", -1);
+      }
     },
     speedUp: () => {
-      this.#step("speed", 1);
+      if (!this.isLilacChaser) {
+        this.#step("speed", 1);
+      }
     },
     togglePause: () => {
       this.togglePaused();
     },
     toggleTheme: () => {
-      const toLight = this.colorMode === "dark";
-      setMode(toLight ? "light" : "dark");
+      const toLight = theme.mode === "dark";
+      theme.setMode(toLight ? "light" : "dark");
       cueToggle(toLight);
     },
   };
 
   constructor(routeSlug: string) {
+    this.#initialSlug = routeSlug;
     this.routeSlug = routeSlug;
-    this.settings = withRoute(this.settings, findDrillRoute(routeSlug));
-
-    $effect(() => {
-      if (this.#loaded) {
-        this.#saver.schedule(this.#snapshot);
-      }
-    });
-    $effect(() => {
-      const paused = this.#canvasPaused;
-      untrack(() => {
-        this.#canvas.syncPlayback(paused);
-      });
-    });
-
-    let lastColorMode: ColorMode | undefined;
-
-    $effect(() => {
-      const current = this.colorMode;
-
-      if (current !== lastColorMode) {
-        lastColorMode = current;
-        untrack(() => {
-          this.#canvas.requestDraw(true);
-        });
-      }
-    });
-    $effect(() => {
-      const { paused, settings } = this.#scene;
-
-      if (paused || settings.drillId === "lilacChaser") {
-        untrack(() => {
-          this.#canvas.requestDraw(paused);
-        });
-      }
-    });
+    this.settings = withRoute(this.settings, findRouteRef(routeSlug));
   }
 
   mount() {
-    this.#followRoute(loadSettings() ?? this.settings);
-    this.#loaded = true;
-    void languageState.init();
-    sound.start();
-    startAgentBridge();
+    const { pathname } = window.location;
+
+    this.#applyRoute(
+      loadSettings() ?? this.settings,
+      pathname,
+      slugFromPath(pathname) !== this.#initialSlug
+    );
+
+    try {
+      this.characterShortcutsEnabled =
+        globalThis.localStorage.getItem(SHORTCUTS_KEY) !== "off";
+    } catch {
+      this.characterShortcutsEnabled = true;
+    }
+
+    sound.start({ warmUp: true });
+    const stopAgent = startAgentBridge();
     this.wakeCursor();
 
-    const reducedMotion = getReducedMotionQuery();
+    const stopEffects = $effect.root(() => {
+      $effect(() => {
+        this.#saver.schedule(this.settings);
+      });
 
-    const pauseOnReducedMotion = () => {
-      if (reducedMotion.matches) {
-        this.motionPaused = true;
-      }
-    };
+      $effect(() => {
+        if (this.motionPaused || this.panel !== "none" || this.islandExpanded) {
+          window.clearTimeout(this.#idleTimer);
+          this.#idleTimer = undefined;
+          this.#cursorHidden = false;
+        } else {
+          untrack(this.wakeCursor);
+        }
+      });
 
-    pauseOnReducedMotion();
-    reducedMotion.addEventListener("change", pauseOnReducedMotion);
+      $effect(() => {
+        const paused = this.#canvasPaused;
+        untrack(() => {
+          this.#canvas.syncPlayback(paused);
+        });
+      });
+
+      let prevMode: ColorMode | undefined;
+
+      $effect(() => {
+        const { colorMode, paused, settings } = this.#scene;
+        const themeChanged = prevMode !== undefined && colorMode !== prevMode;
+        prevMode = colorMode;
+
+        if (themeChanged || paused || settings.drillId === "lilacChaser") {
+          untrack(() => {
+            this.#canvas.requestDraw(themeChanged || paused);
+          });
+        }
+      });
+
+      $effect(() => {
+        if (prefersReducedMotion.current) {
+          this.motionPaused = true;
+          this.statusAnnouncement = "";
+        }
+      });
+    });
 
     return () => {
-      reducedMotion.removeEventListener("change", pauseOnReducedMotion);
-      this.#saver.flush();
+      stopAgent();
+      stopEffects();
+      window.clearTimeout(this.#patternTimer);
       window.clearTimeout(this.#idleTimer);
-      this.#idleTimer = undefined;
+      this.#saver.flush();
     };
   }
 
   attachCanvas: Attachment<HTMLCanvasElement> = (canvas) =>
     untrack(() => this.#canvas.attach(canvas));
 
+  focusDrill = async () => {
+    await tick();
+    this.drillSelect.focus();
+  };
+
   wakeCursor = () => {
     this.#lastMoveMs = performance.now();
+    this.#cursorHidden = false;
 
-    if (this.cursorHidden) {
-      this.cursorHidden = false;
-    }
-
-    if (this.#idleTimer === undefined) {
+    if (
+      this.#idleTimer === undefined &&
+      !this.motionPaused &&
+      this.panel === "none" &&
+      !this.islandExpanded
+    ) {
       this.#scheduleIdleHide(CURSOR_IDLE_MS);
     }
   };
@@ -274,23 +329,27 @@ export class Trainer {
 
   selectBehavior = (id: string) => {
     if (isBehaviorId(id)) {
-      Object.assign(this.settings, profilesForBehavior(id));
+      this.settings = { ...this.settings, ...profilesForBehavior(id) };
     }
   };
 
   setRanged = (setting: RangedSetting, value: number) => {
-    this.settings[setting] = clampSetting(setting, value);
+    this.#set(setting, clampSetting(setting, value));
+  };
+
+  setFlag = (key: "letterEnabled" | "showTrail", value: boolean) => {
+    this.#set(key, value);
   };
 
   setColor = (field: "ballColor" | "letterColor", color: string) => {
     if (isHexColor(color)) {
-      this.settings[field] = color;
+      this.#set(field, color);
     }
   };
 
   setForm = (form: string) => {
     if (isTargetForm(form)) {
-      this.settings.targetForm = form;
+      this.#set("targetForm", form);
     }
   };
 
@@ -298,63 +357,77 @@ export class Trainer {
     const parsed = Number(value);
 
     if (isLetterWeight(parsed)) {
-      this.settings.letterWeight = parsed;
+      this.#set("letterWeight", parsed);
     }
   };
 
   setLilacColor = (color: string) => {
     if (isLilacChaserColor(color)) {
-      this.settings.lilacChaserBallColor = color;
+      this.#set("lilacChaserBallColor", color);
     }
   };
 
   setDirection = (direction: string) => {
-    this.settings.motionDirection = direction === "reverse" ? -1 : 1;
+    const next: 1 | -1 = direction === "reverse" ? -1 : 1;
+
+    if (this.settings.motionDirection !== next) {
+      this.#set("motionDirection", next);
+      this.statusAnnouncement = "";
+    }
   };
 
-  toggleDirection = () => {
-    const next = this.settings.motionDirection === 1 ? -1 : 1;
-    this.settings.motionDirection = next;
-    cueToggle(next === 1);
+  toggleDirection = (details?: ChangeDetails) => {
+    const next: 1 | -1 = this.settings.motionDirection === 1 ? -1 : 1;
+    this.#set("motionDirection", next);
+    this.statusAnnouncement =
+      next === 1 ? t("Direction forward.") : t("Direction reverse.");
+    cueToggle(next === 1, details);
   };
 
-  togglePaused = () => {
+  togglePaused = (details?: ChangeDetails) => {
     this.motionPaused = !this.motionPaused;
-    cueToggle(!this.motionPaused);
+    this.statusAnnouncement = this.motionPaused
+      ? t("Motion paused.")
+      : t("Motion playing.");
+    cueToggle(!this.motionPaused, details);
+  };
+
+  setCharacterShortcuts = (enabled: boolean) => {
+    this.characterShortcutsEnabled = enabled;
+
+    try {
+      globalThis.localStorage.setItem(SHORTCUTS_KEY, enabled ? "on" : "off");
+    } catch {
+      // Storage blocked.
+    }
   };
 
   resetSettings = () => {
     this.settings = resetToDefaults(this.settings);
+    this.statusAnnouncement = "";
     this.#canvas.restart();
     this.#pushRoute();
   };
 
-  openPanel = (next: Exclude<ActivePanel, "none">) => {
-    if (this.panel === next) {
-      return;
+  setIslandExpanded = (expanded: boolean) => {
+    this.islandExpanded = expanded;
+
+    if (!expanded) {
+      window.clearTimeout(this.#patternTimer);
     }
-
-    const active = document.activeElement;
-
-    this.panelReturnFocus =
-      active instanceof HTMLElement &&
-      active !== document.body &&
-      active.closest("[role='dialog']") === null
-        ? active
-        : "none";
-    this.panel = next;
-    cuePanel(true);
   };
 
-  closePanel = () => {
-    if (this.panel !== "none") {
+  setPanel = (panel: Exclude<ActivePanel, "none">, open: boolean) => {
+    if (open) {
+      window.clearTimeout(this.#patternTimer);
+      this.panel = panel;
+    } else if (this.panel === panel) {
       this.panel = "none";
-      cuePanel(false);
     }
   };
 
   handlePopState = () => {
-    this.#followRoute(this.settings);
+    this.#applyRoute(this.settings, window.location.pathname, true);
     this.#canvas.requestDraw(true);
   };
 
@@ -370,47 +443,66 @@ export class Trainer {
     this.#shortcuts[action]();
   };
 
+  #openPanel(next: Exclude<ActivePanel, "none">) {
+    if (this.panel !== next) {
+      (next === "guide" ? this.guideDialog : this.controlsDialog).setOpen(
+        true,
+        { reason: "shortcut" }
+      );
+    }
+  }
+
+  #set<K extends keyof TrainerSettings>(key: K, value: TrainerSettings[K]) {
+    if (this.settings[key] !== value) {
+      this.settings = { ...this.settings, [key]: value };
+    }
+  }
+
   #scheduleIdleHide(delayMs: number) {
     this.#idleTimer = window.setTimeout(() => {
-      const remainingMs =
-        CURSOR_IDLE_MS - (performance.now() - this.#lastMoveMs);
+      const rem = CURSOR_IDLE_MS - (performance.now() - this.#lastMoveMs);
 
-      if (remainingMs > 16) {
-        this.#scheduleIdleHide(remainingMs);
+      if (rem > 16) {
+        this.#scheduleIdleHide(rem);
       } else {
         this.#idleTimer = undefined;
-        this.cursorHidden = true;
+        this.#cursorHidden = true;
       }
     }, delayMs);
   }
 
-  #step(setting: RangedSetting, delta: 1 | -1) {
+  #step(setting: RangedSetting, dir: 1 | -1) {
+    const { min, max, step, integer } = settingRanges[setting];
     const before = this.settings[setting];
-    this.setRanged(setting, before + delta);
+    const raw = before + dir * step;
+    this.setRanged(setting, integer ? raw : Number(raw.toFixed(4)));
     const after = this.settings[setting];
 
     if (after !== before) {
-      const { min, max } = settingRanges[setting];
       sound.slide((after - min) / (max - min));
     }
   }
 
   #resetAndPush() {
+    this.statusAnnouncement = "";
     this.#canvas.resetPattern();
     this.#canvas.requestDraw(true);
     this.#pushRoute();
   }
 
-  #followRoute(base: TrainerSettings) {
-    const { pathname } = window.location;
+  #applyRoute(base: TrainerSettings, pathname: string, syncHead: boolean) {
     this.routeSlug = slugFromPath(pathname);
-    this.settings = withRoute(base, findDrillRoute(this.routeSlug));
+    this.settings = withRoute(base, findRouteRef(this.routeSlug));
+    this.statusAnnouncement = "";
     this.#canvas.resetPattern();
-    syncDocumentHead(pathname);
+
+    if (syncHead) {
+      syncRouteTitle(this.routeSlug);
+    }
   }
 
   #pushRoute() {
-    const { path } = routeForDrill(
+    const { path } = routeRefForDrill(
       this.settings.drillId,
       this.settings.patternId
     );
@@ -421,6 +513,6 @@ export class Trainer {
       window.history.pushState({}, "", path);
     }
 
-    syncDocumentHead(path);
+    syncRouteTitle(this.routeSlug);
   }
 }

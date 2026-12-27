@@ -1,98 +1,9 @@
 import type { PatternId } from "$lib/trainer/engine/core";
-import { pursuitPatterns } from "$lib/trainer/settings/settings";
+import { isReversible } from "$lib/trainer/settings/settings";
 import type { DrillId, PursuitPatternId } from "$lib/trainer/settings/settings";
 
-export const siteMetadata = {
-  alternateName: "Fovea Flow",
-  description:
-    "Free browser eye trainer for visual tracking, quick refocus, peripheral awareness, and focus under distraction. No account or install.",
-  entityDescription:
-    "FoveaFlow is a free browser eye trainer for visual tracking, quick refocus, distractor tracking, and peripheral awareness. Built for gamers, developers, IT teams, and anyone who spends long days on screens.",
-  homepageLastModified: "2026-07-10",
-  imageAlt:
-    "FoveaFlow in the browser with its top controls open over a white tracking target",
-  imagePath: "/metadata/og-v3.jpg",
-  licenseUrl: "https://github.com/Jesper-N/foveaflow/blob/main/LICENSE",
-  name: "FoveaFlow",
-  ogDescription:
-    "Free browser eye trainer with Smooth Pursuit, Reaction Jumps, Multiple Distractions, and Lilac Chaser. No account or install.",
-  repositoryUrl: "https://github.com/Jesper-N/foveaflow",
-  sameAs: ["https://github.com/Jesper-N/foveaflow"],
-  shortDescription:
-    "Free online eye trainer for visual tracking, quick refocus, peripheral awareness, and focus under distraction.",
-  title: "FoveaFlow - Free Online Eye Trainer & FPS Warmup",
-  twitterDescription:
-    "Train visual tracking, quick refocus, peripheral awareness, and focus under distraction in your browser.",
-} as const;
-
-export const safetyNote =
-  "Practice software, not medical care. Stop if you feel eye strain, dizziness, a headache, nausea, or any discomfort.";
-
-export const medicalDisclaimer =
-  "FoveaFlow is practice software, not medical advice, diagnosis, treatment, vision therapy, or a medical device.";
-
-export const homeCopy = {
-  heading: "Free online eye trainer",
-  hero: "Train visual tracking, quick refocus, peripheral awareness, and focus under distraction in your browser.",
-} as const;
-
-export const guideMetadata = {
-  description:
-    "Pick a FoveaFlow drill for visual tracking, quick refocus, peripheral awareness, FPS warmups, or focus under distraction.",
-  lastModified: "2026-09-12",
-  title: "FoveaFlow Guide - Eye Trainer Drills & Visual Tracking Settings",
-} as const;
-
-export const audiences = [
-  {
-    body: "Warm up before FPS games with tracking, refocus, and peripheral awareness drills.",
-    title: "Gamers",
-  },
-  {
-    body: "Reset your focus between code, terminals, dashboards, and multi-monitor work.",
-    title: "IT professionals",
-  },
-  {
-    body: "Take a quick active eye break after reading, meetings, or hours of tabs.",
-    title: "People on screens all day",
-  },
-] as const;
-
-export const referenceLinks = [
-  {
-    label: "Visual guidance of smooth pursuit eye movements",
-    url: "https://pubmed.ncbi.nlm.nih.gov/20510853/",
-  },
-  {
-    label: "Spatial allocation of attention during smooth pursuit",
-    url: "https://pubmed.ncbi.nlm.nih.gov/19533852/",
-  },
-  {
-    label: "Saccadic reaction time factors",
-    url: "https://pubmed.ncbi.nlm.nih.gov/33324183/",
-  },
-  {
-    label: "Role of peripheral vision in saccade planning",
-    url: "https://pubmed.ncbi.nlm.nih.gov/19146326/",
-  },
-  {
-    label: "Visual learning in multiple-object tracking",
-    url: "https://pubmed.ncbi.nlm.nih.gov/18493599/",
-  },
-  {
-    label: "Lilac chaser illusion",
-    url: "https://en.wikipedia.org/wiki/Lilac_chaser",
-  },
-  {
-    label: "FPS Eye Training Warmup (HIGH FPS)",
-    url: "https://www.youtube.com/watch?v=WAPKAZhOFM4",
-  },
-] as const;
-
-export const legalPageLinks = {
-  privacy: { label: "Privacy", path: "/privacy/" },
-  terms: { label: "Terms", path: "/terms/" },
-} as const;
+import { drillSummaries, mainRouteRefs, patternRouteRefs } from "./route-paths";
+import type { DrillRouteRef } from "./route-paths";
 
 interface DrillGuideSpec {
   readonly drillId: DrillId;
@@ -110,10 +21,10 @@ const drillGuideCatalog = {
     steps: [
       "Keep your eyes on the cross in the middle.",
       "Don't follow the ring or the moving gap.",
-      "Notice the gap moving around the ring in your peripheral vision. Hold steady and the dots fade, leaving a moving green afterimage.",
+      "Notice the gap moving around the ring in your peripheral vision. Hold steady and the dots fade, leaving a moving afterimage (green with the default magenta dots).",
     ],
-    summary: "Keep your gaze on the center cross to train peripheral vision.",
-    title: "Lilac Chaser",
+    summary: drillSummaries.lilacChaser,
+    title: mainRouteRefs.lilacChaser.label,
   },
   mot: {
     benefits:
@@ -124,8 +35,8 @@ const drillGuideCatalog = {
       "Follow it without letting dimmer targets pull your eyes away.",
       "Start with fewer distractors and add more once you can hold the target cleanly.",
     ],
-    summary: "Track the brightest target through moving distractions.",
-    title: "Multiple Distractions",
+    summary: drillSummaries.mot,
+    title: mainRouteRefs.mot.label,
   },
   pursuit: {
     benefits:
@@ -136,8 +47,8 @@ const drillGuideCatalog = {
       "Follow the target smoothly instead of jumping ahead of it.",
       "Start with a predictable path to find your rhythm. Switch to Random or Hard turns for a harder challenge.",
     ],
-    summary: "Follow one moving target smoothly.",
-    title: "Smooth Pursuit",
+    summary: drillSummaries.pursuit,
+    title: mainRouteRefs.pursuit.label,
   },
   reactionTime: {
     benefits:
@@ -148,8 +59,8 @@ const drillGuideCatalog = {
       "When it jumps, lock onto the new spot before it moves again.",
       "Start slow for clean refocusing, then raise the speed for sharper reactions.",
     ],
-    summary: "Snap your eyes to each new target.",
-    title: "Reaction Jumps",
+    summary: drillSummaries.reactionTime,
+    title: mainRouteRefs.reactionTime.label,
   },
 } as const satisfies Record<DrillId, DrillGuideSpec>;
 
@@ -170,7 +81,6 @@ export interface DrillRoute {
   readonly drillId: DrillId;
   readonly patternId?: PatternId;
   readonly label: string;
-  readonly heading: string;
   readonly title: string;
   readonly description: string;
   readonly indexable: boolean;
@@ -184,15 +94,11 @@ export interface DrillRoute {
   };
 }
 
-const LAST_MODIFIED = "2026-07-10";
+const LAST_MODIFIED = "2026-12-27";
 
-const toTitleCase = (value: string) =>
-  value
-    .split(" ")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
+type PatternRouteId = Exclude<PursuitPatternId, "directionChange">;
 
-const patternSummaries: Record<PursuitPatternId, string> = {
+const patternSummaries: Record<PatternRouteId, string> = {
   bounce:
     "Reverses at the edges for sharper direction changes than Circle or Wave.",
   circle:
@@ -200,11 +106,9 @@ const patternSummaries: Record<PursuitPatternId, string> = {
   clover: "Looping petals with tighter curves and more variety than Circle.",
   cornerTour: "Moves between all four corners of the screen.",
   diagonal:
-    "Long corner-to-corner passes that stretch your tracking across the full screen.",
+    "Long angled passes that bounce off the edges across the full screen.",
   diamondLoop:
     "A repeating loop with crisp corners and sharper turns than Circle.",
-  directionChange:
-    "Abrupt direction changes make this one of the hardest Smooth Pursuit paths.",
   downLeftSweep: "A straight diagonal sweep from top-right to bottom-left.",
   downRightSweep: "A straight diagonal sweep from top-left to bottom-right.",
   ellipse: "Same steady rhythm as Circle, stretched to fit the full screen.",
@@ -224,87 +128,82 @@ const patternSummaries: Record<PursuitPatternId, string> = {
     "Sharp, back-and-forth turns that demand quicker eye adjustments than Wave or Diagonal.",
 };
 
-const patternFaq = [
+const reversiblePatternFaq = [
   {
     answer:
       "Slow it down, make the target bigger, and turn on the trail until it feels comfortable.",
-    question: "How do I make this pattern easier?",
+    question: "How do I make this path easier?",
   },
 ] as const;
 
-export const patternDrillRoutes = pursuitPatterns.map(
-  ({ id, name }): DrillRoute & { readonly patternId: PursuitPatternId } => {
-    const slug = name.toLowerCase().replaceAll(" ", "-");
-    const titled = toTitleCase(name);
+const nonReversiblePatternFaq = [
+  {
+    answer:
+      "Slow it down and make the target bigger until it feels comfortable.",
+    question: "How do I make this path easier?",
+  },
+] as const;
+
+const patternDrillRoutes = patternRouteRefs.map(
+  (ref): DrillRoute & { readonly patternId: PatternRouteId } => {
+    const supportsTrail = isReversible(ref.patternId);
 
     return {
       copy: {
-        faq: patternFaq,
-        heading: `${titled} Smooth Pursuit drill`,
-        hero: patternSummaries[id],
+        faq: supportsTrail ? reversiblePatternFaq : nonReversiblePatternFaq,
+        heading: ref.heading,
+        hero: patternSummaries[ref.patternId],
       },
-      description: `Practice the ${name} Smooth Pursuit path in your browser. Adjust speed, target size, color, and trail.`,
+      description: supportsTrail
+        ? `Practice the ${ref.label} Smooth Pursuit path in your browser. Adjust speed, target size, color, and trail.`
+        : `Practice the ${ref.label} Smooth Pursuit path in your browser. Adjust speed, target size, and color.`,
       drillId: "pursuit",
-      heading: `${titled} Smooth Pursuit eye training`,
       indexable: false,
-      label: name,
+      label: ref.label,
       lastModified: LAST_MODIFIED,
-      path: `/${slug}/`,
-      patternId: id,
-      slug,
-      title: `${siteMetadata.name} - ${titled} Smooth Pursuit Drill`,
+      path: ref.path,
+      patternId: ref.patternId,
+      slug: ref.slug,
+      title: ref.title,
     };
   }
 );
 
-interface MainRouteSpec {
-  readonly slug: string;
-  readonly drillId: DrillId;
-  readonly label: string;
-  readonly heading: string;
-  readonly forWhat: string;
-  readonly copyHeading: string;
-  readonly hero: string;
-  readonly faq: readonly {
-    readonly question: string;
-    readonly answer: string;
-  }[];
-  readonly patternId?: PatternId;
-}
-
-const createMainRoute = (spec: MainRouteSpec): DrillRoute => {
+const createMainRoute = (
+  ref: DrillRouteRef,
+  spec: {
+    readonly forWhat: string;
+    readonly hero: string;
+    readonly faq: readonly {
+      readonly question: string;
+      readonly answer: string;
+    }[];
+  }
+): DrillRoute => {
   const base: DrillRoute = {
-    copy: { faq: spec.faq, heading: spec.copyHeading, hero: spec.hero },
-    description: `Free browser ${spec.label} drill for ${spec.forWhat}. No account or install.`,
-    drillId: spec.drillId,
-    heading: spec.heading,
+    copy: { faq: spec.faq, heading: ref.heading, hero: spec.hero },
+    description: `Free browser ${ref.label} drill for ${spec.forWhat}. No account or install.`,
+    drillId: ref.drillId,
     indexable: true,
-    label: spec.label,
+    label: ref.label,
     lastModified: LAST_MODIFIED,
-    path: `/${spec.slug}/`,
-    slug: spec.slug,
-    title: `${siteMetadata.name} - Free Online ${spec.label} Eye Trainer`,
+    path: ref.path,
+    slug: ref.slug,
+    title: ref.title,
   };
 
-  return spec.patternId === undefined
+  return ref.patternId === undefined
     ? base
-    : { ...base, patternId: spec.patternId };
+    : { ...base, patternId: ref.patternId };
 };
 
 const mainDrillRoutes = {
-  lilacChaser: createMainRoute({
-    copyHeading: "Lilac Chaser: fixation and peripheral awareness",
-    drillId: "lilacChaser",
+  lilacChaser: createMainRoute(mainRouteRefs.lilacChaser, {
     faq: [],
     forWhat: "steady fixation and peripheral awareness",
-    heading: "Lilac Chaser fixation and peripheral awareness",
     hero: "Hold your gaze at the center and notice movement around it.",
-    label: "Lilac Chaser",
-    slug: "lilac-chaser",
   }),
-  mot: createMainRoute({
-    copyHeading: "Multiple Distractions: focus through clutter",
-    drillId: "mot",
+  mot: createMainRoute(mainRouteRefs.mot, {
     faq: [
       {
         answer:
@@ -318,14 +217,9 @@ const mainDrillRoutes = {
       },
     ],
     forWhat: "selective attention and tracking through clutter",
-    heading: "Distractor tracking eye training",
     hero: "Hold the right target when the screen gets busy.",
-    label: "Multiple Distractions",
-    slug: "multiple-distractions",
   }),
-  pursuit: createMainRoute({
-    copyHeading: "Smooth Pursuit: steady visual tracking",
-    drillId: "pursuit",
+  pursuit: createMainRoute(mainRouteRefs.pursuit, {
     faq: [
       {
         answer: "Use it when you want steady tracking with no distractions.",
@@ -337,15 +231,9 @@ const mainDrillRoutes = {
       },
     ],
     forWhat: "steady visual tracking",
-    heading: "Smooth Pursuit eye training",
     hero: "Follow one moving target smoothly.",
-    label: "Smooth Pursuit",
-    patternId: "directionChange",
-    slug: "smooth-pursuit",
   }),
-  reactionTime: createMainRoute({
-    copyHeading: "Reaction Jumps: quick refocus",
-    drillId: "reactionTime",
+  reactionTime: createMainRoute(mainRouteRefs.reactionTime, {
     faq: [
       {
         answer:
@@ -359,10 +247,7 @@ const mainDrillRoutes = {
       },
     ],
     forWhat: "quick refocus and fast target acquisition",
-    heading: "Reaction Jumps eye training",
     hero: "Snap your eyes to each new target.",
-    label: "Reaction Jumps",
-    slug: "reaction-jumps",
   }),
 } as const satisfies Record<DrillId, DrillRoute>;
 
@@ -382,29 +267,5 @@ const drillRouteBySlug = new Map<string, DrillRoute>(
   drillRoutes.map((route) => [route.slug, route])
 );
 
-const pursuitRouteByPattern = new Map<PatternId, DrillRoute>([
-  ...patternDrillRoutes.map((route): readonly [PatternId, DrillRoute] => [
-    route.patternId,
-    route,
-  ]),
-  [
-    mainDrillRoutes.pursuit.patternId ?? "directionChange",
-    mainDrillRoutes.pursuit,
-  ],
-]);
-
 export const findDrillRoute = (slug: string | undefined) =>
   slug === undefined ? null : (drillRouteBySlug.get(slug) ?? null);
-
-export const slugFromPath = (path: string) =>
-  path.split(/[?#]/u)[0]?.split("/").find(Boolean) ?? "";
-
-export const routeForDrill = (
-  drillId: DrillId,
-  patternId: PatternId
-): DrillRoute =>
-  drillId === "pursuit"
-    ? (pursuitRouteByPattern.get(patternId) ?? mainDrillRoutes.pursuit)
-    : mainDrillRoutes[drillId];
-
-export const mainRouteForDrill = (drillId: DrillId) => mainDrillRoutes[drillId];

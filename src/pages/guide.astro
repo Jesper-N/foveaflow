@@ -1,6 +1,6 @@
 ---
 import GuidePage from "$lib/components/site/guide-page.svelte";
-import { guideMetadata } from "$lib/content/content";
+import { guideMetadata } from "$lib/content/site-meta";
 import { getSiteOrigin, guideStructuredData } from "$lib/seo/head";
 
 import BaseLayout from "../layouts/base-layout.astro";
@@ -10,7 +10,7 @@ import BaseLayout from "../layouts/base-layout.astro";
   title={guideMetadata.title}
   description={guideMetadata.description}
   canonicalPath="/guide/"
-  ogType="article"
+  ogType="website"
   structuredData={guideStructuredData(getSiteOrigin(Astro.site))}
 >
   <GuidePage client:load />

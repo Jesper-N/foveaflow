@@ -1,7 +1,6 @@
 import type { Attachment } from "svelte/attachments";
+import { prefersReducedMotion } from "svelte/motion";
 import type { TransitionConfig } from "svelte/transition";
-
-import { prefersReducedMotion } from "./browser";
 
 interface FollowOptions {
   readonly item: string;
@@ -17,175 +16,211 @@ const directionFor = (axis: "x" | "y", forward: boolean) => {
   return forward ? "right" : "left";
 };
 
+const shouldSnap = (
+  axis: "x" | "y",
+  dist: number,
+  h: number,
+  crossMoved: boolean
+) =>
+  (axis === "y" && dist > h * 1.5) || (axis === "x" && crossMoved && dist <= 1);
+
 const attachIndicator = (
-  container: HTMLElement,
+  box: HTMLElement,
   marker: HTMLElement,
   { item, axis, watch }: FollowOptions
 ) => {
-  let previousStart: number | null = null;
+  let prevStart: number | null = null;
+  let prevCross: number | null = null;
+  let ready = false;
 
   const place = () => {
-    const target = container.querySelector<HTMLElement>(item);
+    const el = box.querySelector<HTMLElement>(item);
 
-    if (!target) {
+    if (!el) {
       marker.style.setProperty("opacity", "0");
-      previousStart = null;
+      prevStart = null;
+      prevCross = null;
 
       return;
     }
 
-    const {
-      offsetLeft: left,
-      offsetTop: top,
-      offsetWidth: width,
-      offsetHeight: height,
-    } = target;
-
-    const { clientWidth, clientHeight } = container;
-    const start = axis === "x" ? left : top;
-    const distance = Math.abs(start - (previousStart ?? start));
-
-    const trailMs = Math.round(
-      Math.min(790, Math.max(420, 300 + distance * 1.6))
-    );
+    const { offsetLeft: l, offsetTop: t, offsetWidth: w, offsetHeight: h } = el;
+    const start = axis === "x" ? l : t;
+    const cross = axis === "x" ? t : l;
+    const dist = Math.abs(start - (prevStart ?? start));
+    const crossMoved = prevCross !== null && Math.abs(cross - prevCross) > 1;
 
     marker.toggleAttribute(
       "data-snap",
-      previousStart === null || (axis === "y" && distance > height * 1.5)
+      prevStart === null || shouldSnap(axis, dist, h, crossMoved)
     );
-    container.style.setProperty("--trail", `${trailMs}ms`);
-    container.dataset["direction"] = directionFor(
+    box.style.setProperty(
+      "--trail",
+      `${Math.round(Math.min(790, Math.max(420, 300 + dist * 1.6)))}ms`
+    );
+    box.dataset["direction"] = directionFor(
       axis,
-      start >= (previousStart ?? start)
+      start >= (prevStart ?? start)
     );
-    marker.style.setProperty("left", `${left}px`);
-    marker.style.setProperty("right", `${clientWidth - left - width}px`);
-    marker.style.setProperty("top", `${top}px`);
-    marker.style.setProperty("bottom", `${clientHeight - top - height}px`);
+    marker.style.setProperty("left", `${l}px`);
+    marker.style.setProperty("right", `${box.clientWidth - l - w}px`);
+    marker.style.setProperty("top", `${t}px`);
+    marker.style.setProperty("bottom", `${box.clientHeight - t - h}px`);
     marker.style.setProperty("opacity", "1");
-    previousStart = start;
+    prevStart = start;
+    prevCross = cross;
   };
 
-  const mutationObserver = new MutationObserver(place);
+  const mo = new MutationObserver(place);
 
-  const resizeObserver = new ResizeObserver(() => {
-    previousStart = null;
+  const ro = new ResizeObserver(() => {
+    if (!ready) {
+      ready = true;
+
+      return;
+    }
+
+    prevStart = null;
+    prevCross = null;
     place();
   });
 
-  mutationObserver.observe(container, {
+  mo.observe(box, {
     attributeFilter: [watch],
     attributes: true,
     subtree: true,
   });
-  resizeObserver.observe(container);
+  ro.observe(box);
   place();
 
   return () => {
-    mutationObserver.disconnect();
-    resizeObserver.disconnect();
+    mo.disconnect();
+    ro.disconnect();
   };
 };
 
 export const followIndicator =
   (options: FollowOptions): Attachment<HTMLElement> =>
-  (container) => {
-    const marker = container.querySelector<HTMLElement>("[data-indicator]");
+  (box) => {
+    const marker = box.querySelector<HTMLElement>("[data-indicator]");
 
-    return marker ? attachIndicator(container, marker, options) : undefined;
+    return marker ? attachIndicator(box, marker, options) : undefined;
   };
 
-const RESIZE_DURATION_MS = 360;
-const RESIZE_EASING = "cubic-bezier(0.32, 0.72, 0, 1)";
+const axisPx = (el: HTMLElement, axis: "height" | "width") =>
+  axis === "height" ? el.offsetHeight : el.offsetWidth;
 
-const measureAxis = (element: HTMLElement, axis: "height" | "width") =>
-  axis === "height"
-    ? element.getBoundingClientRect().height
-    : element.getBoundingClientRect().width;
-
-const entrySizeForAxis = (
+const entryPx = (
   entry: ResizeObserverEntry | undefined,
-  fallbackElement: HTMLElement,
+  fallback: HTMLElement,
   axis: "height" | "width"
 ) => {
   const box = entry?.borderBoxSize[0];
 
-  if (box) {
-    return axis === "height" ? box.blockSize : box.inlineSize;
+  if (!box) {
+    return axisPx(fallback, axis);
   }
 
-  return measureAxis(fallbackElement, axis);
+  return axis === "height" ? box.blockSize : box.inlineSize;
 };
 
-const attachSmoothResize = (
+const attachResize = (
   outer: HTMLElement,
   inner: HTMLElement,
   axis: "height" | "width"
 ) => {
-  let previousSize: number | null = null;
-  let animation: Animation | undefined;
+  let prev: number | null = null;
+  let anim: Animation | undefined;
 
-  const observer = new ResizeObserver(([entry]) => {
-    const nextSize = entrySizeForAxis(entry, inner, axis);
+  const ro = new ResizeObserver(([entry]) => {
+    const next = entryPx(entry, inner, axis);
 
     if (
-      previousSize !== null &&
-      Math.abs(previousSize - nextSize) > 0.5 &&
-      !prefersReducedMotion()
+      prev !== null &&
+      Math.abs(prev - next) > 0.5 &&
+      !prefersReducedMotion.current
     ) {
-      const fromSize =
-        animation === undefined ? previousSize : measureAxis(outer, axis);
+      const from = anim ? axisPx(outer, axis) : prev;
+      anim?.cancel();
 
-      animation?.cancel();
-
-      const nextAnimation = outer.animate(
-        [{ [axis]: `${fromSize}px` }, { [axis]: `${nextSize}px` }],
-        { duration: RESIZE_DURATION_MS, easing: RESIZE_EASING }
+      const nextAnim = outer.animate(
+        [{ [axis]: `${from}px` }, { [axis]: `${next}px` }],
+        { duration: 360, easing: "cubic-bezier(0.32, 0.72, 0, 1)" }
       );
 
-      nextAnimation.addEventListener(
+      nextAnim.addEventListener(
         "finish",
         () => {
-          if (animation === nextAnimation) {
-            animation = undefined;
+          if (anim === nextAnim) {
+            anim = undefined;
           }
         },
         { once: true }
       );
-      animation = nextAnimation;
+      anim = nextAnim;
     }
 
-    previousSize = nextSize;
+    prev = next;
   });
 
-  observer.observe(inner);
+  ro.observe(inner);
 
   return () => {
-    observer.disconnect();
-    animation?.cancel();
+    ro.disconnect();
+    anim?.cancel();
   };
 };
 
 export const smoothResize =
   (axis: "height" | "width" = "height"): Attachment<HTMLElement> =>
-  (outer) => {
-    const inner = outer.firstElementChild;
-
-    return inner instanceof HTMLElement
-      ? attachSmoothResize(outer, inner, axis)
+  (outer) =>
+    outer.firstElementChild instanceof HTMLElement
+      ? attachResize(outer, outer.firstElementChild, axis)
       : undefined;
-  };
 
 export const leaveInPlace = (
   row: HTMLElement,
   { delay = 0 }: { delay?: number } = {}
-): TransitionConfig => {
-  const { offsetLeft, offsetTop, offsetWidth } = row;
+): TransitionConfig =>
+  prefersReducedMotion.current
+    ? { delay: 0, duration: 0 }
+    : {
+        css: (p) =>
+          `position: absolute; left: ${row.offsetLeft}px; top: ${row.offsetTop}px; width: ${row.offsetWidth}px; pointer-events: none; opacity: ${p}`,
+        delay,
+        duration: 140,
+      };
 
-  return {
-    css: (progress) =>
-      `position: absolute; left: ${offsetLeft}px; top: ${offsetTop}px; width: ${offsetWidth}px; opacity: ${progress}`,
-    delay,
-    duration: 140,
+export const keyboardScrollable =
+  (labelledBy: string): Attachment<HTMLElement> =>
+  (node) => {
+    const sync = () => {
+      const { overflowY } = getComputedStyle(node);
+
+      if (
+        (overflowY === "auto" || overflowY === "scroll") &&
+        node.scrollHeight > node.clientHeight + 1
+      ) {
+        node.tabIndex = 0;
+        node.setAttribute("role", "region");
+        node.setAttribute("aria-labelledby", labelledBy);
+      } else {
+        node.removeAttribute("tabindex");
+        node.removeAttribute("role");
+        node.removeAttribute("aria-labelledby");
+      }
+    };
+
+    const ro = new ResizeObserver(sync);
+    ro.observe(node);
+
+    for (const child of node.children) {
+      ro.observe(child);
+    }
+
+    sync();
+
+    return () => {
+      ro.disconnect();
+    };
   };
-};

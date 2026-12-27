@@ -1,22 +1,27 @@
 import { expect, test } from "bun:test";
 
+import { drillRoutes, findDrillRoute } from "../../src/lib/content/content";
+import { articles, contentPages } from "../../src/lib/content/pages";
 import {
-  drillRoutes,
-  findDrillRoute,
-  routeForDrill,
+  findRouteRef,
+  mainRouteRefs,
+  patternRouteRefs,
+  routeRefForDrill,
   slugFromPath,
-} from "../../src/lib/content/content";
-import { contentPages } from "../../src/lib/content/pages";
+} from "../../src/lib/content/route-paths";
 import {
+  footerDrillLinks,
+  footerGuideLinks,
+} from "../../src/lib/content/site-meta";
+import {
+  createDefaultSettings,
   drills,
   getDrill,
   pursuitPatterns,
-  createDefaultSettings,
   withRoute,
 } from "../../src/lib/trainer/settings/settings";
 
-// Choosing a drill or path in the menus moves to its page.
-test("every drill and Smooth Pursuit path has its own page", () => {
+test("all drill routes, slugs, footer links, and home defaults stay in sync", () => {
   const choices = [
     ...drills
       .filter(({ id }) => id !== "pursuit")
@@ -28,34 +33,50 @@ test("every drill and Smooth Pursuit path has its own page", () => {
   ];
 
   for (const { drillId, patternId } of choices) {
-    const route = routeForDrill(drillId, patternId);
-    expect(route?.drillId).toBe(drillId);
-    expect(withRoute(createDefaultSettings(), route)).toMatchObject({
+    const ref = routeRefForDrill(drillId, patternId);
+    const route = findDrillRoute(ref.slug);
+    expect(route?.path).toBe(ref.path);
+    expect(route?.copy.heading).toBe(ref.heading);
+    expect(withRoute(createDefaultSettings(), ref)).toMatchObject({
       drillId,
       patternId,
     });
   }
-});
 
-test("page slugs are unique across all routes and drills resolve from their URL", () => {
-  const allSlugs = [
-    ...drillRoutes.map(({ slug }) => slug),
-    ...contentPages.map(({ slug }) => slug),
+  expect(findDrillRoute("hard-turns")).toBeNull();
+  expect(findRouteRef("hard-turns")).toBeNull();
+  expect(patternRouteRefs).toHaveLength(pursuitPatterns.length - 1);
+
+  const slugs = [
+    ...drillRoutes.map((r) => r.slug),
+    ...contentPages.map((p) => p.slug),
   ];
 
-  expect(new Set(allSlugs).size).toBe(allSlugs.length);
+  expect(new Set(slugs).size).toBe(slugs.length);
 
-  for (const route of drillRoutes) {
-    expect(route.path).toBe(`/${route.slug}/`);
-    expect(findDrillRoute(slugFromPath(`${route.path}?ref=test`))).toBe(route);
-    expect(findDrillRoute(slugFromPath(`/${route.slug}#section`))).toBe(route);
+  for (const r of drillRoutes) {
+    expect(r.path).toBe(`/${r.slug}/`);
+    expect(findDrillRoute(slugFromPath(`${r.path}?ref=1`))).toBe(r);
+    expect(findDrillRoute(slugFromPath(`/${r.slug}#top`))).toBe(r);
   }
-});
 
-test("the home page opens the default drill", () => {
-  const settings = createDefaultSettings(getDrill("lilacChaser"));
+  for (const link of footerDrillLinks) {
+    expect(link.href).toBe(mainRouteRefs[link.id].path);
+    expect(link.label).toBe(mainRouteRefs[link.id].label);
+  }
+
+  const byPath = new Map(articles.map((a) => [a.path, a.heading]));
+
+  for (const link of footerGuideLinks) {
+    if (link.href !== "/guide/") {
+      expect(byPath.get(link.href)).toBe(link.label);
+    }
+  }
+
   expect(findDrillRoute(slugFromPath("/"))).toBeNull();
-  expect(withRoute(settings, null)).toMatchObject({
+  expect(
+    withRoute(createDefaultSettings(getDrill("lilacChaser")), null)
+  ).toMatchObject({
     drillId: "pursuit",
     patternId: "directionChange",
   });

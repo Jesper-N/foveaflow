@@ -3,10 +3,11 @@
   import type { PursuitPatternId } from "$lib/trainer/settings/settings";
   import type { SVGAttributes } from "svelte/elements";
 
-  let {
-    patternId,
-    ...rest
-  }: SVGAttributes<SVGSVGElement> & { patternId: PursuitPatternId } = $props();
+  interface Props extends SVGAttributes<SVGSVGElement> {
+    patternId: PursuitPatternId;
+  }
+
+  let { patternId, ...rest }: Props = $props();
 </script>
 
 <svg

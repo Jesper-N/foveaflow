@@ -11,24 +11,51 @@ export type ShortcutAction =
   | "openGuide";
 
 export const trainerShortcuts = [
-  { action: "togglePause", keys: "space" },
-  { action: "growTarget", keys: "arrowup", repeat: true },
-  { action: "shrinkTarget", keys: "arrowdown", repeat: true },
-  { action: "slowDown", keys: "arrowleft", repeat: true },
-  { action: "speedUp", keys: "arrowright", repeat: true },
-  { action: "toggleTheme", keys: "d" },
-  { action: "openGuide", keys: "g" },
-  { action: "openDrillSelect", keys: "m" },
-  { action: "openPatternSelect", keys: "p" },
-  { action: "openControls", keys: "s" },
+  {
+    action: "togglePause",
+    description: "Pause or resume motion",
+    keys: "space",
+  },
+  {
+    action: "growTarget",
+    description: "Increase target size",
+    keys: "arrowup",
+    repeat: true,
+  },
+  {
+    action: "shrinkTarget",
+    description: "Decrease target size",
+    keys: "arrowdown",
+    repeat: true,
+  },
+  {
+    action: "slowDown",
+    description: "Decrease target speed",
+    keys: "arrowleft",
+    repeat: true,
+  },
+  {
+    action: "speedUp",
+    description: "Increase target speed",
+    keys: "arrowright",
+    repeat: true,
+  },
+  { action: "toggleTheme", description: "Switch theme", keys: "d" },
+  { action: "openGuide", description: "Open guide", keys: "g" },
+  { action: "openDrillSelect", description: "Select drill", keys: "m" },
+  { action: "openPatternSelect", description: "Select motion path", keys: "p" },
+  { action: "openControls", description: "Open controls", keys: "s" },
 ] as const satisfies readonly {
-  action: ShortcutAction;
-  keys: string;
-  repeat?: boolean;
+  readonly action: ShortcutAction;
+  readonly description: string;
+  readonly keys: string;
+  readonly repeat?: boolean;
 }[];
 
+export const isCharacterShortcut = (keys: string) => keys.length === 1;
+
 const keyCapturing =
-  "input:not([type='hidden']),select,textarea,[contenteditable=''],[contenteditable='true'],dialog[open],[role='combobox'],[role='dialog'],[role='listbox'],[role='option'],[role='slider'],[role='spinbutton'],[role='textbox']";
+  "input:not([type='hidden']),select,textarea,[contenteditable=''],[contenteditable='true'],dialog[open]:not([data-closed]),[role='alertdialog']:not([data-closed]),[role='combobox'],[role='dialog']:not([data-closed]),[role='listbox'],[role='menu'],[role='menuitem'],[role='option'],[role='slider'],[role='spinbutton'],[role='textbox']";
 
 const pressable =
   "a[href],button,[role='button'],[role='radio'],[role='switch'],[role='tab']";
@@ -38,10 +65,7 @@ export interface ClosestTarget {
 }
 
 export const isKeyCapturedBy = (target: ClosestTarget | null, keys: string) => {
-  if (
-    target === null ||
-    target.closest("[role='dialog'][data-closed]") !== null
-  ) {
+  if (target === null) {
     return false;
   }
 

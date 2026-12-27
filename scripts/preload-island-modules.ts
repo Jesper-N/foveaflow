@@ -1,118 +1,281 @@
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { access, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-import { Glob } from "bun";
+import type { AstroIntegration } from "astro";
 
-const DIST_DIR = "dist";
+import { languageOptions } from "../src/lib/i18n/locales";
 
-const ISLAND_URL_RE =
-  /\s(?:component|renderer)-url="(?<url>\/_astro\/[^"]+\.js)"/gu;
+const ISLAND_RE = /<astro-island\b(?:[^>"']|"[^"]*"|'[^']*')*>/gu;
+const URL_RE = /\s(?:component|renderer)-url="(?<url>\/_astro\/[^"]+\.js)"/gu;
+const PRELOAD_RE = /<link\b[^>]*\brel="modulepreload"[^>]*>/giu;
+const STYLE_RE = /<link\b[^>]*\brel="stylesheet"[^>]*>/giu;
+const FONT_RE = /<link\b[^>]*\bas="font"[^>]*>/iu;
+const SCRIPT_RE = /<script\b(?<attrs>[^>]*)>(?<body>[\s\S]*?)<\/script>/giu;
+const CSP_RE = /<meta\s+http-equiv="content-security-policy"[^>]*>/iu;
+const CHARSET_RE = /<meta\s+charset="utf-8"\s*\/?>/iu;
+const I18N_RE = /<meta\s+name="ff-i18n-chunks"\s+content="[^"]*"\s*\/?>/iu;
+const SCRIPT_SRC_RE = /(?<prefix>script-src-elem\s+)(?<sources>[^;"]+)/iu;
+const TOUCH_RE = /\/sheet-presentation(?:\.[cm]?js)?$/u;
+const TRAINER_SUFFIX = "/src/lib/components/trainer/trainer-app.svelte";
 
-const STATIC_IMPORT_RE =
-  /import\s*(?:[^"';]*from\s*)?"(?<spec>\.\/[^"]+)";?/guy;
-
-const touchChunkName = readdirSync(path.join(DIST_DIR, "_astro")).find((name) =>
-  /^sheet-presentation\.[\w-]+\.js$/u.test(name)
+const DICT_SUFFIXES = languageOptions.map(
+  ({ locale }): readonly [string, string] => [
+    `/src/lib/i18n/dictionaries/${locale.toLowerCase()}.json`,
+    locale,
+  ]
 );
 
-const touchImportToken =
-  touchChunkName === undefined ? null : `./${touchChunkName}`;
-
-interface ModuleInfo {
+interface ChunkMeta {
+  readonly fileName: string;
   readonly imports: readonly string[];
-  readonly referencesTouchChunk: boolean;
+  readonly dynamicImports: readonly string[];
+  readonly moduleIds: readonly string[];
 }
 
-const moduleCache = new Map<string, ModuleInfo>();
+const toUrl = (n: string) => (n.startsWith("/") ? n : `/${n}`);
 
-const readModuleInfo = (url: string): ModuleInfo => {
-  const cached = moduleCache.get(url);
+const preloadTag = (url: string, media = "") =>
+  `<link rel="modulepreload" href="${url}"${media}>`;
 
-  if (cached) {
-    return cached;
+const hoistCsp = (html: string, file: string) => {
+  const csp = CSP_RE.exec(html);
+
+  if (!csp) {
+    throw new Error(`Missing CSP <meta> in ${file}.`);
   }
 
-  const code = readFileSync(path.join(DIST_DIR, url), "utf-8");
+  const hashes = new Set<string>();
 
-  const body = code.startsWith("const __vite__mapDeps=")
-    ? code.slice(code.indexOf("\n") + 1)
-    : code;
+  for (const { groups } of html.matchAll(SCRIPT_RE)) {
+    const attrs = groups?.["attrs"] ?? "";
 
-  const imports = [...body.matchAll(STATIC_IMPORT_RE)].map(({ groups }) =>
-    path.posix.join(path.posix.dirname(url), groups?.["spec"] ?? "")
+    if (
+      !/\bsrc\s*=/iu.test(attrs) &&
+      !/\btype\s*=\s*["']application\/ld\+json["']/iu.test(attrs)
+    ) {
+      const sha = createHash("sha256")
+        .update(groups?.["body"] ?? "")
+        .digest("base64");
+
+      hashes.add(`'sha256-${sha}'`);
+    }
+  }
+
+  const pruned = csp[0].replace(
+    SCRIPT_SRC_RE,
+    (_full, prefix: string, sources: string) =>
+      `${prefix}${sources
+        .split(/\s+/u)
+        .filter((t) => !t.startsWith("'sha256-") || hashes.has(t))
+        .join(" ")}`
   );
 
-  const info: ModuleInfo = {
-    imports,
-    referencesTouchChunk:
-      touchImportToken !== null && code.includes(touchImportToken),
-  };
+  const rest = html.slice(0, csp.index) + html.slice(csp.index + csp[0].length);
+  const charset = CHARSET_RE.exec(rest);
 
-  moduleCache.set(url, info);
+  if (!charset) {
+    throw new Error(`Missing charset <meta> in ${file}.`);
+  }
 
-  return info;
+  const at = charset.index + charset[0].length;
+
+  return `${rest.slice(0, at)}${pruned}${rest.slice(at)}`;
 };
 
-const collectModules = (
-  urls: readonly string[],
-  seen = new Set<string>()
-): Set<string> => {
-  for (const url of urls) {
-    if (!seen.has(url)) {
+const rewriteHtml = (
+  html: string,
+  tags: string,
+  i18nTag: string,
+  file: string
+) => {
+  const base = hoistCsp(html.replaceAll(PRELOAD_RE, ""), file).replace(
+    I18N_RE,
+    () => i18nTag
+  );
+
+  const styles = [...base.matchAll(STYLE_RE)].map(([tag]) => tag).join("");
+  const stripped = base.replaceAll(STYLE_RE, "");
+  const payload = `${styles}${tags}`;
+
+  if (payload === "") {
+    return stripped;
+  }
+
+  const font = FONT_RE.exec(stripped);
+  const at = font ? font.index + font[0].length : stripped.indexOf("</head>");
+
+  return `${stripped.slice(0, at)}${payload}${stripped.slice(at)}`;
+};
+
+const walkGraph = (
+  imports: ReadonlyMap<string, readonly string[]>,
+  roots: readonly string[]
+) => {
+  const seen = new Set<string>();
+  const queue = [...roots];
+
+  while (queue.length > 0) {
+    const url = queue.shift();
+
+    if (url !== undefined && !seen.has(url)) {
       seen.add(url);
-      collectModules(readModuleInfo(url).imports, seen);
+      queue.push(...(imports.get(url) ?? []));
     }
   }
 
   return seen;
 };
 
-const touchModules =
-  touchChunkName === undefined
-    ? []
-    : [...collectModules([`/_astro/${touchChunkName}`])];
+const indexChunks = (chunks: readonly ChunkMeta[]) => {
+  const imports = new Map<string, readonly string[]>();
+  const dynamicImports = new Map<string, readonly string[]>();
+  const i18nChunks: Record<string, string> = {};
+  let touchUrl = "";
+  let trainerUrl = "";
 
-const preloadTag = (url: string, media = "") =>
-  `<link rel="modulepreload" href="${url}"${media}>`;
+  for (const c of chunks) {
+    const url = toUrl(c.fileName);
+    imports.set(url, c.imports.map(toUrl));
+    dynamicImports.set(url, c.dynamicImports.map(toUrl));
 
-let updatedPages = 0;
+    for (const raw of c.moduleIds) {
+      const id = raw.replaceAll("\\", "/").split("?")[0] ?? raw;
+      const dict = DICT_SUFFIXES.find(([s]) => id.endsWith(s));
 
-for (const relativePath of new Glob("**/*.html").scanSync(DIST_DIR)) {
-  const filePath = path.join(DIST_DIR, relativePath);
-  const html = readFileSync(filePath, "utf-8");
+      if (dict) {
+        i18nChunks[dict[1]] = url;
+      }
 
-  const rootUrls = [...html.matchAll(ISLAND_URL_RE)].map(
-    ({ groups }) => groups?.["url"] ?? ""
-  );
+      if (TOUCH_RE.test(id)) {
+        touchUrl = url;
+      }
 
-  if (rootUrls.length === 0) {
-    continue;
+      if (id.endsWith(TRAINER_SUFFIX)) {
+        trainerUrl = url;
+      }
+    }
   }
 
-  const startupModules = collectModules(rootUrls);
+  return { dynamicImports, i18nChunks, imports, touchUrl, trainerUrl };
+};
 
-  const needsTouchChunk =
-    touchChunkName !== undefined &&
-    [...startupModules].some((url) => readModuleInfo(url).referencesTouchChunk);
+const finalizeDist = async (distDir: string, chunks: readonly ChunkMeta[]) => {
+  const idx = indexChunks(chunks);
+  const i18nTag = `<meta name="ff-i18n-chunks" content="${JSON.stringify(idx.i18nChunks).replaceAll('"', "&quot;")}">`;
 
-  const touchTags = needsTouchChunk
-    ? touchModules.flatMap((url) =>
-        startupModules.has(url)
-          ? []
-          : [preloadTag(url, ' media="(pointer: coarse)"')]
-      )
-    : [];
+  const astroFiles = await readdir(path.join(distDir, "_astro"));
+  const emitted = new Set(astroFiles.map((n) => `/_astro/${n}`));
 
-  const tags = [
-    ...[...startupModules].map((url) => preloadTag(url)),
-    ...touchTags,
-  ].join("");
+  const touchDeps = [...walkGraph(idx.imports, [idx.touchUrl])].toSorted();
+  const entries = await readdir(distDir, { recursive: true });
+  let updated = 0;
 
-  writeFileSync(
-    filePath,
-    html.replace("</head>", () => `${tags}</head>`)
+  await Promise.all(
+    entries
+      .filter((e) => e.endsWith(".html"))
+      .map(async (rel) => {
+        const filePath = path.join(distDir, rel);
+        const html = await readFile(filePath, "utf-8");
+
+        const roots = [...html.matchAll(ISLAND_RE)]
+          .filter(([t]) => /\bclient="load"/u.test(t))
+          .flatMap(([t]) =>
+            [...t.matchAll(URL_RE)].flatMap(({ groups }) =>
+              groups?.["url"] === undefined ? [] : [groups["url"]]
+            )
+          );
+
+        if (roots.length === 0) {
+          await writeFile(
+            filePath,
+            rewriteHtml(
+              html,
+              "",
+              '<meta name="ff-i18n-chunks" content="none">',
+              rel
+            )
+          );
+
+          return;
+        }
+
+        const startup = walkGraph(idx.imports, roots);
+
+        const needsTouch =
+          startup.has(idx.trainerUrl) &&
+          [...startup].some((u) =>
+            (idx.dynamicImports.get(u) ?? []).includes(idx.touchUrl)
+          );
+
+        const tags = [
+          ...[...startup]
+            .filter((u) => emitted.has(u))
+            .toSorted()
+            .map((u) => preloadTag(u)),
+          ...(needsTouch
+            ? touchDeps.flatMap((u) =>
+                startup.has(u) || !emitted.has(u)
+                  ? []
+                  : [preloadTag(u, ' media="(pointer: coarse)"')]
+              )
+            : []),
+        ].join("");
+
+        await writeFile(filePath, rewriteHtml(html, tags, i18nTag, rel));
+        updated += 1;
+      })
   );
-  updatedPages += 1;
-}
 
-process.stdout.write(`Added module preloads to ${updatedPages} page(s).\n`);
+  await access(path.join(distDir, "_headers"));
+
+  return updated;
+};
+
+export const createPreloadAndCspIntegration = (): AstroIntegration => {
+  const chunks: ChunkMeta[] = [];
+
+  return {
+    hooks: {
+      "astro:build:done": async ({ dir, logger }) => {
+        const count = await finalizeDist(fileURLToPath(dir), chunks);
+        logger.info(
+          `Added module preloads and hoisted CSP on ${count} page(s).`
+        );
+      },
+      "astro:build:start": () => {
+        chunks.length = 0;
+      },
+      "astro:config:setup": ({ updateConfig }) => {
+        updateConfig({
+          vite: {
+            plugins: [
+              {
+                apply: "build",
+                enforce: "post",
+                generateBundle(_opts, bundle) {
+                  for (const out of Object.values(bundle)) {
+                    if (
+                      out.type === "chunk" &&
+                      out.fileName.startsWith("_astro/")
+                    ) {
+                      chunks.push({
+                        dynamicImports: out.dynamicImports,
+                        fileName: out.fileName,
+                        imports: out.imports,
+                        moduleIds: out.moduleIds,
+                      });
+                    }
+                  }
+                },
+                name: "foveaflow-chunk-metadata",
+              },
+            ],
+          },
+        });
+      },
+    },
+    name: "foveaflow-preload-and-csp",
+  };
+};

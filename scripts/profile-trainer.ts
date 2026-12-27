@@ -2,9 +2,16 @@ import { setTimeout as delay } from "node:timers/promises";
 
 import { chromium } from "@playwright/test";
 
-const [baseUrl = "http://127.0.0.1:8787", route = "/smooth-pursuit/"] =
+const [baseUrl = "http://127.0.0.1:8787", route = "/smooth-pursuit/", rawMs] =
   process.argv.slice(2);
 
+const durationMs = rawMs === undefined ? 2000 : Number(rawMs);
+
+if (!Number.isFinite(durationMs) || durationMs <= 0) {
+  throw new Error(`Invalid duration "${rawMs}".`);
+}
+
+const targetUrl = new URL(route, baseUrl).href;
 const browser = await chromium.launch();
 
 try {
@@ -16,14 +23,18 @@ try {
 
   const page = await ctx.newPage();
   await page.coverage.startJSCoverage();
-  await page.goto(new URL(route, baseUrl).href);
+  const res = await page.goto(targetUrl);
+
+  if (res?.ok() !== true) {
+    throw new Error(`Failed to load ${targetUrl}.`);
+  }
+
   await page
     .getByRole("button", { exact: true, name: "Pause motion" })
     .waitFor();
+  const cov = await page.coverage.stopJSCoverage();
 
-  const coverage = await page.coverage.stopJSCoverage();
-
-  const scripts = coverage.flatMap(({ url, source }) =>
+  const scripts = cov.flatMap(({ url, source }) =>
     url.includes("/_astro/")
       ? [
           {
@@ -34,12 +45,13 @@ try {
       : []
   );
 
+  await delay(1500);
   const cdp = await ctx.newCDPSession(page);
   await cdp.send("Performance.enable");
   await cdp.send("Profiler.enable");
   await cdp.send("Profiler.start");
   const before = await cdp.send("Performance.getMetrics");
-  await delay(2000);
+  await delay(durationMs);
   const after = await cdp.send("Performance.getMetrics");
   const { profile } = await cdp.send("Profiler.stop");
 
@@ -55,13 +67,13 @@ try {
       const script = f.url.split("/").at(-1) ?? "";
 
       return samples > 0 && script !== ""
-        ? [{ name: f.functionName, samples, script }]
+        ? [{ name: f.functionName || "(anonymous)", samples, script }]
         : [];
     })
     .toSorted((a, b) => b.samples - a.samples)
     .slice(0, 8);
 
-  const wanted = new Set([
+  const tracked = new Set([
     "TaskDuration",
     "ScriptDuration",
     "LayoutDuration",
@@ -72,14 +84,13 @@ try {
 
   const metrics = Object.fromEntries(
     after.metrics.flatMap(({ name, value }) =>
-      wanted.has(name) ? [[name, value - (prev.get(name) ?? 0)]] : []
+      tracked.has(name) ? [[name, value - (prev.get(name) ?? 0)]] : []
     )
   );
 
   process.stdout.write(
-    `${JSON.stringify({ hotFunctions, metrics, route, scripts })}\n`
+    `${JSON.stringify({ durationMs, hotFunctions, metrics, route, scripts })}\n`
   );
-  await ctx.close();
 } finally {
   await browser.close();
 }

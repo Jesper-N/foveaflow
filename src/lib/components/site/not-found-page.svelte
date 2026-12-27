@@ -2,11 +2,16 @@
   import { t } from "$lib/i18n/i18n.svelte";
 
   import FoveaRings from "../icons/fovea-rings.svelte";
-  import { setStyle } from "../ui/browser";
-  import { buttonClass, pageWidth } from "../ui/styles";
+  import { buttonClass } from "../ui/styles";
   import SiteShell from "./site-shell.svelte";
+  import { pageWidth } from "./site-styles";
 
   const RUN_PATH = "M14 74C34 26 58 22 74 46S100 76 115 57";
+
+  const DOTS = [
+    [11, "opacity-18"],
+    [6, ""],
+  ] as const;
 </script>
 
 <SiteShell path="/404/">
@@ -16,9 +21,11 @@
       "grid justify-items-center gap-8 pt-16 text-center sm:pt-24",
     ]}
   >
-    <div class="bg-card shadow-card w-full max-w-md rounded-3xl p-2">
+    <div
+      class="w-full max-w-md rounded-3xl bg-card p-2 shadow-card forced-colors:border forced-colors:border-[CanvasText]"
+    >
       <svg
-        class="bg-background text-foreground aspect-8/5 w-full rounded-xl"
+        class="aspect-8/5 w-full rounded-xl bg-background text-foreground forced-colors:text-[CanvasText]"
         aria-hidden="true"
         fill="none"
         viewBox="0 0 160 100"
@@ -47,34 +54,27 @@
             stroke-opacity="0.45"
           />
         </g>
-        {#each
-          [
-            [11, "opacity-18"],
-            [6, ""],
-          ] as const as [r, extra] (r)
-        }
+        {#each DOTS as [r, extra] (r)}
           <circle
             class={[
               "travel-dot fill-target motion-safe:animate-[travel_1.3s_var(--ease-in-out)_0.1s_both]",
               extra,
             ]}
-            {@attach setStyle({
-              "offset-distance": "100%",
-              "offset-path": `path("${RUN_PATH}")`,
-            })}
+            style:offset-distance="100%"
+            style:offset-path={`path("${RUN_PATH}")`}
             {r}
           />
         {/each}
       </svg>
     </div>
     <div
-      class="motion-safe:animate-rise grid max-w-lg justify-items-center gap-4"
+      class="grid max-w-lg justify-items-center gap-4 motion-safe:animate-rise"
     >
       <h1 class="text-2xl font-semibold text-balance sm:text-3xl">
         {t("This path ends here")}
       </h1>
-      <p class="text-muted-foreground text-base text-pretty">
-        {t("This page does not exist.")}
+      <p class="text-base text-pretty text-muted-foreground">
+        {t("This page doesn't exist.")}
       </p>
       <div class="flex flex-wrap justify-center gap-2 pt-2">
         <a class={buttonClass("primary", "lg")} href="/">

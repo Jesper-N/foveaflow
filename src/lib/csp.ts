@@ -1,9 +1,15 @@
-import { createHash } from "node:crypto";
+const encoder = new TextEncoder();
 
-export const inlineScriptHash = (script: string) =>
-  `sha256-${createHash("sha256").update(script).digest("base64")}` as const;
+export const sha256Bytes = async (value: string) =>
+  new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(value)));
 
-export const inlineStyleHash = (style: string) => ({
-  hash: inlineScriptHash(style),
-  kind: "element" as const,
-});
+export const inlineScriptHash = async (script: string) => {
+  const bytes = await sha256Bytes(script);
+  let binary = "";
+
+  for (const byte of bytes) {
+    binary += String.fromCodePoint(byte);
+  }
+
+  return `sha256-${btoa(binary)}` as const;
+};

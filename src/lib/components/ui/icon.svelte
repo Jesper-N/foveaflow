@@ -1,7 +1,8 @@
 <script lang="ts" module>
-  // Declarative SSR-safe renderer for @hugeicons/core-free-icons tuples:
-  // @hugeicons/svelte's HugeiconsIcon only populates SVG nodes in onMount and
-  // does not react to dynamic icon prop changes.
+  import type { IconSvgElement } from "./styles";
+
+  // SSR-safe renderer for @hugeicons/core-free-icons tuples; @hugeicons/svelte
+  // only renders icons in onMount and ignores dynamic icon changes.
   const SVG_ATTR_MAP = new Map<string, string>([
     ["clipRule", "clip-rule"],
     ["fillRule", "fill-rule"],
@@ -9,6 +10,16 @@
     ["strokeLinejoin", "stroke-linejoin"],
     ["strokeWidth", "stroke-width"],
   ]);
+
+  interface MappedNode {
+    readonly tag: string;
+    readonly attrs: Readonly<Record<string, string | number>>;
+  }
+
+  const nodeCache = new WeakMap<
+    IconSvgElement,
+    Record<number, readonly MappedNode[]>
+  >();
 
   const toSvgAttrs = (
     attrs: Readonly<Record<string, string | number>>,
@@ -31,33 +42,54 @@
 
     return mapped;
   };
+
+  const resolveNodes = (
+    icon: IconSvgElement,
+    strokeWidth: number
+  ): readonly MappedNode[] => {
+    let byStroke = nodeCache.get(icon);
+
+    if (!byStroke) {
+      byStroke = {};
+      nodeCache.set(icon, byStroke);
+    }
+
+    let nodes = byStroke[strokeWidth];
+
+    if (!nodes) {
+      nodes = icon.map(([tag, attrs]) => ({
+        attrs: toSvgAttrs(attrs, strokeWidth),
+        tag,
+      }));
+      byStroke[strokeWidth] = nodes;
+    }
+
+    return nodes;
+  };
 </script>
 
 <script lang="ts">
-  import type { IconSvgElement } from "@hugeicons/svelte";
   import type { SVGAttributes } from "svelte/elements";
 
-  let {
-    icon,
-    size = 24,
-    strokeWidth = 1.75,
-    ...rest
-  }: Omit<SVGAttributes<SVGSVGElement>, "children"> & {
+  interface Props extends Omit<SVGAttributes<SVGSVGElement>, "children"> {
     icon: IconSvgElement;
-    size?: number | string | undefined;
     strokeWidth?: number | undefined;
-  } = $props();
+  }
+
+  let { icon, strokeWidth = 1.75, ...rest }: Props = $props();
+
+  let nodes = $derived(resolveNodes(icon, strokeWidth));
 </script>
 
 <svg
   aria-hidden="true"
   fill="none"
-  height={size}
+  height="24"
   viewBox="0 0 24 24"
-  width={size}
+  width="24"
   {...rest}
 >
-  {#each icon as [tag, attrs], index (index)}
-    <svelte:element this={tag} {...toSvgAttrs(attrs, strokeWidth)} />
+  {#each nodes as node, index (index)}
+    <svelte:element this={node.tag} {...node.attrs} />
   {/each}
 </svg>

@@ -4,17 +4,14 @@
   import { drawHalftone } from "$lib/trainer/glyphs/halftone";
   import type { ClassValue } from "svelte/elements";
 
-  let {
-    d,
-    pitch = 1,
-    spread,
-    class: className,
-  }: {
+  interface Props {
     d: string;
     pitch?: number;
     spread: number;
     class?: ClassValue;
-  } = $props();
+  }
+
+  let { d, pitch = 1, spread, class: className }: Props = $props();
 
   let { dots, unit } = $derived(drawHalftone(d, pitch, spread));
 </script>

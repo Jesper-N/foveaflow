@@ -1,53 +1,51 @@
 // @ts-check
-import { readFileSync } from "node:fs";
-
 import svelte from "@astrojs/svelte";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
-import { inlineStyleHash } from "./src/lib/csp.ts";
+import { createPreloadAndCspIntegration } from "./scripts/preload-island-modules.ts";
 
-// mode-watcher adds this sheet for a frame while the theme changes. Its text
-// is not exported, so read it from the package to allow it by hash.
-const modeWatcherSheet = /createTextNode\(`(?<css>[^`]*)`\)/u.exec(
-  readFileSync(
-    new URL(
-      "node_modules/mode-watcher/dist/without-transition.js",
-      import.meta.url
-    ),
-    "utf-8"
-  )
-)?.groups?.["css"];
+const envSiteUrl = process.env["SITE_URL"]?.trim();
 
-if (modeWatcherSheet === undefined) {
-  throw new Error(
-    "mode-watcher's transition sheet moved; update astro.config.mjs"
-  );
-}
+const siteUrl =
+  envSiteUrl !== undefined && envSiteUrl !== ""
+    ? envSiteUrl
+    : "https://foveaflow.com";
 
 // https://astro.build/config
 export default defineConfig({
-  integrations: [svelte()],
-  markdown: { syntaxHighlight: false },
+  integrations: [svelte(), createPreloadAndCspIntegration()],
+  // Disable Shiki's inline style emission so astro build emits zero CSP warnings.
+  markdown: {
+    syntaxHighlight: false,
+  },
   security: {
     csp: {
       directives: [
         "default-src 'self'",
-        "img-src 'self' data:",
+        "img-src 'self'",
         "font-src 'self'",
         "connect-src 'self' https://cloudflareinsights.com",
+        "frame-src 'none'",
+        "media-src 'none'",
         "object-src 'none'",
-        "base-uri 'self'",
-        "form-action 'self'",
+        "base-uri 'none'",
+        "form-action 'none'",
         "manifest-src 'self'",
         "worker-src 'none'",
         "upgrade-insecure-requests",
       ],
       scriptDirective: {
-        resources: ["'self'", "https://static.cloudflareinsights.com"],
+        resources: [
+          { kind: "element", resource: "'self'" },
+          {
+            kind: "element",
+            resource: "https://static.cloudflareinsights.com",
+          },
+          { kind: "attribute", resource: "'none'" },
+        ],
       },
       styleDirective: {
-        hashes: [inlineStyleHash(modeWatcherSheet)],
         resources: [
           { kind: "element", resource: "'self'" },
           { kind: "attribute", resource: "'unsafe-inline'" },
@@ -55,7 +53,8 @@ export default defineConfig({
       },
     },
   },
-  site: process.env["SITE_URL"] ?? "https://foveaflow.com",
+  site: siteUrl,
+  trailingSlash: "always",
   vite: {
     plugins: [tailwindcss()],
   },

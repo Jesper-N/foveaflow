@@ -1,111 +1,106 @@
 import { beforeEach, expect, test } from "bun:test";
 
 import {
-  profilesForBehavior,
-  getDrill,
   createDefaultSettings,
+  getDrill,
+  profilesForBehavior,
 } from "../../src/lib/trainer/settings/settings";
 import {
+  SETTINGS_STORAGE_KEY,
   SettingsSaver,
   loadSettings,
 } from "../../src/lib/trainer/settings/storage";
 
-const SETTINGS_KEY = "foveaflow.settings.v4";
-const PREVIOUS_SETTINGS_KEY = "foveaflow.settings.v3";
-const LEGACY_SETTINGS_KEY = "foveaflow.settings.v2";
+const V3_KEY = "foveaflow.settings.v3";
+const V2_KEY = "foveaflow.settings.v2";
+const data = new Map<string, string>();
 
-const storage = new Map<string, string>();
-
-globalThis.localStorage = {
+const store: Storage = {
   clear: () => {
-    storage.clear();
+    data.clear();
   },
-  getItem: (key) => storage.get(key) ?? null,
-  key: (index) => [...storage.keys()][index] ?? null,
+  getItem: (k) => data.get(k) ?? null,
+  key: (i) => [...data.keys()][i] ?? null,
   get length() {
-    return storage.size;
+    return data.size;
   },
-  removeItem: (key) => {
-    storage.delete(key);
+  removeItem: (k) => {
+    data.delete(k);
   },
-  setItem: (key, value) => {
-    storage.set(key, value);
+  setItem: (k, v) => {
+    data.set(k, v);
   },
 };
 
-/** Stores raw JSON, as an older version or a hand edit would have it, then loads it. */
-const loadFrom = (key: string, json: string) => {
-  storage.set(key, json);
+const load = (json: string, key = SETTINGS_STORAGE_KEY) => {
+  data.set(key, json);
 
-  return loadSettings();
+  return loadSettings(store);
 };
 
 beforeEach(() => {
-  storage.clear();
+  data.clear();
 });
 
-test("nothing saved, or a broken save, loads nothing", () => {
-  expect(loadSettings()).toBeNull();
-  expect(loadFrom(SETTINGS_KEY, "{")).toBeNull();
-});
+test("empty or malformed saves return null; saving debounces and round-trips presetId", () => {
+  expect(loadSettings(store)).toBeNull();
+  expect(load("{")).toBeNull();
+  data.clear();
 
-test("saving writes after a pause and loads back the same settings", () => {
   const settings = {
     ...createDefaultSettings(getDrill("mot")),
     ballColor: "#2488cc",
     speed: 35,
   };
 
-  const saver = new SettingsSaver();
+  const saver = new SettingsSaver(store);
   saver.schedule(settings);
-  expect(storage.has(SETTINGS_KEY)).toBe(false);
+  expect(data.has(SETTINGS_STORAGE_KEY)).toBe(false);
   saver.flush();
-  expect(loadSettings()).toEqual(settings);
-});
-
-// Old saves name the drill `presetId`. Renaming it would reset every drill.
-test("saves keep the stored drill field name", () => {
-  const saver = new SettingsSaver();
-  saver.schedule(createDefaultSettings(getDrill("mot")));
-  saver.flush();
-  const saved: unknown = JSON.parse(storage.get(SETTINGS_KEY) ?? "{}");
+  const saved: unknown = JSON.parse(data.get(SETTINGS_STORAGE_KEY) ?? "{}");
   expect(saved).toHaveProperty("presetId", "mot");
   expect(saved).not.toHaveProperty("drillId");
+  expect(loadSettings(store)).toEqual(settings);
 });
 
-test.each([
-  [{ unit: "deg/s", value: 29.6 }, 30],
-  [{ unit: "cm/s", value: 20 }, 19],
-  [{ unit: "screen/s", value: 0.5 }, 25],
-])("a legacy speed of %o loads as %d", (speed, expected) => {
-  expect(loadFrom(SETTINGS_KEY, JSON.stringify({ speed }))?.speed).toBe(
-    expected
-  );
-});
+test("legacy speeds and v2/v3 default colors migrate and clean up old keys", () => {
+  for (const [speed, expected] of [
+    [{ unit: "deg/s", value: 29.6 }, 30],
+    [{ unit: "cm/s", value: 20 }, 19],
+    [{ unit: "screen/s", value: 0.5 }, 25],
+  ] as const) {
+    expect(load(JSON.stringify({ speed }))?.speed).toBe(expected);
+  }
 
-test("version 2 drops its old default color so the theme color applies", () => {
+  data.clear();
   expect(
-    loadFrom(LEGACY_SETTINGS_KEY, JSON.stringify({ ballColor: "#76D900" }))
-      ?.ballColor
+    load(JSON.stringify({ ballColor: "#76D900" }), V2_KEY)?.ballColor
   ).toBeNull();
   expect(
-    loadFrom(LEGACY_SETTINGS_KEY, JSON.stringify({ ballColor: "#2488cc" }))
-      ?.ballColor
+    load(JSON.stringify({ ballColor: "#2488cc" }), V2_KEY)?.ballColor
   ).toBe("#2488cc");
-});
+  expect(
+    load(
+      JSON.stringify({
+        ballColor: "#76d900",
+        letterColor: "#000000",
+        speed: 42,
+      }),
+      V3_KEY
+    )
+  ).toMatchObject({ ballColor: "#76d900", letterColor: null, speed: 42 });
 
-test("saving replaces a version 2 save", () => {
-  storage.set(LEGACY_SETTINGS_KEY, "{}");
-  const saver = new SettingsSaver();
+  const saver = new SettingsSaver(store);
   saver.schedule(createDefaultSettings());
   saver.flush();
-  expect(storage.has(LEGACY_SETTINGS_KEY)).toBe(false);
+  expect(data.has(V2_KEY)).toBe(false);
+  expect(data.has(V3_KEY)).toBe(false);
+  expect(data.has(SETTINGS_STORAGE_KEY)).toBe(true);
 });
 
-test("invalid values fall back one by one", () => {
+test("invalid values fall back, bad types/profiles reject, and cross-field constraints hold", () => {
   expect(
-    loadFrom(
-      SETTINGS_KEY,
+    load(
       JSON.stringify({
         baseRadiusPx: 500,
         letterColor: "red",
@@ -127,53 +122,50 @@ test("invalid values fall back one by one", () => {
     speed: 35,
     targetForm: "circle",
   });
-});
 
-test("a field of the wrong type discards the whole save", () => {
-  expect(
-    loadFrom(SETTINGS_KEY, JSON.stringify({ showTrail: "yes" }))
-  ).toBeNull();
-});
+  for (const bad of [
+    { showTrail: "yes" },
+    {
+      speedProfile: {
+        intervalSec: 1,
+        kind: "steps",
+        multipliers: [1, 2],
+        transitionSec: 2,
+      },
+    },
+    {
+      speedProfile: {
+        fromMultiplier: 0.5,
+        kind: "loopRamp",
+        periodSec: 2,
+        resetSec: 3,
+        toMultiplier: 1.5,
+      },
+    },
+    {
+      sizeProfile: {
+        kind: "pulse",
+        maxMultiplier: 0.5,
+        minMultiplier: 1.2,
+        periodSec: 3,
+      },
+    },
+  ]) {
+    expect(load(JSON.stringify(bad))).toBeNull();
+  }
 
-test("only Smooth Pursuit keeps a saved path", () => {
   expect(
-    loadFrom(
-      SETTINGS_KEY,
-      JSON.stringify({ patternId: "clover", presetId: "pursuit" })
-    )
+    load(JSON.stringify({ patternId: "clover", presetId: "pursuit" }))
   ).toMatchObject({ drillId: "pursuit", patternId: "clover" });
   expect(
-    loadFrom(
-      SETTINGS_KEY,
-      JSON.stringify({ patternId: "clover", presetId: "lilacChaser" })
-    )
+    load(JSON.stringify({ patternId: "clover", presetId: "lilacChaser" }))
   ).toMatchObject({ drillId: "lilacChaser", patternId: "circle" });
-});
-
-test("a size pulse always runs at a steady speed", () => {
-  const settings = loadFrom(
-    SETTINGS_KEY,
-    JSON.stringify({
-      ...profilesForBehavior("sizePulse"),
-      speedProfile: profilesForBehavior("wavePattern").speedProfile,
-    })
-  );
-
-  expect(settings?.speedProfile).toEqual({ kind: "constant" });
-});
-
-test("a version 3 save drops the old black letter default and moves to version 4", () => {
   expect(
-    loadFrom(
-      PREVIOUS_SETTINGS_KEY,
-      JSON.stringify({ letterColor: "#000000", speed: 42 })
-    )
-  ).toMatchObject({ letterColor: null, speed: 42 });
-
-  const saver = new SettingsSaver();
-
-  saver.schedule(createDefaultSettings());
-  saver.flush();
-  expect(storage.has(PREVIOUS_SETTINGS_KEY)).toBe(false);
-  expect(storage.has(SETTINGS_KEY)).toBe(true);
+    load(
+      JSON.stringify({
+        ...profilesForBehavior("sizePulse"),
+        speedProfile: profilesForBehavior("wavePattern").speedProfile,
+      })
+    )?.speedProfile
+  ).toEqual({ kind: "constant" });
 });

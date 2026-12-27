@@ -1,208 +1,155 @@
+import { SITE_NAME } from "$lib/content/route-paths";
+
 import {
-  defaultLocale,
-  localeCookieMaxAge,
-  localeCookieName,
-  resolveLocale,
-} from "./locales";
+  formatDateForLocale,
+  formatDegreesForLocale,
+  formatMinutesForLocale,
+  formatSettingNumberForLocale,
+  getLoadedDictionary,
+  loadDictionary,
+  readStoredLocale,
+  writeStoredLocale,
+} from "./loader";
+import type { SettingNumberKind } from "./loader";
+import { defaultLocale, localeStorageKey, resolveLocale } from "./locales";
 import type { AppLocale } from "./locales";
 
-const tryAsync = async <T>(fn: () => T | Promise<T>): Promise<T | null> => {
-  try {
-    return await fn();
-  } catch {
-    return null;
-  }
-};
+const resolveCurrentLocale = (): AppLocale =>
+  [
+    readStoredLocale(),
+    ...(globalThis.navigator?.languages ?? []),
+    globalThis.navigator?.language,
+  ]
+    .map((v) => resolveLocale(v ?? ""))
+    .find((l) => l !== null) ?? defaultLocale;
 
-interface DictionaryModule {
-  readonly default: readonly string[];
-}
+const headingText = (
+  dictionary: ReadonlyMap<string, string> | null,
+  heading?: string
+) =>
+  (heading === undefined
+    ? document.querySelector("h1")?.textContent?.trim()
+    : (dictionary?.get(heading) ?? heading)) ?? "";
 
-const dictionaryLoaders: Record<
-  Exclude<AppLocale, typeof defaultLocale>,
-  () => Promise<DictionaryModule>
-> = {
-  bn: async () => await import("./dictionaries/bn.json"),
-  de: async () => await import("./dictionaries/de.json"),
-  "es-419": async () => await import("./dictionaries/es-419.json"),
-  fil: async () => await import("./dictionaries/fil.json"),
-  fr: async () => await import("./dictionaries/fr.json"),
-  hi: async () => await import("./dictionaries/hi.json"),
-  "pt-BR": async () => await import("./dictionaries/pt-br.json"),
-  "zh-CN": async () => await import("./dictionaries/zh-cn.json"),
-  "zh-HK": async () => await import("./dictionaries/zh-hk.json"),
-};
-
-const loadedDictionaries = new Map<AppLocale, ReadonlyMap<string, string>>();
-const pendingLoads = new Map<AppLocale, Promise<void>>();
-let englishKeysPromise: Promise<DictionaryModule> | null = null;
-
-const loadEnglishKeys = async () => {
-  englishKeysPromise ??= (async () => {
-    try {
-      return await import("./dictionaries/en.json");
-    } catch (error) {
-      englishKeysPromise = null;
-      throw error;
-    }
-  })();
-
-  return await englishKeysPromise;
-};
-
-const loadDictionary = async (locale: AppLocale) => {
-  if (locale === defaultLocale || loadedDictionaries.has(locale)) {
-    return;
+const localizedTitle = (
+  baseTitle: string,
+  locale: AppLocale,
+  dictionary: ReadonlyMap<string, string> | null,
+  heading?: string
+) => {
+  if (locale === defaultLocale) {
+    return baseTitle;
   }
 
-  let pending = pendingLoads.get(locale);
+  const text = headingText(dictionary, heading);
 
-  if (!pending) {
-    pending = (async () => {
-      try {
-        const [{ default: keys }, { default: values }] = await Promise.all([
-          loadEnglishKeys(),
-          dictionaryLoaders[locale](),
-        ]);
-
-        loadedDictionaries.set(
-          locale,
-          new Map(keys.map((key, index) => [key, values[index] ?? key]))
-        );
-      } finally {
-        pendingLoads.delete(locale);
-      }
-    })();
-    pendingLoads.set(locale, pending);
+  if (text === "" || text === SITE_NAME) {
+    return baseTitle;
   }
 
-  await pending;
+  return text.includes(SITE_NAME) ? text : `${text} - ${SITE_NAME}`;
 };
 
 class LanguageState {
   locale = $state<AppLocale>(defaultLocale);
   ready = $state(false);
   dictionary = $state.raw<ReadonlyMap<string, string> | null>(null);
-  #initPromise: Promise<void> | null = null;
   #requestId = 0;
+  #englishTitle: string | null = null;
 
   async init() {
-    this.#initPromise ??= (async () => {
-      const cookie = await tryAsync(async () => {
-        const entry = await globalThis.cookieStore?.get(localeCookieName);
+    if (typeof document === "undefined") {
+      return;
+    }
 
-        return entry?.value;
-      });
-
-      const stored = await tryAsync(() =>
-        globalThis.localStorage?.getItem(localeCookieName)
-      );
-
-      const candidates = [
-        cookie,
-        stored,
-        ...(globalThis.navigator?.languages ?? []),
-        globalThis.navigator?.language,
-      ];
-
-      const picked =
-        candidates
-          .map((value) => resolveLocale(value ?? ""))
-          .find((locale) => locale !== null) ?? defaultLocale;
-
-      await this.#apply(picked, false);
-    })();
-    await this.#initPromise;
+    this.#englishTitle ??= document.title;
+    await this.#apply(resolveCurrentLocale(), false);
   }
 
-  set(locale: AppLocale) {
-    void this.#apply(locale, true);
+  async set(locale: AppLocale) {
+    await this.#apply(locale, true);
+  }
+
+  syncDocumentTitle(englishTitle?: string, heading?: string) {
+    if (typeof document === "undefined") {
+      return;
+    }
+
+    if (englishTitle !== undefined) {
+      this.#englishTitle = englishTitle;
+    }
+
+    document.title = localizedTitle(
+      this.#englishTitle ?? document.title,
+      this.locale,
+      this.dictionary,
+      heading
+    );
   }
 
   async #apply(locale: AppLocale, persist: boolean) {
     this.#requestId += 1;
-    const requestId = this.#requestId;
+    const id = this.#requestId;
+
+    if (persist) {
+      writeStoredLocale(locale);
+    }
 
     try {
       await loadDictionary(locale);
     } catch {
-      if (requestId === this.#requestId) {
-        this.#commit(defaultLocale);
+      if (id === this.#requestId) {
+        this.#commit(this.ready ? this.locale : defaultLocale);
       }
 
       return;
     }
 
-    if (requestId !== this.#requestId) {
-      return;
-    }
-
-    this.#commit(locale);
-
-    if (persist) {
-      await tryAsync(() => {
-        globalThis.localStorage?.setItem(localeCookieName, locale);
-      });
-      await tryAsync(async () => {
-        await globalThis.cookieStore?.set({
-          expires: Date.now() + localeCookieMaxAge * 1000,
-          name: localeCookieName,
-          path: "/",
-          sameSite: "lax",
-          value: locale,
-        });
-      });
+    if (id === this.#requestId) {
+      this.#commit(locale);
     }
   }
 
   #commit(locale: AppLocale) {
     this.locale = locale;
-    this.dictionary = loadedDictionaries.get(locale) ?? null;
+    this.dictionary = getLoadedDictionary(locale);
     this.ready = true;
     const root = globalThis.document?.documentElement;
 
-    if (root !== undefined) {
-      root.lang = locale;
-      delete root.dataset["i18nPending"];
+    if (root === undefined) {
+      return;
     }
+
+    root.lang = locale;
+    queueMicrotask(() => {
+      delete root.dataset["i18nPending"];
+      this.syncDocumentTitle();
+    });
   }
 }
 
 export const languageState = new LanguageState();
 
+if (typeof window !== "undefined") {
+  void languageState.init();
+  window.addEventListener("storage", (e) => {
+    if (e.key === localeStorageKey || e.key === null) {
+      void languageState.init();
+    }
+  });
+}
+
 export const t = (message: string) =>
   languageState.dictionary?.get(message) ?? message;
 
-const dateFormatters = new Map<AppLocale, Intl.DateTimeFormat>();
-const minuteFormatters = new Map<AppLocale, Intl.NumberFormat>();
+export const formatDate = (isoDate: string) =>
+  formatDateForLocale(isoDate, languageState.locale);
 
-export const formatDate = (isoDate: string) => {
-  const { locale } = languageState;
-  let formatter = dateFormatters.get(locale);
+export const formatDegrees = (degrees: number) =>
+  formatDegreesForLocale(degrees, languageState.locale);
 
-  if (!formatter) {
-    formatter = new Intl.DateTimeFormat(locale, {
-      dateStyle: "medium",
-      timeZone: "UTC",
-    });
-    dateFormatters.set(locale, formatter);
-  }
+export const formatMinutes = (minutes: number) =>
+  formatMinutesForLocale(minutes, languageState.locale);
 
-  return formatter.format(new Date(isoDate));
-};
-
-export const formatMinutes = (minutes: number) => {
-  const { locale } = languageState;
-  let formatter = minuteFormatters.get(locale);
-
-  if (!formatter) {
-    formatter = new Intl.NumberFormat(locale, {
-      style: "unit",
-      unit: "minute",
-      unitDisplay: "short",
-    });
-    minuteFormatters.set(locale, formatter);
-  }
-
-  return formatter.format(minutes);
-};
+export const formatSettingNumber = (kind: SettingNumberKind, value: number) =>
+  formatSettingNumberForLocale(kind, value, languageState.locale);

@@ -1,75 +1,116 @@
-import { flattenRoute } from "./route";
-import type { Point } from "./route";
+import { forEachSegment } from "./route";
 
 const LEVELS = 8;
 const LARGEST_DOT = 1.12;
-const COLUMNS = 1000;
 const REACH = Math.sqrt(Math.log(LEVELS * 2));
-const WALK_STEP = 0.5;
 
-const nearestByDot = (route: string, unit: number, reach: number) => {
+export interface HalftoneResult {
+  readonly dots: readonly { readonly d: string; readonly width: number }[];
+  readonly unit: number;
+}
+
+const EMPTY: HalftoneResult = { dots: [], unit: 0 };
+const cache = new Map<string, HalftoneResult>();
+
+const segDistSq = (
+  px: number,
+  py: number,
+  [sx, sy, ex, ey]: readonly [number, number, number, number]
+) => {
+  const dx = ex - sx;
+  const dy = ey - sy;
+  const lenSq = dx * dx + dy * dy;
+
+  const t =
+    lenSq > 0
+      ? Math.min(1, Math.max(0, ((px - sx) * dx + (py - sy) * dy) / lenSq))
+      : 0;
+
+  const rx = px - sx - dx * t;
+  const ry = py - sy - dy * t;
+
+  return rx * rx + ry * ry;
+};
+
+const rasterize = (
+  route: string,
+  unit: number,
+  reach: number,
+  spreadSq: number
+) => {
   const nearest = new Map<number, number>();
+  const reachSq = reach * reach;
 
-  const visit = (x: number, y: number) => {
-    for (let row = Math.ceil(y - reach); row <= y + reach; row += 1) {
-      for (
-        let column = Math.ceil(x - reach);
-        column <= x + reach;
-        column += 1
-      ) {
-        if ((row + column) % 2 === 0) {
-          const key = row * COLUMNS + column;
-          const distanceSq = (column - x) ** 2 + (row - y) ** 2;
+  forEachSegment(route, (ax, ay, bx, by) => {
+    const seg = [ax / unit, ay / unit, bx / unit, by / unit] as const;
+    const r0 = Math.ceil(Math.min(seg[1], seg[3]) - reach);
+    const r1 = Math.floor(Math.max(seg[1], seg[3]) + reach);
+    const c0 = Math.ceil(Math.min(seg[0], seg[2]) - reach);
+    const c1 = Math.floor(Math.max(seg[0], seg[2]) + reach);
 
-          nearest.set(key, Math.min(nearest.get(key) ?? Infinity, distanceSq));
+    for (let row = r0; row <= r1; row += 1) {
+      const startCol = (row + c0) % 2 === 0 ? c0 : c0 + 1;
+
+      for (let col = startCol; col <= c1; col += 2) {
+        const d2 = segDistSq(col, row, seg);
+        const key = (row + 512) * 2048 + (col + 512);
+
+        if (
+          d2 <= reachSq &&
+          d2 < (nearest.get(key) ?? Number.POSITIVE_INFINITY)
+        ) {
+          nearest.set(key, d2);
         }
       }
     }
-  };
+  });
 
-  let from: Point | undefined;
+  const buckets: string[][] = Array.from({ length: LEVELS }, () => []);
 
-  for (const to of flattenRoute(route)) {
-    const [x, y] = to;
-    const [fromX, fromY] = from ?? to;
-    const length = Math.hypot(x - fromX, y - fromY) / unit;
-    const steps = Math.max(1, Math.ceil(length / WALK_STEP));
-
-    for (let step = 1; step <= steps; step += 1) {
-      const t = step / steps;
-
-      visit((fromX + (x - fromX) * t) / unit, (fromY + (y - fromY) * t) / unit);
-    }
-
-    from = to;
+  for (const [key, d2] of [...nearest].toSorted((a, b) => a[0] - b[0])) {
+    const level = Math.round(LEVELS * Math.exp(-d2 / spreadSq));
+    const col = (key % 2048) - 512;
+    const row = Math.floor(key / 2048) - 512;
+    buckets[level - 1]?.push(`M${col} ${row}h0`);
   }
 
-  return nearest;
+  return buckets.flatMap((parts, index) =>
+    parts.length > 0
+      ? [
+          {
+            d: parts.join(""),
+            width: Number(((LARGEST_DOT * (index + 1)) / LEVELS).toFixed(2)),
+          },
+        ]
+      : []
+  );
 };
 
-export const drawHalftone = (route: string, pitch: number, spread: number) => {
-  const unit = pitch / 2;
-  const spreadInDots = spread / unit;
-  const nearest = nearestByDot(route, unit, spreadInDots * REACH);
-  const dots = Array.from({ length: LEVELS }, () => "");
-
-  for (const key of [...nearest.keys()].toSorted((a, b) => a - b)) {
-    const distanceSq = nearest.get(key) ?? Infinity;
-
-    const level = Math.round(
-      LEVELS * Math.exp(-distanceSq / spreadInDots ** 2)
-    );
-
-    if (level > 0) {
-      dots[level - 1] += `M${key % COLUMNS} ${Math.floor(key / COLUMNS)}h0`;
-    }
+export const drawHalftone = (
+  route: string,
+  pitch: number,
+  spread: number
+): HalftoneResult => {
+  if (pitch <= 0 || spread <= 0) {
+    return EMPTY;
   }
 
-  return {
-    dots: dots.map((d, index) => ({
-      d,
-      width: (LARGEST_DOT * (index + 1)) / LEVELS,
-    })),
+  const key = `${route}\0${pitch}\0${spread}`;
+  const hit = cache.get(key);
+
+  if (hit) {
+    return hit;
+  }
+
+  const unit = pitch / 2;
+  const spreadDots = spread / unit;
+
+  const result: HalftoneResult = {
+    dots: rasterize(route, unit, spreadDots * REACH, spreadDots * spreadDots),
     unit,
   };
+
+  cache.set(key, result);
+
+  return result;
 };

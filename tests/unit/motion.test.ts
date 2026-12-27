@@ -1,17 +1,20 @@
 import { describe, expect, test } from "bun:test";
 
-import { FrameSampler } from "../../src/lib/trainer/canvas/render";
+import { TrailHistory } from "../../src/lib/trainer/canvas/trail";
 import {
-  resolvePatternBounds,
-  letterAt,
-  timeLetterBucket,
-  itemAt,
-  createRng,
   centimetersPerSecondToSpeed,
+  createRng,
+  letterAt,
+  resolvePathMargin,
+  resolvePatternBoundsWithMargin,
   speedToPixelsPerSecond,
+  timeLetterBucket,
 } from "../../src/lib/trainer/engine/core";
 import type { PatternId, TargetFrame } from "../../src/lib/trainer/engine/core";
-import { PatternSampler } from "../../src/lib/trainer/engine/pattern-sampler";
+import {
+  PatternSampler,
+  createFrameSampler,
+} from "../../src/lib/trainer/engine/pattern-sampler";
 import type { PatternParams } from "../../src/lib/trainer/engine/pattern-sampler";
 import {
   MotionClock,
@@ -19,12 +22,12 @@ import {
   maxSizeProfileRadius,
   sampleSizeProfile,
 } from "../../src/lib/trainer/engine/profiles";
-import type { SpeedProfile } from "../../src/lib/trainer/engine/profiles";
 import {
-  profilesForBehavior,
-  getDrill,
-  pursuitPatterns,
+  behaviors,
   createDefaultSettings,
+  getDrill,
+  profilesForBehavior,
+  pursuitPatterns,
 } from "../../src/lib/trainer/settings/settings";
 
 const ALL_PATTERNS: PatternId[] = [
@@ -36,6 +39,16 @@ const ALL_PATTERNS: PatternId[] = [
 const ARENA = { height: 1080, width: 1920 };
 const SEED = 12_345;
 
+const at = <T>(items: ArrayLike<T>, i: number): T => {
+  const item = items[i];
+
+  if (item === undefined) {
+    throw new RangeError(`Out of range: ${i}`);
+  }
+
+  return item;
+};
+
 const params = (travelPx: number, rng = createRng(SEED)): PatternParams => ({
   distractorCount: 4,
   pathMarginPx: 16,
@@ -45,12 +58,7 @@ const params = (travelPx: number, rng = createRng(SEED)): PatternParams => ({
   travelPx,
 });
 
-/** Samples one pattern at each travel distance, as a running drill would. */
-const samplePositions = (
-  patternId: PatternId,
-  travels: readonly number[],
-  arena = ARENA
-) => {
+const sampleAll = (patternId: PatternId, travels: readonly number[]) => {
   const sampler = new PatternSampler();
   const rng = createRng(SEED);
   const frames: TargetFrame[] = [];
@@ -59,190 +67,159 @@ const samplePositions = (
     const count = sampler.sample(
       frames,
       patternId,
-      arena,
+      ARENA,
       params(travelPx, rng)
     );
 
-    return frames.slice(0, count).map((frame) => ({ ...frame }));
+    return frames.slice(0, count).map((f) => ({ ...f }));
   });
 };
 
-describe("speed", () => {
-  test("legacy cm/s speeds keep their on-screen distance", () => {
-    const speed = centimetersPerSecondToSpeed(20);
-    expect(speedToPixelsPerSecond(speed) / 37.8).toBeCloseTo(20, 9);
-  });
-
-  test("an invalid speed stands still instead of breaking the drill", () => {
+describe("speed and clock", () => {
+  test("unit conversion, invalid speeds, wave average, and size pulse bounds", () => {
+    expect(
+      speedToPixelsPerSecond(centimetersPerSecondToSpeed(20)) / 37.8
+    ).toBeCloseTo(20, 9);
     expect(speedToPixelsPerSecond(Number.NaN)).toBe(0);
     expect(integrateSpeedProfile({ kind: "constant" }, 0, Infinity, 1)).toBe(0);
-  });
+    expect(
+      integrateSpeedProfile(
+        { kind: "sine", maxMultiplier: 1.5, minMultiplier: 0.5, periodSec: 4 },
+        0,
+        4,
+        10
+      )
+    ).toBeCloseTo(40, 9);
 
-  // Each frame integrates its own slice of time, so any split must add up to
-  // the same distance, or motion would depend on the frame rate.
-  test.each([
-    "wavePattern",
-    "surgePattern",
-    "climbPattern",
-    "constant",
-  ] as const)(
-    "%s: distance does not depend on how time is split",
-    (behavior) => {
-      const { speedProfile } = profilesForBehavior(behavior);
-
-      for (const [start, middle, end] of [
-        [0, 0.3, 1],
-        [0.5, 2.2, 7.9],
-        [3.1, 3.9, 30],
-      ] as const) {
-        const whole = integrateSpeedProfile(speedProfile, start, end, 50);
-
-        const parts =
-          integrateSpeedProfile(speedProfile, start, middle, 50) +
-          integrateSpeedProfile(speedProfile, middle, end, 50);
-
-        expect(parts).toBeCloseTo(whole, 6);
-      }
-    }
-  );
-
-  test("a speed wave averages to its midpoint over one period", () => {
-    const profile: SpeedProfile = {
-      kind: "sine",
-      maxMultiplier: 1.5,
-      minMultiplier: 0.5,
-      periodSec: 4,
-    };
-
-    expect(integrateSpeedProfile(profile, 0, 4, 10)).toBeCloseTo(40, 9);
-  });
-
-  test("a size pulse stays within its range", () => {
     const { sizeProfile } = profilesForBehavior("sizePulse");
-    const largest = maxSizeProfileRadius(sizeProfile, 40);
+    const maxR = maxSizeProfileRadius(sizeProfile, 40);
+    expect(maxR).toBe(56);
+    expect(maxSizeProfileRadius(sizeProfile, 100)).toBe(140);
 
-    for (let elapsedSec = 0; elapsedSec < 10; elapsedSec += 0.1) {
-      expect(
-        sampleSizeProfile(sizeProfile, elapsedSec, 40)
-      ).toBeLessThanOrEqual(largest + 1e-9);
+    for (let t = 0; t < 10; t += 0.1) {
+      expect(sampleSizeProfile(sizeProfile, t, 40)).toBeLessThanOrEqual(
+        maxR + 1e-9
+      );
     }
-
-    expect(largest).toBe(56);
-  });
-});
-
-describe("motion clock", () => {
-  test("resuming after a pause does not jump the target", () => {
-    const clock = new MotionClock();
-    clock.advance(1000, 100, { kind: "constant" }, 1);
-    expect(clock.travelPx).toBe(0);
-    clock.advance(1016, 100, { kind: "constant" }, 1);
-    expect(clock.travelPx).toBeCloseTo(1.6, 9);
   });
 
-  test("a long gap, like a background tab, counts as one short frame", () => {
-    const clock = new MotionClock();
-    clock.advance(1000, 100, { kind: "constant" }, 1);
-    clock.advance(6000, 100, { kind: "constant" }, 1);
-    expect(clock.elapsedSec).toBeCloseTo(0.08, 9);
+  test.each(
+    behaviors.filter(({ id }) => id !== "sizePulse").map(({ id }) => id)
+  )("%s: frame-rate independent integration", (behavior) => {
+    const { speedProfile } = profilesForBehavior(behavior);
+
+    for (const [a, b, c] of [
+      [0, 0.3, 1],
+      [0.5, 2.2, 7.9],
+      [3.1, 3.9, 30],
+    ] as const) {
+      expect(
+        integrateSpeedProfile(speedProfile, a, b, 50) +
+          integrateSpeedProfile(speedProfile, b, c, 50)
+      ).toBeCloseTo(integrateSpeedProfile(speedProfile, a, c, 50), 6);
+    }
   });
 
-  test("reverse direction runs the travel backward", () => {
-    const clock = new MotionClock();
-    clock.advance(1000, 100, { kind: "constant" }, -1);
-    clock.advance(1016, 100, { kind: "constant" }, -1);
-    expect(clock.travelPx).toBeCloseTo(-1.6, 9);
+  test("clock clamps long gaps, ignores rewind, and reverses cleanly", () => {
+    const c = new MotionClock();
+    c.advance(1000, 100, { kind: "constant" }, 1);
+    expect(c.travelPx).toBe(0);
+    c.advance(1016, 100, { kind: "constant" }, 1);
+    expect(c.travelPx).toBeCloseTo(1.6, 9);
+    c.advance(900, 100, { kind: "constant" }, 1);
+    expect(c.elapsedSec).toBeCloseTo(0.016, 9);
+    c.advance(6000, 100, { kind: "constant" }, -1);
+    expect(c.elapsedSec).toBeCloseTo(0.096, 9);
+    expect(c.travelPx).toBeCloseTo(-6.4, 9);
   });
 });
 
 describe("patterns", () => {
-  test.each(ALL_PATTERNS)("%s: targets stay inside the arena", (patternId) => {
-    const bounds = resolvePatternBounds(ARENA, 30, 16);
-    const travels = Array.from({ length: 400 }, (_, index) => index * 37.5);
-
-    for (const frames of samplePositions(patternId, travels)) {
-      for (const { x, y } of frames) {
-        expect(x).toBeGreaterThanOrEqual(bounds.left - 1e-6);
-        expect(x).toBeLessThanOrEqual(bounds.right + 1e-6);
-        expect(y).toBeGreaterThanOrEqual(bounds.top - 1e-6);
-        expect(y).toBeLessThanOrEqual(bounds.bottom + 1e-6);
-      }
-    }
-  });
-
   test.each(ALL_PATTERNS)(
-    "%s: position depends on distance, not frame rate",
-    (patternId) => {
-      const fine = samplePositions(
-        patternId,
-        Array.from({ length: 601 }, (_, index) => index * 5)
+    "%s: stays in bounds and is frame-rate independent",
+    (id) => {
+      const bounds = resolvePatternBoundsWithMargin(
+        ARENA,
+        resolvePathMargin(30, 16)
       );
 
-      const coarse = samplePositions(
-        patternId,
-        Array.from({ length: 21 }, (_, index) => index * 150)
+      for (const frames of sampleAll(
+        id,
+        Array.from({ length: 400 }, (_, i) => i * 37.5)
+      )) {
+        for (const { x, y } of frames) {
+          expect(x).toBeGreaterThanOrEqual(bounds.left - 1e-6);
+          expect(x).toBeLessThanOrEqual(bounds.right + 1e-6);
+          expect(y).toBeGreaterThanOrEqual(bounds.top - 1e-6);
+          expect(y).toBeLessThanOrEqual(bounds.bottom + 1e-6);
+        }
+      }
+
+      const fine = sampleAll(
+        id,
+        Array.from({ length: 601 }, (_, i) => i * 5)
       );
 
-      for (const [index, frames] of coarse.entries()) {
-        const expected = itemAt(fine, index * 30);
-        expect(frames).toHaveLength(expected.length);
+      const coarse = sampleAll(
+        id,
+        Array.from({ length: 21 }, (_, i) => i * 150)
+      );
 
-        for (const [frameIndex, { x, y }] of frames.entries()) {
-          expect(x).toBeCloseTo(itemAt(expected, frameIndex).x, 6);
-          expect(y).toBeCloseTo(itemAt(expected, frameIndex).y, 6);
+      for (const [i, frames] of coarse.entries()) {
+        const exp = at(fine, i * 30);
+        expect(frames).toHaveLength(exp.length);
+
+        for (const [j, { x, y }] of frames.entries()) {
+          expect(x).toBeCloseTo(at(exp, j).x, 6);
+          expect(y).toBeCloseTo(at(exp, j).y, 6);
         }
       }
     }
   );
 
-  test("a resize keeps a looping target at the same point of its lap", () => {
+  test("resize lap continuity, teleport fades, MOT roles, and reverse symmetry", () => {
     const sampler = new PatternSampler();
     const rng = createRng(SEED);
     const frames: TargetFrame[] = [];
 
-    const angleAt = (arena: typeof ARENA, travelPx: number) => {
-      sampler.sample(frames, "circle", arena, params(travelPx, rng));
-      const { x, y } = itemAt(frames, 0);
+    const angle = (arena: typeof ARENA) => {
+      sampler.sample(frames, "circle", arena, params(1000, rng));
+      const { x, y } = at(frames, 0);
 
       return Math.atan2(y - arena.height / 2, x - arena.width / 2);
     };
 
-    const before = angleAt(ARENA, 1000);
-    const after = angleAt({ height: 540, width: 960 }, 1000);
-    expect(after).toBeCloseTo(before, 9);
-  });
+    expect(angle({ height: 540, width: 960 })).toBeCloseTo(angle(ARENA), 9);
 
-  test("Reaction Jumps hold still, then jump and fade in", () => {
-    const sampler = new PatternSampler();
-    const rng = createRng(SEED);
-    const frames: TargetFrame[] = [];
     const jumps: { x: number; y: number; alphas: number[] }[] = [];
 
-    for (let travelPx = 0; travelPx < 3000; travelPx += 5) {
-      sampler.sample(frames, "teleport", ARENA, params(travelPx, rng));
-      const { x, y, alpha } = itemAt(frames, 0);
-      jumps[sampler.jumpIndex] ??= { alphas: [], x, y };
-      const jump = itemAt(jumps, sampler.jumpIndex);
-      expect([x, y]).toEqual([jump.x, jump.y]);
-      jump.alphas.push(alpha);
+    for (let d = 0; d < 3000; d += 5) {
+      sampler.sample(frames, "teleport", ARENA, params(d, rng));
+      const { x, y, alpha } = at(frames, 0);
+      const idx = sampler.letterBucket ?? 0;
+      jumps[idx] ??= { alphas: [], x, y };
+      const j = at(jumps, idx);
+      expect([x, y]).toEqual([j.x, j.y]);
+      j.alphas.push(alpha);
     }
 
     expect(jumps.length).toBeGreaterThan(3);
 
-    for (const [index, jump] of jumps.entries()) {
-      expect(jump.alphas[0]).toBeLessThan(1);
-      expect(jump.alphas.at(-1)).toBe(1);
+    for (const [i, j] of jumps.entries()) {
+      expect(j.alphas[0]).toBeLessThan(1);
+      expect(j.alphas.at(-1)).toBe(1);
 
-      if (index > 0) {
-        const previous = itemAt(jumps, index - 1);
-        expect([jump.x, jump.y]).not.toEqual([previous.x, previous.y]);
+      if (i > 0) {
+        expect([j.x, j.y]).not.toEqual([
+          at(jumps, i - 1).x,
+          at(jumps, i - 1).y,
+        ]);
       }
     }
-  });
 
-  test("Multiple Distractions lists targets before distractors", () => {
-    const frames = itemAt(samplePositions("multipleObjectTracking", [100]), 0);
-    expect(frames.map(({ role }) => role)).toEqual([
+    expect(
+      at(sampleAll("multipleObjectTracking", [100]), 0).map(({ role }) => role)
+    ).toEqual([
       "target",
       "target",
       "distractor",
@@ -250,6 +227,16 @@ describe("patterns", () => {
       "distractor",
       "distractor",
     ]);
+
+    const fwd = sampleAll("lissajous", [0, 300, 600, 900]);
+    const rev = sampleAll("lissajous", [900, 600, 300, 0]);
+
+    for (let i = 0; i < fwd.length; i += 1) {
+      const a = at(at(fwd, i), 0);
+      const b = at(at(rev, fwd.length - 1 - i), 0);
+      expect(b.x).toBeCloseTo(a.x, 9);
+      expect(b.y).toBeCloseTo(a.y, 9);
+    }
   });
 
   // Locks every route. Update with `bun test --update-snapshots` only when a
@@ -258,7 +245,7 @@ describe("patterns", () => {
     const routes = Object.fromEntries(
       ALL_PATTERNS.map((patternId) => [
         patternId,
-        samplePositions(patternId, [0, 333, 1234, 5678, 20_000]).map((frames) =>
+        sampleAll(patternId, [0, 333, 1234, 5678, 20_000]).map((frames) =>
           frames.map(({ x, y, alpha }) => [
             Number(x.toFixed(4)),
             Number(y.toFixed(4)),
@@ -272,9 +259,9 @@ describe("patterns", () => {
   });
 });
 
-describe("frames", () => {
-  test("a pulsing target keeps room for its largest size", () => {
-    const settings = {
+describe("frames and trails", () => {
+  test("pulse margin, letter cadence, and 60-360 Hz trail density", () => {
+    const pulse = {
       ...createDefaultSettings(),
       baseRadiusPx: 60,
       patternId: "horizontalSweep" as const,
@@ -286,35 +273,61 @@ describe("frames", () => {
       } as const,
     };
 
-    const sample = new FrameSampler().sample(
-      settings,
-      ARENA,
-      { elapsedSec: 0, travelPx: 0 },
-      createRng(SEED)
-    );
+    expect(
+      at(
+        createFrameSampler().sample(
+          pulse,
+          ARENA,
+          { elapsedSec: 0, travelPx: 0 },
+          createRng(SEED)
+        ).frames,
+        0
+      ).x
+    ).toBe(98);
 
-    // The route starts at the left edge, inset by the 90 px peak radius plus the gap.
-    expect(itemAt(sample.frames, 0).x).toBe(98);
-  });
-
-  test("letters change every two seconds", () => {
     expect(timeLetterBucket(1.9)).toBe(0);
     expect(timeLetterBucket(2)).toBe(1);
     expect(letterAt(SEED, 0, 0)).toMatch(/^[A-Z]$/u);
     expect(letterAt(SEED, 0, 0)).not.toBe(letterAt(SEED, 0, 1));
-  });
 
-  test("Reaction Jumps change letters with each jump, not with time", () => {
-    const settings = createDefaultSettings(getDrill("reactionTime"));
-    const sampler = new FrameSampler();
+    const rt = createDefaultSettings(getDrill("reactionTime"));
+    const sampler = createFrameSampler();
     const rng = createRng(SEED);
+    expect(
+      sampler.sample(rt, ARENA, { elapsedSec: 30, travelPx: 10 }, rng)
+        .letterBucket
+    ).toBe(0);
+    expect(
+      sampler.sample(rt, ARENA, { elapsedSec: 30, travelPx: 3000 }, rng)
+        .letterBucket
+    ).toBeGreaterThan(0);
 
-    const bucketAt = (elapsedSec: number, travelPx: number) =>
-      sampler.sample(settings, ARENA, { elapsedSec, travelPx }, rng)
-        .letterBucket;
+    const sample = {
+      count: 1,
+      frames: [
+        { alpha: 1, radiusPx: 20, role: "target" as const, x: 100, y: 100 },
+      ],
+      letterBucket: 0,
+      seed: 1,
+    };
 
-    expect(bucketAt(0, 10)).toBe(0);
-    expect(bucketAt(30, 10)).toBe(0);
-    expect(bucketAt(30, 3000)).toBeGreaterThan(0);
+    for (const hz of [60, 120, 240, 360]) {
+      const history = new TrailHistory();
+      let visible = 0;
+
+      const countGhost = () => {
+        visible += 1;
+      };
+
+      for (let f = 0; f <= hz; f += 1) {
+        const now = f / hz;
+        visible = 0;
+        history.forEachVisible(now, 0.35, countGhost);
+        history.record(sample, now);
+      }
+
+      expect(visible).toBeGreaterThanOrEqual(12);
+      expect(visible).toBeLessThanOrEqual(13);
+    }
   });
 });

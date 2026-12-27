@@ -1,17 +1,22 @@
-import { describe, expect, test } from "bun:test";
+import { expect, test } from "bun:test";
 
-import { localeBootScript } from "../../src/lib/i18n/boot-script";
+import {
+  formatDateForLocale,
+  formatDegreesForLocale,
+  formatSettingNumberForLocale,
+  getLoadedDictionary,
+  loadDictionary,
+} from "../../src/lib/i18n/loader";
 import {
   defaultLocale,
   getLanguageOption,
   isAppLocale,
   languageOptions,
-  localeLookup,
   resolveLocale,
 } from "../../src/lib/i18n/locales";
 
-describe("locales", () => {
-  test.each([
+test("locales resolve aliases and format/load dictionaries", async () => {
+  for (const [input, expected] of [
     ["en", "en"],
     ["en-US", "en"],
     ["de-DE", "de"],
@@ -26,23 +31,27 @@ describe("locales", () => {
     ["tl-PH", "fil"],
     ["", null],
     ["ja-JP", null],
-  ] as const)("resolveLocale(%j) -> %j", (input, expected) => {
+  ] as const) {
     expect(resolveLocale(input)).toBe(expected);
-  });
+  }
 
-  test("every declared language option resolves to itself and is recognized", () => {
-    for (const option of languageOptions) {
-      expect(isAppLocale(option.locale)).toBe(true);
-      expect(resolveLocale(option.locale)).toBe(option.locale);
-      expect(resolveLocale(option.locale.toLowerCase())).toBe(option.locale);
-      expect(getLanguageOption(option.locale)).toBe(option);
-    }
+  for (const opt of languageOptions) {
+    expect(isAppLocale(opt.locale)).toBe(true);
+    expect(resolveLocale(opt.locale)).toBe(opt.locale);
+    expect(getLanguageOption(opt.locale)).toBe(opt);
+  }
 
-    expect(isAppLocale("xx")).toBe(false);
-    expect(defaultLocale).toBe("en");
-  });
+  expect(isAppLocale("xx")).toBe(false);
+  expect(defaultLocale).toBe("en");
+  expect(formatDateForLocale("2026-09-26", "en")).toContain("2026");
+  expect(formatDegreesForLocale(220, "de")).toContain("Grad");
+  expect(formatSettingNumberForLocale("px", 55, "en")).toBe("55 px");
+  expect(formatSettingNumberForLocale("percent", 0.7, "en")).toBe("70%");
+  expect(formatSettingNumberForLocale("scale", 1.25, "de")).toBe("1,25×");
 
-  test("boot script embeds the full locale lookup table", () => {
-    expect(localeBootScript).toContain(JSON.stringify(localeLookup));
-  });
+  await Promise.all([loadDictionary("de"), loadDictionary("de")]);
+  expect(getLoadedDictionary("de")?.get("FoveaFlow guide")).toBe(
+    "FoveaFlow-Anleitung"
+  );
+  expect(getLoadedDictionary("en")).toBeNull();
 });

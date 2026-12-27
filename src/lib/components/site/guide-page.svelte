@@ -1,291 +1,401 @@
-<script lang="ts">
-  import {
-    audiences,
-    drillGuides,
-    mainRouteForDrill,
-    patternDrillRoutes,
-    referenceLinks,
-  } from "$lib/content/content";
-  import { articles } from "$lib/content/pages";
-  import { formatMinutes, t } from "$lib/i18n/i18n.svelte";
+<script lang="ts" module>
+  import { mainRouteRefs, routeRefForDrill } from "$lib/content/route-paths";
+  import { referenceLinks } from "$lib/content/site-meta";
   import { patternGlyphs } from "$lib/trainer/glyphs/pattern-glyphs";
-  import { routeLength } from "$lib/trainer/glyphs/route";
+  import { isClosedRoute, routeLength } from "$lib/trainer/glyphs/route";
   import {
     createDefaultSettings,
     predictablePatterns,
     unpredictablePatterns,
   } from "$lib/trainer/settings/settings";
-  import type { DrillId } from "$lib/trainer/settings/settings";
-  import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon";
   import type { Attachment } from "svelte/attachments";
   import { on } from "svelte/events";
+  import { prefersReducedMotion } from "svelte/motion";
+
+  const CONTENTS = [
+    { id: "drills", label: "Choose a drill" },
+    { id: "practice", label: "How to practice" },
+    { id: "patterns", label: "Motion paths" },
+    { id: "audiences", label: "Who FoveaFlow is for" },
+    { id: "controls", label: "Controls" },
+    { id: "more-guides", label: "More guides" },
+    { id: "references", label: "References" },
+  ] as const;
+
+  const REFERENCE_ITEMS = referenceLinks.map((r) => ({
+    ...r,
+    host: new URL(r.url).hostname.replace(/^www\./u, ""),
+  }));
+
+  const PATH_ROUTES = [
+    ...unpredictablePatterns.map((p) => ({ ...p, unpredictable: true })),
+    ...predictablePatterns.map((p) => ({ ...p, unpredictable: false })),
+  ].map(({ id, name, unpredictable }) => {
+    const route = patternGlyphs[id];
+
+    return {
+      duration: routeLength(route) / 0.02,
+      href: routeRefForDrill("pursuit", id).path,
+      id,
+      isLoop: isClosedRoute(route),
+      label: name,
+      route,
+      unpredictable,
+    };
+  });
+
+  const PLAYGROUND_ROUTE = patternGlyphs.lissajous;
+  const DEFAULTS = createDefaultSettings();
+
+  interface RouteMotion {
+    animation: Animation | undefined;
+    readonly duration: number;
+    readonly isLoop: boolean;
+    running: boolean;
+  }
+
+  const swapRouteAnim = (
+    dot: SVGCircleElement,
+    s: RouteMotion,
+    make: (p: number) => Animation
+  ) => {
+    const parsed =
+      Number(getComputedStyle(dot).offsetDistance.replace("%", "")) / 100;
+
+    const p = Number.isFinite(parsed) ? Math.min(1, Math.max(0, parsed)) : 0;
+    s.animation?.cancel();
+    s.animation = make(p);
+  };
+
+  const routeLink = (target: EventTarget | null, list: HTMLElement) => {
+    const el =
+      target instanceof Element
+        ? target.closest<HTMLAnchorElement>("a[data-route-slug]")
+        : null;
+
+    return el && list.contains(el) ? el : null;
+  };
+
+  const toggleRoute = (
+    link: HTMLAnchorElement,
+    motions: ReadonlyMap<string, RouteMotion>,
+    run: boolean
+  ) => {
+    const s = motions.get(link.dataset["routeSlug"] ?? "");
+    const dot = link.querySelector("circle");
+
+    if (
+      !s ||
+      !dot ||
+      s.running === run ||
+      (run && prefersReducedMotion.current)
+    ) {
+      return;
+    }
+
+    s.running = run;
+
+    if (run) {
+      swapRouteAnim(dot, s, (p) => {
+        const a = dot.animate(
+          { offsetDistance: ["0%", "100%"] },
+          {
+            direction: s.isLoop ? "normal" : "alternate",
+            duration: s.duration,
+            iterations: Number.POSITIVE_INFINITY,
+          }
+        );
+
+        a.currentTime = p * s.duration;
+
+        return a;
+      });
+
+      return;
+    }
+
+    const easing =
+      getComputedStyle(dot).getPropertyValue("--ease-out").trim() || "ease-out";
+
+    swapRouteAnim(dot, s, (p) =>
+      dot.animate(
+        {
+          offsetDistance: [`${p * 100}%`, s.isLoop && p > 0.5 ? "100%" : "0%"],
+        },
+        { duration: 480, easing }
+      )
+    );
+  };
+
+  const delegateRoutes: Attachment<HTMLUListElement> = (list) => {
+    const motions: ReadonlyMap<string, RouteMotion> = new Map(
+      PATH_ROUTES.map(({ id, duration, isLoop }) => [
+        id,
+        { animation: undefined, duration, isLoop, running: false },
+      ])
+    );
+
+    const stops = [
+      on(list, "pointerover", (e) => {
+        if (e.pointerType !== "touch") {
+          const link = routeLink(e.target, list);
+
+          if (link && link !== routeLink(e.relatedTarget, list)) {
+            toggleRoute(link, motions, true);
+          }
+        }
+      }),
+      on(list, "pointerout", (e) => {
+        const link = routeLink(e.target, list);
+
+        if (
+          link &&
+          link !== routeLink(e.relatedTarget, list) &&
+          !link.matches(":focus-visible")
+        ) {
+          toggleRoute(link, motions, false);
+        }
+      }),
+      on(list, "focusin", (e) => {
+        const link = routeLink(e.target, list);
+
+        if (link?.matches(":focus-visible") === true) {
+          toggleRoute(link, motions, true);
+        }
+      }),
+      on(list, "focusout", (e) => {
+        const link = routeLink(e.target, list);
+
+        if (link && !link.matches(":hover")) {
+          toggleRoute(link, motions, false);
+        }
+      }),
+    ];
+
+    return () => {
+      for (const stop of stops) {
+        stop();
+      }
+
+      for (const s of motions.values()) {
+        s.animation?.cancel();
+      }
+    };
+  };
+</script>
+
+<script lang="ts">
+  import { drillGuides } from "$lib/content/content";
+  import { articles } from "$lib/content/pages";
+  import { audiences } from "$lib/content/site-meta";
+  import { formatMinutes, t } from "$lib/i18n/i18n.svelte";
+  import type { DrillId } from "$lib/trainer/settings/settings";
+  import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon";
+  import { TooltipTrigger } from "@ui-sdk/svelte/tooltip";
+  import { MediaQuery } from "svelte/reactivity";
 
   import DrillIcon from "../icons/drill-icon.svelte";
   import DrillPreview from "../icons/drill-preview.svelte";
   import HalftoneRoute from "../icons/halftone-route.svelte";
   import BrandMark from "../ui/brand-mark.svelte";
-  import { prefersReducedMotion, setStyle } from "../ui/browser";
   import Icon from "../ui/icon.svelte";
-  import Slider from "../ui/slider.svelte";
-  import {
-    bodyText,
-    buttonClass,
-    pageWidth,
-    pressable,
-    sectionGap,
-    sectionHeading,
-    subHeading,
-  } from "../ui/styles";
+  import SettingSlider from "../ui/setting-slider.svelte";
+  import StepList from "../ui/step-list.svelte";
+  import { buttonClass, pressable } from "../ui/styles";
   import TooltipGroup from "../ui/tooltip-group.svelte";
   import PageCta from "./page-cta.svelte";
   import PageHero from "./page-hero.svelte";
   import PageSection from "./page-section.svelte";
   import SectionNav from "./section-nav.svelte";
   import SiteShell from "./site-shell.svelte";
-  import StepList from "./step-list.svelte";
+  import {
+    bodyText,
+    pageWidth,
+    screen,
+    screenFrame,
+    sectionHeading,
+    subHeading,
+  } from "./site-styles";
 
-  const contents = [
-    { id: "drills", label: "Choose a drill" },
-    { id: "practice", label: "How to practice" },
-    { id: "patterns", label: "Motion paths" },
-    { id: "controls", label: "Controls" },
-    { id: "more-guides", label: "More guides" },
-    { id: "references", label: "References" },
-  ];
+  const desktopStage = new MediaQuery("(min-width: 64rem)");
 
-  const routeByPattern = new Map(
-    patternDrillRoutes.map((route) => [route.patternId, route])
-  );
-
-  const pathRoutes = [
-    ...unpredictablePatterns.map(({ id }) => ({ id, unpredictable: true })),
-    ...predictablePatterns.map(({ id }) => ({ id, unpredictable: false })),
-  ].flatMap(({ id, unpredictable }) => {
-    const match = routeByPattern.get(id);
-
-    return match
-      ? [{ ...match, route: patternGlyphs[match.patternId], unpredictable }]
-      : [];
-  });
-
-  const referenceItems = referenceLinks.map((reference) => ({
-    ...reference,
-    host: new URL(reference.url).hostname.replace(/^www\./u, ""),
-  }));
-
-  const screenFrame = "bg-card shadow-card rounded-3xl p-2 dark:p-0";
-
-  const screen =
-    "dark bg-background text-foreground in-[html.dark]:bg-card in-[html.dark]:rounded-3xl shadow-inset relative overflow-hidden rounded-xl";
-
-  const PLAYGROUND_ROUTE = patternGlyphs.lissajous;
-  const ROUTE_UNITS_PER_MS = 0.02;
-  const ROUTE_SETTLE_MS = 480;
-  const defaults = createDefaultSettings();
-
-  let activeDrill = $state<DrillId>("pursuit");
   let pointedDrill = $state<DrillId | null>(null);
+  let activeDrill = $state<DrillId>("pursuit");
+  let stageVisible = $state(false);
+  let baseRadiusPx = $state(DEFAULTS.baseRadiusPx);
+  let speed = $state(DEFAULTS.speed);
 
   let activeIndex = $derived(
     drillGuides.findIndex(({ drillId }) => drillId === activeDrill)
   );
 
   const pointAt = (drillId: DrillId) => ({
-    onblur: () => (pointedDrill = null),
-    onfocus: () => (pointedDrill = drillId),
-    onpointerenter: () => (pointedDrill = drillId),
-    onpointerleave: () => (pointedDrill = null),
+    onblur: () => {
+      pointedDrill = null;
+    },
+    onfocus: (e: FocusEvent) => {
+      if (
+        e.currentTarget instanceof Element &&
+        e.currentTarget.matches(":focus-visible")
+      ) {
+        pointedDrill = drillId;
+      }
+    },
+    onpointerenter: (e: PointerEvent) => {
+      if (e.pointerType !== "touch") {
+        pointedDrill = drillId;
+      }
+    },
+    onpointerleave: () => {
+      pointedDrill = null;
+    },
   });
 
-  const demo = $state({
-    baseRadiusPx: defaults.baseRadiusPx,
-    speed: defaults.speed,
-  });
+  const observeStage: Attachment<HTMLElement> = (node) => {
+    if (!desktopStage.current) {
+      return;
+    }
 
-  const followDrills: Attachment<HTMLElement> = (root) => {
-    const sections = drillGuides.flatMap(({ drillId }) => {
-      const element = root.querySelector<HTMLElement>(
-        `#${CSS.escape(drillId)}`
-      );
-
-      return element ? [{ drillId, element }] : [];
+    const io = new IntersectionObserver(([entry]) => {
+      stageVisible = entry?.isIntersecting === true;
     });
 
-    const drillByElement = new Map<Element, DrillId>(
-      sections.map(({ drillId, element }) => [element, drillId])
+    io.observe(node);
+
+    return () => {
+      io.disconnect();
+      stageVisible = false;
+    };
+  };
+
+  const followDrills: Attachment<HTMLElement> = (root) => {
+    if (!desktopStage.current) {
+      return;
+    }
+
+    const sections = drillGuides.flatMap(({ drillId }) => {
+      const el = root.querySelector<HTMLElement>(`#${CSS.escape(drillId)}`);
+
+      return el ? [{ drillId, el }] : [];
+    });
+
+    const byEl = new Map<Element, DrillId>(
+      sections.map(({ drillId, el }) => [el, drillId])
     );
 
+    let timer: number | undefined;
+
     const settle = () => {
-      const middle = window.innerHeight / 2;
-      let closestId: DrillId | null = null;
-      let closestDistance = Number.POSITIVE_INFINITY;
+      const mid = window.innerHeight / 2;
+      let best: DrillId | null = null;
+      let bestDist = Number.POSITIVE_INFINITY;
 
-      for (const { drillId, element } of sections) {
-        const box = element.getBoundingClientRect();
-        const distance = Math.abs(box.top + box.height / 2 - middle);
+      for (const { drillId, el } of sections) {
+        const box = el.getBoundingClientRect();
+        const d = Math.abs(box.top + box.height / 2 - mid);
 
-        if (distance < closestDistance) {
-          closestDistance = distance;
-          closestId = drillId;
+        if (d < bestDist) {
+          bestDist = d;
+          best = drillId;
         }
       }
 
-      if (closestId !== null) {
-        activeDrill = closestId;
+      if (best !== null) {
+        activeDrill = best;
       }
     };
 
-    const observer = new IntersectionObserver(
+    const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const matched = drillByElement.get(entry.target);
+          const id = entry.isIntersecting ? byEl.get(entry.target) : undefined;
 
-            if (matched) {
-              activeDrill = matched;
-            }
+          if (id) {
+            activeDrill = id;
           }
         }
       },
       { rootMargin: "-45% 0px -45% 0px" }
     );
 
-    for (const { element } of sections) {
-      observer.observe(element);
+    for (const { el } of sections) {
+      io.observe(el);
     }
 
     settle();
-    const stopScrollEnd = on(window, "scrollend", settle);
+
+    const stopScroll =
+      "onscrollend" in window
+        ? on(window, "scrollend", settle)
+        : on(
+            window,
+            "scroll",
+            () => {
+              window.clearTimeout(timer);
+              timer = window.setTimeout(settle, 160);
+            },
+            { passive: true }
+          );
 
     return () => {
-      stopScrollEnd();
-      observer.disconnect();
+      window.clearTimeout(timer);
+      stopScroll();
+      io.disconnect();
     };
   };
 
-  const attachRoute = (
-    link: HTMLAnchorElement,
-    dot: SVGCircleElement,
-    route: string
-  ) => {
-    const isLoop = route.endsWith("Z");
-    const duration = routeLength(route) / ROUTE_UNITS_PER_MS;
-    let motion: Animation | undefined;
-    let isRunning = false;
-
-    const replaceMotion = (createMotion: (progress: number) => Animation) => {
-      const progress =
-        Number(getComputedStyle(dot).offsetDistance.replace("%", "")) / 100;
-
-      motion?.cancel();
-      motion = createMotion(progress);
-    };
-
-    const run = () => {
-      if (isRunning || prefersReducedMotion()) {
-        return;
-      }
-
-      isRunning = true;
-      replaceMotion((progress) => {
-        const loop = dot.animate(
-          { offsetDistance: ["0%", "100%"] },
-          {
-            direction: isLoop ? "normal" : "alternate",
-            duration,
-            iterations: Number.POSITIVE_INFINITY,
-          }
-        );
-
-        loop.currentTime = progress * duration;
-
-        return loop;
-      });
-    };
-
-    const settle = () => {
-      if (!isRunning) {
-        return;
-      }
-
-      isRunning = false;
-      replaceMotion((progress) =>
-        dot.animate(
-          {
-            offsetDistance: [
-              `${progress * 100}%`,
-              isLoop && progress > 0.5 ? "100%" : "0%",
-            ],
-          },
-          {
-            duration: ROUTE_SETTLE_MS,
-            easing: getComputedStyle(dot).getPropertyValue("--ease-out"),
-          }
-        )
-      );
-    };
-
-    const stopListening = [
-      on(link, "pointerenter", run),
-      on(link, "pointerleave", settle),
-      on(link, "focus", () => {
-        if (link.matches(":focus-visible")) {
-          run();
-        }
-      }),
-      on(link, "blur", settle),
-    ];
-
-    return () => {
-      for (const stop of stopListening) {
-        stop();
-      }
-
-      motion?.cancel();
-    };
-  };
-
-  const runRoute =
-    (route: string): Attachment<HTMLAnchorElement> =>
-    (link) => {
-      const dot = link.querySelector("circle");
-
-      return dot ? attachRoute(link, dot, route) : undefined;
-    };
-
-  const runPlayground: Attachment<SVGCircleElement> = (target) => {
-    target.style.setProperty("offset-path", `path("${PLAYGROUND_ROUTE}")`);
-    target.style.setProperty("offset-distance", "30%");
-
+  const drivePlayground: Attachment<SVGCircleElement> = (target) => {
     let progress = 0.3;
+    let visible = false;
     let frameId = 0;
-    let previousMs = 0;
+    let prevMs = 0;
+
+    target.style.setProperty("offset-distance", `${progress * 100}%`);
+
+    if (prefersReducedMotion.current) {
+      return;
+    }
+
+    const stop = () => {
+      cancelAnimationFrame(frameId);
+      frameId = 0;
+      prevMs = 0;
+    };
 
     const step = (now: number) => {
-      const elapsedSec =
-        previousMs === 0 ? 0 : Math.min(0.05, (now - previousMs) / 1000);
+      if (!visible || document.hidden) {
+        stop();
 
-      previousMs = now;
-      progress = (progress + (elapsedSec * demo.speed) / 160) % 1;
+        return;
+      }
+
+      const dt = prevMs === 0 ? 0 : Math.min(0.05, (now - prevMs) / 1000);
+      prevMs = now;
+      progress = (progress + (dt * speed) / 160) % 1;
       target.style.setProperty("offset-distance", `${progress * 100}%`);
       frameId = requestAnimationFrame(step);
     };
 
-    const observer = new IntersectionObserver(([entry]) => {
-      cancelAnimationFrame(frameId);
-      frameId = 0;
-      previousMs = 0;
-
-      if (!prefersReducedMotion() && entry?.isIntersecting === true) {
-        frameId = requestAnimationFrame(step);
+    const sync = () => {
+      if (visible && !document.hidden) {
+        frameId ||= requestAnimationFrame(step);
+      } else {
+        stop();
       }
+    };
+
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry?.isIntersecting === true;
+      sync();
     });
 
-    observer.observe(target.ownerSVGElement ?? target);
+    io.observe(target.ownerSVGElement ?? target);
+    const stopVis = on(document, "visibilitychange", sync);
 
     return () => {
-      observer.disconnect();
-      cancelAnimationFrame(frameId);
+      stop();
+      stopVis();
+      io.disconnect();
     };
   };
 </script>
@@ -294,7 +404,7 @@
   <PageHero
     layout="split"
     lede={t(
-      "Pick a drill for visual tracking, quick refocus, or peripheral awareness, then tune it to your pace."
+      "Pick a drill for visual tracking, quick refocus, distraction control, or peripheral awareness, then tune it to your pace."
     )}
     title={t("FoveaFlow guide")}
   >
@@ -312,14 +422,14 @@
     {/snippet}
     <nav
       id="drills"
-      class="short:scroll-mt-16 scroll-mt-36"
+      class="scroll-mt-36 short:scroll-mt-16"
       aria-label={t("Choose a drill")}
     >
       <ul class="grid gap-4 sm:grid-cols-2">
         {#each drillGuides as guide (guide.drillId)}
           <li class="grid">
             <a
-              class="group/tile bg-card shadow-card hover:shadow-card-hover grid content-start rounded-3xl p-2 transition-[box-shadow,scale] duration-220 ease-out select-none active:duration-100 motion-safe:active:scale-98"
+              class="group/tile grid content-start rounded-3xl bg-card p-2 shadow-card transition-[box-shadow,scale] duration-220 ease-out select-none hover:shadow-card-hover active:duration-100 motion-safe:active:scale-98 forced-colors:border forced-colors:border-[CanvasText]"
               data-active={pointedDrill === guide.drillId ? "" : undefined}
               href="#{guide.drillId}"
               {...pointAt(guide.drillId)}
@@ -334,7 +444,7 @@
                 class="flex items-center gap-2 p-3 pt-4 text-base font-medium tracking-tight"
               >
                 <DrillIcon
-                  class="text-muted-foreground group-data-active/tile:text-foreground size-4.5 shrink-0 transition-colors duration-160 ease-out"
+                  class="size-4.5 shrink-0 text-muted-foreground transition-colors duration-160 ease-out not-forced-colors:group-data-active/tile:text-foreground forced-colors:text-inherit"
                   drillId={guide.drillId}
                 />
                 {t(guide.title)}
@@ -346,21 +456,24 @@
     </nav>
   </PageHero>
 
-  <SectionNav links={contents} />
+  <SectionNav links={CONTENTS} />
 
-  <div class={[pageWidth, sectionGap, "pt-12 lg:pt-16"]}>
+  <div class={[pageWidth, "grid gap-20 pt-12 lg:gap-28 lg:pt-16"]}>
     <section
       id="practice"
-      class="short:scroll-mt-16 @container grid scroll-mt-36 gap-6 sm:gap-10"
+      class="@container grid scroll-mt-36 gap-6 sm:gap-10 short:scroll-mt-16"
     >
       <h2 class={sectionHeading}>{t("How to practice")}</h2>
       <div
-        class="lg:grid lg:grid-cols-3 lg:gap-x-2 lg:[--stage:min(42cqw,100dvh-11rem)]"
+        class="lg:grid lg:grid-cols-3 lg:gap-x-2 lg:[--stage:min(42cqw,100dvh-11rem)] lg:short:[--stage:min(42cqw,100dvh-5rem)]"
         {@attach followDrills}
       >
         <div class="col-span-2 col-start-2 row-start-1 max-lg:hidden">
-          <div class={[screenFrame, "sticky top-34 h-(--stage)"]}>
-            <div class={[screen, "h-full"]}>
+          <div
+            class={[screenFrame, "sticky top-34 h-(--stage) short:top-16"]}
+            {@attach observeStage}
+          >
+            <div class={[screen, "stage h-full"]}>
               {#each drillGuides as guide (guide.drillId)}
                 <DrillPreview
                   class={[
@@ -369,6 +482,7 @@
                   ]}
                   backdrop="clear"
                   drillId={guide.drillId}
+                  playing={stageVisible && guide.drillId === activeDrill}
                 />
               {/each}
               <nav
@@ -376,28 +490,42 @@
                 aria-label={t("How to practice")}
               >
                 <TooltipGroup
-                  class="bg-popover/90 shadow-menu flex rounded-lg p-1 backdrop-blur-md"
+                  class="flex rounded-lg bg-popover/90 p-1 shadow-menu backdrop-blur-md forced-colors:border forced-colors:border-[CanvasText]"
                 >
-                  <span
-                    class="bg-thumb shadow-thumb ease-edge-lead absolute inset-y-1 left-1 w-10 translate-x-[calc(var(--index)*100%)] rounded-sm transition-[translate] duration-330"
-                    {@attach setStyle({ "--index": String(activeIndex) })}
-                  ></span>
-                  {#each drillGuides as guide (guide.drillId)}
-                    <a
-                      class={[
-                        "text-muted-foreground hover:text-foreground aria-[current]:text-foreground relative grid size-10 place-items-center rounded-sm transition-colors duration-160 ease-out",
-                        pressable,
-                      ]}
-                      aria-current={
-                        guide.drillId === activeDrill ? "location" : undefined
-                      }
-                      aria-label={t(guide.title)}
-                      data-tip={t(guide.title)}
-                      href="#{guide.drillId}"
-                    >
-                      <DrillIcon class="size-5" drillId={guide.drillId} />
-                    </a>
-                  {/each}
+                  {#snippet children(tip)}
+                    <span
+                      class="pointer-events-none absolute inset-y-1 inset-s-1 w-10 translate-x-[calc(var(--index)*100%)] rounded-sm bg-thumb shadow-thumb transition-[translate] duration-330 ease-edge-lead rtl:translate-x-[calc(-100%*var(--index))] forced-colors:border forced-colors:border-[Highlight] pointer-coarse:w-11"
+                      style:--index={activeIndex}
+                      aria-hidden="true"
+                    ></span>
+                    {#each drillGuides as guide (guide.drillId)}
+                      <TooltipTrigger
+                        controller={tip}
+                        payload={{ text: t(guide.title) }}
+                      >
+                        {#snippet render({ props: tipProps })}
+                          <a
+                            {...tipProps}
+                            class={[
+                              "text-muted-foreground hover:text-foreground aria-[current]:text-foreground relative grid size-10 place-items-center rounded-sm pointer-coarse:size-11",
+                              pressable,
+                            ]}
+                            aria-current={
+                              guide.drillId === activeDrill
+                                ? "location"
+                                : undefined
+                            }
+                            aria-describedby={undefined}
+                            aria-label={t(guide.title)}
+                            href="#{guide.drillId}"
+                            type={undefined}
+                          >
+                            <DrillIcon class="size-5" drillId={guide.drillId} />
+                          </a>
+                        {/snippet}
+                      </TooltipTrigger>
+                    {/each}
+                  {/snippet}
                 </TooltipGroup>
               </nav>
             </div>
@@ -427,12 +555,12 @@
                 <p class={bodyText}>{t(guide.summary)}</p>
               </div>
               <StepList steps={guide.steps} />
-              <p class="text-muted-foreground text-pretty">
+              <p class="text-pretty text-muted-foreground">
                 {t(guide.benefits)}
               </p>
               <a
                 class={[buttonClass("primary", "lg"), "justify-self-start"]}
-                href={mainRouteForDrill(guide.drillId).path}
+                href={mainRouteRefs[guide.drillId].path}
               >
                 {t("Try this drill")}
               </a>
@@ -444,37 +572,42 @@
 
     <section
       id="patterns"
-      class="short:scroll-mt-16 grid scroll-mt-36 gap-6 sm:gap-10"
+      class="grid scroll-mt-36 gap-6 sm:gap-10 short:scroll-mt-16"
     >
       <div class="grid max-w-2xl gap-3">
-        <h2 class={sectionHeading}>{t("Motion paths")}</h2>
+        <h2 id="patterns-heading" class={sectionHeading}>
+          {t("Motion paths")}
+        </h2>
         <p class={bodyText}>
           {t(
             "Start with a predictable path for steady tracking. Try Random or Hard turns when you want unpredictable movement."
           )}
         </p>
       </div>
-      <nav aria-label={t("Pattern routes")}>
-        <ul class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5">
-          {#each pathRoutes as item (item.slug)}
+      <nav aria-labelledby="patterns-heading">
+        <ul
+          class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5"
+          {@attach delegateRoutes}
+        >
+          {#each PATH_ROUTES as item (item.id)}
             <li class="grid">
               <a
-                class="group/path bg-card shadow-card hover:shadow-card-hover grid gap-3 rounded-xl p-2 pb-3 transition-[box-shadow,scale] duration-220 ease-out select-none active:duration-100 motion-safe:active:scale-98"
-                {@attach runRoute(item.route)}
-                href={item.path}
+                class="group/path grid gap-3 rounded-xl bg-card p-2 pb-3 shadow-card transition-[box-shadow,scale] duration-220 ease-out select-none hover:shadow-card-hover active:duration-100 motion-safe:active:scale-98 forced-colors:border forced-colors:border-[CanvasText]"
+                data-route-slug={item.id}
+                href={item.href}
               >
                 <span
-                  class="bg-well group-hover/path:bg-well-hover group-focus-visible/path:bg-well-hover relative block aspect-4/3 overflow-hidden rounded-sm transition-colors duration-160 ease-out"
+                  class="relative block aspect-4/3 overflow-hidden rounded-sm bg-well transition-colors duration-160 ease-out group-hover/path:bg-well-hover group-focus-visible/path:bg-well-hover"
                 >
                   {#if item.unpredictable}
                     <span
-                      class="bg-popover shadow-thumb absolute inset-s-2 top-2 rounded-xs px-2 py-0.5 text-xs font-medium"
+                      class="absolute inset-s-2 top-2 max-w-[calc(100%-1rem)] truncate rounded-xs bg-popover px-2 py-0.5 text-xs font-medium shadow-thumb forced-colors:border forced-colors:border-[CanvasText]"
                     >
                       {t("Unpredictable")}
                     </span>
                   {/if}
                   <svg
-                    class="text-foreground size-full p-2"
+                    class="size-full p-2 text-foreground forced-colors:text-[CanvasText]"
                     aria-hidden="true"
                     fill="none"
                     viewBox="0 0 32 24"
@@ -486,15 +619,13 @@
                       spread={1}
                     />
                     <circle
-                      class="travel-dot fill-target"
-                      {@attach setStyle({
-                        "offset-path": `path("${item.route}")`,
-                      })}
+                      class="fill-target travel-dot"
+                      style:offset-path={`path("${item.route}")`}
                       r="1.3"
                     />
                   </svg>
                 </span>
-                <span class="text-md truncate px-2 font-medium">
+                <span class="truncate px-2 text-md font-medium">
                   {t(item.label)}
                 </span>
               </a>
@@ -511,7 +642,7 @@
         "Runs in your browser with no account or install. Practice for as long as you want."
       )}
     >
-      <ul class="divide-border border-border grid divide-y border-y">
+      <ul class="grid divide-y divide-border border-y border-border">
         {#each audiences as audience (audience.title)}
           <li class="grid gap-1.5 py-5">
             <h3 class={subHeading}>{t(audience.title)}</h3>
@@ -523,7 +654,7 @@
 
     <section
       id="controls"
-      class="short:scroll-mt-16 grid scroll-mt-36 gap-6 sm:gap-10"
+      class="grid scroll-mt-36 gap-6 sm:gap-10 short:scroll-mt-16"
     >
       <div class="grid max-w-2xl gap-3">
         <h2 class={sectionHeading}>{t("Controls")}</h2>
@@ -537,24 +668,24 @@
         class="grid items-stretch gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
       >
         <div
-          class="bg-card shadow-card grid content-center gap-5 rounded-3xl p-6"
+          class="grid content-center gap-5 rounded-3xl bg-card p-6 shadow-card forced-colors:border forced-colors:border-[CanvasText]"
         >
-          <Slider
+          <SettingSlider
             label={t("Speed")}
             onValueChange={(next) => {
-              demo.speed = next;
+              speed = next;
             }}
             setting="speed"
-            value={demo.speed}
+            value={speed}
           />
-          <Slider
+          <SettingSlider
             label={t("Size")}
             onValueChange={(next) => {
-              demo.baseRadiusPx = next;
+              baseRadiusPx = next;
             }}
             setting="baseRadiusPx"
             thumbLabel={t("Target size")}
-            value={demo.baseRadiusPx}
+            value={baseRadiusPx}
           />
         </div>
         <div class={screenFrame}>
@@ -565,7 +696,7 @@
             ]}
           >
             <svg
-              class="absolute inset-0 size-full py-5"
+              class="absolute inset-0 size-full py-5 forced-colors:text-[CanvasText]"
               aria-hidden="true"
               fill="none"
               viewBox="0 0 32 24"
@@ -576,9 +707,10 @@
                 spread={1.1}
               />
               <circle
-                class="fill-target"
-                {@attach runPlayground}
-                r={Math.max(0.35, demo.baseRadiusPx * (1.5 / 40))}
+                class="fill-target travel-dot"
+                style:offset-path={`path("${PLAYGROUND_ROUTE}")`}
+                {@attach drivePlayground}
+                r={Math.max(0.35, baseRadiusPx * (1.5 / 40))}
               />
             </svg>
           </div>
@@ -588,7 +720,7 @@
 
     <section
       id="more-guides"
-      class="short:scroll-mt-16 grid scroll-mt-36 gap-6 sm:gap-10"
+      class="grid scroll-mt-36 gap-6 sm:gap-10 short:scroll-mt-16"
       aria-labelledby="more-guides-heading"
     >
       <h2 id="more-guides-heading" class={sectionHeading}>
@@ -597,24 +729,28 @@
       <div class="grid gap-4 md:grid-cols-3">
         {#each articles as article (article.slug)}
           <a
-            class="group/article bg-card shadow-card hover:shadow-card-hover grid content-start gap-4 rounded-3xl p-2 pb-5 transition-[box-shadow,scale] duration-220 ease-out select-none active:duration-100 motion-safe:active:scale-99"
+            class="group/article grid content-start gap-4 rounded-3xl bg-card p-2 pb-5 shadow-card transition-[box-shadow,scale] duration-220 ease-out select-none hover:shadow-card-hover active:duration-100 motion-safe:active:scale-99 forced-colors:border forced-colors:border-[CanvasText]"
             href={article.path}
           >
             <span
-              class="bg-well grid aspect-2/1 place-items-center overflow-hidden rounded-xl px-5"
+              class="grid aspect-2/1 place-items-center overflow-hidden rounded-xl bg-well px-5 md:px-2 lg:px-5"
               aria-hidden="true"
             >
               {#if article.lead.kind === "comparison"}
-                <span class="grid w-full max-w-68 grid-cols-2 gap-2.5">
+                <span
+                  class="grid w-full max-w-68 grid-cols-2 gap-2.5 md:gap-2 lg:gap-2.5"
+                >
                   <span
-                    class="bg-popover shadow-thumb ease-spring grid justify-items-center gap-2.5 rounded-lg px-3 py-3.5 transition-[translate] duration-260 group-hover/article:-translate-x-1"
+                    class="grid justify-items-center gap-2.5 rounded-lg bg-popover px-3 py-3.5 shadow-thumb transition-[translate] duration-260 ease-spring group-hover/article:-translate-x-1 md:px-1.5 lg:px-3 rtl:group-hover/article:translate-x-1"
                   >
-                    <BrandMark class="size-8 rounded-sm" />
-                    {#if article.slug.includes("blinkcamp")}
-                      <span class="flex items-center gap-1.5">
+                    <BrandMark class="size-8" />
+                    {#if article.lead.illustration === "drills"}
+                      <span
+                        class="flex items-center gap-1.5 md:gap-1 lg:gap-1.5"
+                      >
                         {#each drillGuides as guide (guide.drillId)}
                           <DrillIcon
-                            class="text-foreground/85 size-3.5"
+                            class="size-3.5 text-foreground/85 forced-colors:text-inherit"
                             drillId={guide.drillId}
                           />
                         {/each}
@@ -622,68 +758,66 @@
                     {:else}
                       <span class="grid w-full gap-1.5 px-1">
                         <span
-                          class="bg-foreground/12 relative block h-1.5 w-full overflow-hidden rounded-full"
+                          class="relative block h-1.5 w-full overflow-hidden rounded-full bg-foreground/12"
                         >
                           <span
-                            class="bg-foreground/70 block h-full w-3/4 rounded-full"
+                            class="block h-full w-3/4 rounded-full bg-foreground/70"
                           ></span>
                         </span>
                         <span
-                          class="bg-foreground/12 relative block h-1.5 w-full overflow-hidden rounded-full"
+                          class="relative block h-1.5 w-full overflow-hidden rounded-full bg-foreground/12"
                         >
                           <span
-                            class="bg-foreground/70 block h-full w-1/2 rounded-full"
+                            class="block h-full w-1/2 rounded-full bg-foreground/70"
                           ></span>
                         </span>
                       </span>
                     {/if}
                   </span>
                   <span
-                    class="bg-popover/80 shadow-inset ease-spring grid justify-items-center gap-2.5 rounded-lg px-3 py-3.5 transition-[translate] duration-260 group-hover/article:translate-x-1"
+                    class="grid justify-items-center gap-2.5 rounded-lg bg-popover/80 px-3 py-3.5 shadow-inset transition-[translate] duration-260 ease-spring group-hover/article:translate-x-1 md:px-1.5 lg:px-3 rtl:group-hover/article:-translate-x-1"
                   >
                     <span
-                      class="bg-fill text-foreground grid size-8 place-items-center rounded-sm text-sm font-semibold"
+                      class="grid size-8 place-items-center rounded-sm bg-fill text-sm font-semibold text-foreground"
                     >
                       {article.lead.alternative.charAt(0)}
                     </span>
-                    {#if article.slug.includes("blinkcamp")}
+                    {#if article.lead.illustration === "drills"}
                       <span class="flex items-center gap-2">
                         <span
-                          class="bg-foreground/45 size-2 rounded-full"
+                          class="size-2 rounded-full bg-foreground/45"
                         ></span>
                         <span
-                          class="bg-foreground/15 size-1.5 rounded-full"
+                          class="size-1.5 rounded-full bg-foreground/15"
                         ></span>
                         <span
-                          class="bg-foreground/15 size-1.5 rounded-full"
+                          class="size-1.5 rounded-full bg-foreground/15"
                         ></span>
                       </span>
                     {:else}
                       <span class="grid w-full gap-1.5 px-1">
                         <span
-                          class="bg-foreground/10 block h-1.5 w-full rounded-full"
+                          class="block h-1.5 w-full rounded-full bg-foreground/10"
                         ></span>
                         <span
-                          class="bg-foreground/10 block h-1.5 w-2/3 rounded-full"
+                          class="block h-1.5 w-2/3 rounded-full bg-foreground/10"
                         ></span>
                       </span>
                     {/if}
                   </span>
                 </span>
               {:else if article.lead.kind === "routine"}
-                <span class="flex w-full gap-1.5">
+                <span class="flex w-full gap-1.5 md:gap-1 lg:gap-1.5">
                   {#each article.lead.steps as step (step.drillId)}
                     <span
-                      class="bg-popover shadow-thumb flex h-16 min-w-13 grow-(--span) basis-0 flex-col items-center justify-center gap-1 rounded-lg px-1.5"
-                      {@attach setStyle({
-                        "--span": String(
-                          step.minutes === 1 ? 1.25 : step.minutes * 0.78
-                        ),
-                      })}
+                      class="flex h-16 min-w-0 grow-(--span) basis-auto flex-col items-center justify-center gap-1 overflow-hidden rounded-lg bg-popover px-1 shadow-thumb lg:min-w-13 lg:px-1.5"
+                      style:--span={
+                        step.minutes === 1 ? 1.25 : step.minutes * 0.78
+                      }
                     >
                       <DrillIcon class="size-4.5" drillId={step.drillId} />
                       <span
-                        class="text-muted-foreground text-xs font-medium whitespace-nowrap tabular-nums"
+                        class="max-w-full truncate text-xs font-medium text-muted-foreground tabular-nums md:text-2xs lg:text-xs"
                       >
                         {formatMinutes(step.minutes)}
                       </span>
@@ -692,14 +826,12 @@
                 </span>
               {/if}
             </span>
-            <span class="grid gap-1.5 px-3">
+            <div class="grid gap-1.5 px-3">
               <h3 class={subHeading}>{t(article.heading)}</h3>
-              <span
-                class="text-muted-foreground line-clamp-3 text-sm text-pretty"
-              >
+              <p class="line-clamp-3 text-sm text-pretty text-muted-foreground">
                 {t(article.description)}
-              </span>
-            </span>
+              </p>
+            </div>
           </a>
         {/each}
       </div>
@@ -709,24 +841,24 @@
       id="references"
       heading={t("References")}
       intro={t(
-        "Background reading only. These sources do not prove FoveaFlow improves eyesight or game performance."
+        "Background reading only. These sources don't prove FoveaFlow improves eyesight or game performance."
       )}
     >
-      <ul class="divide-border border-border grid divide-y border-b lg:-mt-3.5">
-        {#each referenceItems as ref (ref.url)}
+      <ul class="grid divide-y divide-border border-b border-border lg:-mt-3.5">
+        {#each REFERENCE_ITEMS as ref (ref.url)}
           <li>
             <a
-              class="group/ref text-md hover:bg-fill -mx-3 flex items-center gap-4 rounded-lg px-3 py-4 transition-colors duration-160 ease-out"
+              class="group/ref -mx-3 flex items-center gap-4 rounded-lg px-3 py-4 text-md transition-colors duration-160 ease-out hover:bg-fill"
               href={ref.url}
               rel="noopener noreferrer"
               target="_blank"
             >
               <span class="grid flex-1 gap-0.5">
                 <span class="text-pretty">{t(ref.label)}</span>
-                <span class="text-muted-foreground text-xs">{ref.host}</span>
+                <span class="text-xs text-muted-foreground">{ref.host}</span>
               </span>
               <Icon
-                class="text-muted-foreground ease-spring group-hover/ref:text-foreground size-4 shrink-0 transition-[translate,color] duration-260 group-hover/ref:translate-x-0.5 group-hover/ref:-translate-y-0.5 rtl:-scale-x-100"
+                class="size-4 shrink-0 text-muted-foreground transition-[translate,color] duration-260 ease-spring group-hover/ref:translate-x-0.5 group-hover/ref:-translate-y-0.5 not-forced-colors:group-hover/ref:text-foreground rtl:-scale-x-100 rtl:group-hover/ref:-translate-x-0.5 forced-colors:text-inherit"
                 icon={ArrowUpRight01Icon}
               />
             </a>
@@ -744,28 +876,21 @@
 </SiteShell>
 
 <style>
-  :global(.stage-layer) {
+  .stage > :global(.stage-layer) {
     transition:
       opacity 300ms var(--ease-out),
-      filter 300ms var(--ease-out),
       scale 300ms var(--ease-out);
   }
 
-  :global(.stage-layer.is-idle) {
+  .stage > :global(.stage-layer.is-idle) {
     opacity: 0;
-    filter: blur(4px);
     scale: 0.96;
     transition-duration: 160ms;
   }
 
-  :global(.stage-layer.is-idle[data-playing] *) {
-    animation-play-state: paused;
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    :global(.stage-layer),
-    :global(.stage-layer.is-idle) {
-      filter: none;
+    .stage > :global(.stage-layer),
+    .stage > :global(.stage-layer.is-idle) {
       scale: 1;
     }
   }

@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bun \"$CLAUDE_PROJECT_DIR/scripts/lint-edited-file.ts\""
+            "command": "PATH=\"${PATH:+${PATH}:}${HOME:+$HOME/.bun/bin:}/opt/homebrew/bin:/usr/local/bin\" bun \"$CLAUDE_PROJECT_DIR/scripts/lint-edited-file.ts\""
           }
         ]
       }

@@ -6,6 +6,7 @@ if (!Number.isInteger(port) || port < 1 || port > 65_535) {
   throw new Error("TEST_PORT must be an integer between 1 and 65535.");
 }
 
+const isCi = process.env["CI"] === "true" || process.env["CI"] === "1";
 const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
@@ -23,8 +24,8 @@ export default defineConfig({
       use: { ...devices["Pixel 5"] },
     },
   ],
-  reporter: process.env["CI"] === undefined ? "list" : [["github"], ["list"]],
-  testDir: "./tests",
+  reporter: isCi ? [["github"], ["list"], ["html", { open: "never" }]] : "list",
+  testDir: "./tests/browser",
   testMatch: "**/*.playwright.ts",
   timeout: 30_000,
   use: {
@@ -35,7 +36,7 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: `bunx wrangler dev --ip 127.0.0.1 --port ${port} --log-level error`,
+    command: `bunx --no-install wrangler dev --ip 127.0.0.1 --port ${port} --inspector-port 0 --show-interactive-dev-session=false --log-level error`,
     reuseExistingServer: false,
     timeout: 30_000,
     url: baseURL,

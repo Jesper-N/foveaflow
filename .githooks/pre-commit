@@ -1,3 +1,20 @@
 #!/bin/sh
 set -eu
-exec bun run lint
+export PATH="${PATH:+${PATH}:}${HOME:+$HOME/.bun/bin:}/opt/homebrew/bin:/usr/local/bin"
+
+if [ -z "$(git diff --cached --name-only --diff-filter=ACMR)" ]; then
+  exit 0
+fi
+
+# Reject partially staged files so disk linting matches the exact staged commit.
+if git diff --cached --name-only -z --diff-filter=ACMR | xargs -0 git diff --name-only -- | grep -q .; then
+  printf 'pre-commit: staged files have unstaged changes; stage or stash them first.\n' >&2
+  exit 1
+fi
+
+git diff --cached --name-only -z --diff-filter=ACMR | xargs -0 bunx --no-install ultracite check --
+
+if git diff --cached --name-only --diff-filter=ACMR | grep -qE '^src/.*\.svelte(\.ts)?$'; then
+  git diff --cached --name-only -z --diff-filter=ACMR -- 'src/*.svelte' 'src/**/*.svelte' 'src/*.svelte.ts' 'src/**/*.svelte.ts' |
+    xargs -0 bunx --no-install eslint --config eslint.svelte.config.ts --max-warnings 0 --no-warn-ignored --
+fi

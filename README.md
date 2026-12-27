@@ -5,8 +5,8 @@
 <h1 align="center">FoveaFlow</h1>
 
 <p align="center">
-  Browser drills for visual tracking, quick refocus, peripheral awareness, and focus under distraction.<br />
-  Free, no account or install. Settings stay in your browser.
+  Browser vision drills for smooth tracking, quick refocus, peripheral awareness, and focus through clutter.<br />
+  Free to use with no account or install. Your settings stay in browser storage.
 </p>
 
 <p align="center">
@@ -23,31 +23,31 @@
 
 ## Development
 
-Requires [Bun](https://bun.com/) 1.4.5 and Node.js 26.
+FoveaFlow runs on [Bun](https://bun.com/) 1.4.5 and Node.js 22.23.4+ (22.x), 24.15.0+ (24.x), or 26.15.0+ (CI uses Node 26.15.0 from `.node-version`).
 
 ```bash
+# Clone, install dependencies, and start the dev server
 git clone https://github.com/Jesper-N/foveaflow.git && cd foveaflow
 bun install
 bun run dev        # http://127.0.0.1:4321
+
+# Build, preview, fix, and run the full check pipeline
+bun run build      # build static output to dist/ with module preloads
+bun run preview    # build dist/ and serve it locally through Wrangler
+bun run fix        # apply ESLint, Oxlint, and Oxfmt fixes
+bun run verify     # run lint, type checks, i18n, Tailwind, tests, and audit
 ```
 
-```bash
-bun run build      # build static site to dist/
-bun run preview    # preview production build on Wrangler
-bun run fix        # run lint fixes and formatting
-bun run verify     # run all CI checks
-```
-
-Built with [Astro](https://astro.build/), [Svelte 5](https://svelte.dev/), [ui-sdk](https://ui-sdk.dev/), and [Tailwind CSS 4](https://tailwindcss.com/). Drills run on a plain TypeScript canvas engine.
+The site combines [Astro](https://astro.build/), [Svelte 5](https://svelte.dev/), [ui-sdk](https://ui-sdk.dev/), and [Tailwind CSS 4](https://tailwindcss.com/) over a plain TypeScript canvas engine.
 
 ## Contributing
 
-- Commits run `lint`; pushes run `verify`. Merging to `main` deploys to Cloudflare Workers once CI passes.
-- Browser tests require Chromium (`bunx playwright install chromium`) and run on port `4323` (override with `TEST_PORT`).
-- UI copy uses English strings at call sites (`t("...")`) and positional JSON arrays across the 10 dictionaries in `src/lib/i18n/dictionaries/` aligned by index with `en.json` (checked by `bun run check:i18n`).
-- Motion paths are snapshot-tested. When a path changes intentionally, run `bun test tests/unit --update-snapshots`.
-- Tokens, components, and motion follow [`docs/design/design.md`](docs/design/design.md).
+- Git hooks run automatically after `bun install` (via `prepare`): `pre-commit` lints staged files, and `pre-push` runs verification on non-delete pushes. Merges to `main` deploy to Cloudflare Workers once CI is green.
+- Playwright browser tests (`tests/browser/`) need Chromium (`bunx playwright install chromium`) and serve `dist/` on port `4323` (`TEST_PORT` overrides the port).
+- Interface copy uses English source strings (from `t("...")` call sites and content or settings catalogs) backed by 10 index-aligned JSON arrays in `src/lib/i18n/dictionaries/` (including `en.json`), verified by `bun run check:i18n`.
+- Motion paths have snapshot tests in `tests/unit/`. Run `bun test --update-snapshots` only when changing a path on purpose.
+- Visual tokens, components, and motion rules live in [`docs/design/design.md`](docs/design/design.md).
 
 <br />
 
-<p align="center"><sub>MIT License</sub></p>
+<p align="center"><sub><a href="LICENSE">MIT License</a></sub></p>

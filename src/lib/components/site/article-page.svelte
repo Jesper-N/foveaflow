@@ -1,79 +1,64 @@
 <script lang="ts">
-  import { mainRouteForDrill, siteMetadata } from "$lib/content/content";
-  import type { ContentPage } from "$lib/content/pages";
+  import { articleCatalog } from "$lib/content/pages";
+  import type { ArticleSlug } from "$lib/content/pages";
+  import { mainRouteRefs } from "$lib/content/route-paths";
+  import { siteMetadata } from "$lib/content/site-meta";
   import { formatDate, formatMinutes, t } from "$lib/i18n/i18n.svelte";
   import { getDrill } from "$lib/trainer/settings/settings";
 
   import DrillIcon from "../icons/drill-icon.svelte";
   import DrillPreview from "../icons/drill-preview.svelte";
   import BrandMark from "../ui/brand-mark.svelte";
-  import { buttonClass, pageWidth, textLink } from "../ui/styles";
+  import { buttonClass } from "../ui/styles";
+  import DocSectionBody from "./doc-section-body.svelte";
   import PageCta from "./page-cta.svelte";
   import PageHero from "./page-hero.svelte";
   import PageSection from "./page-section.svelte";
   import SectionNav from "./section-nav.svelte";
   import SiteShell from "./site-shell.svelte";
-  import StepList from "./step-list.svelte";
+  import { pageWidth, textLink } from "./site-styles";
 
   interface Props {
-    page: ContentPage;
+    slug: ArticleSlug;
   }
 
-  let { page }: Props = $props();
+  let { slug }: Props = $props();
 
-  const cellClass = "border-border px-5 py-3.5 sm:px-6 sm:py-4 text-start";
+  const cellClass =
+    "border-border px-4 py-3.5 text-start wrap-break-word hyphens-auto md:px-6 md:py-4";
 
   const headCellClass = `${cellClass} align-middle`;
   const bodyCellClass = `${cellClass} align-baseline`;
 
   let activeStepIndex = $state<number | null>(null);
+  let page = $derived(articleCatalog[slug]);
 
   let contents = $derived(
     page.sections.map(({ id, heading }) => ({ id, label: heading }))
   );
 
-  let pageUi = $derived(
-    page.kind === "article"
-      ? {
-          actions: articleActions,
-          breadcrumb: [
-            { href: "/guide/", label: "Guide" },
-            { label: page.kicker },
-          ],
-          cta: page.primaryCta,
-          gap: "pt-12 lg:pt-16",
-          lead: page.lead,
-        }
-      : {
-          actions: undefined,
-          breadcrumb: [
-            { href: "/", label: "FoveaFlow" },
-            { label: page.label },
-          ],
-          cta: null,
-          gap: "pt-16 lg:pt-20",
-          lead: { kind: "none" as const },
-        }
-  );
+  let breadcrumb = $derived([
+    { href: "/", label: siteMetadata.name },
+    { href: "/guide/", label: "Guide" },
+    { label: page.kicker },
+  ]);
 </script>
 
 {#snippet articleActions()}
-  {#if page.kind === "article"}
-    <a class={buttonClass("primary", "lg")} href={page.primaryCta.href}>
-      {t(page.primaryCta.label)}
+  <a class={buttonClass("primary", "lg")} href={page.primaryCta.href}>
+    {t(page.primaryCta.label)}
+  </a>
+  {#if page.secondaryCta}
+    <a class={buttonClass("secondary", "lg")} href={page.secondaryCta.href}>
+      {t(page.secondaryCta.label)}
     </a>
-    {#if page.secondaryCta}
-      <a class={buttonClass("secondary", "lg")} href={page.secondaryCta.href}>
-        {t(page.secondaryCta.label)}
-      </a>
-    {/if}
   {/if}
 {/snippet}
 
 <SiteShell path={page.path}>
   <PageHero
-    actions={pageUi.actions}
-    breadcrumb={pageUi.breadcrumb}
+    actions={articleActions}
+    {breadcrumb}
     lede={t(page.summary)}
     title={t(page.heading)}
   >
@@ -82,17 +67,17 @@
       <time datetime={page.lastModified}>{formatDate(page.lastModified)}</time>
     {/snippet}
 
-    {#if pageUi.lead.kind === "comparison"}
-      {const { alternative, rows, source } = $derived(pageUi.lead)}
+    {#if page.lead.kind === "comparison"}
+      {const { alternative, rows, source } = $derived(page.lead)}
       <section class="grid gap-6" aria-labelledby="feature-comparison">
         <h2 id="feature-comparison" class="sr-only">
           {t("Feature comparison")}
         </h2>
         <div
-          class="bg-well shadow-inset hidden overflow-x-auto rounded-3xl p-2 sm:block"
+          class="hidden overflow-x-auto rounded-3xl bg-well p-2 shadow-inset sm:block forced-colors:border forced-colors:border-[CanvasText]"
         >
           <table
-            class="text-md w-full table-fixed border-separate border-spacing-0"
+            class="w-full table-fixed border-separate border-spacing-0 text-md"
           >
             <caption class="sr-only">
               {siteMetadata.name}
@@ -101,9 +86,9 @@
               {t("Feature comparison")}
             </caption>
             <colgroup>
-              <col class="w-[22%]" />
-              <col class="w-[39%]" />
-              <col class="w-[39%]" />
+              <col class="w-[26%]" />
+              <col class="w-[37%]" />
+              <col class="w-[37%]" />
             </colgroup>
             <thead>
               <tr>
@@ -124,7 +109,7 @@
                   scope="col"
                 >
                   <span class="inline-flex items-center gap-2 align-middle">
-                    <BrandMark class="size-5 rounded-xs" />
+                    <BrandMark class="size-5" rounded="xs" />
                     {siteMetadata.name}
                   </span>
                 </th>
@@ -174,35 +159,46 @@
         </div>
         <div class="grid gap-3 sm:hidden">
           {#each rows as row (row.feature)}
-            <article class="bg-card shadow-card grid gap-2 rounded-xl p-2">
-              <h3 class="text-md px-3.5 pt-2 font-semibold">
+            <article
+              class="grid gap-2 rounded-xl bg-card p-2 shadow-card forced-colors:border forced-colors:border-[CanvasText]"
+            >
+              <h3 class="px-3.5 pt-2 text-md font-semibold">
                 {t(row.feature)}
               </h3>
-              <div class="bg-well shadow-inset grid gap-1 rounded-sm p-3.5">
+              <div
+                class="grid gap-1 rounded-sm bg-well p-3.5 shadow-inset forced-colors:border forced-colors:border-[CanvasText]"
+              >
                 <span class="flex items-center gap-2 text-xs font-semibold">
-                  <BrandMark class="size-4 rounded-xs" />
+                  <BrandMark class="size-4" rounded="xs" />
                   {siteMetadata.name}
                 </span>
                 <p class="text-md text-pretty">{t(row.foveaflow)}</p>
               </div>
               <div class="grid gap-1 px-3.5 pt-1 pb-2.5">
-                <span class="text-muted-foreground text-xs font-medium">
+                <span class="text-xs font-medium text-muted-foreground">
                   {alternative}
                 </span>
-                <p class="text-muted-foreground text-md text-pretty">
+                <p class="text-md text-pretty text-muted-foreground">
                   {t(row.alternative)}
                 </p>
               </div>
             </article>
           {/each}
         </div>
+        {const [checkedBefore = "", checkedAfter = ""] = $derived(
+          t("Checked against the public browser interface on {date}.").split(
+            "{date}"
+          )
+        )}
         <p
-          class="text-muted-foreground mx-auto max-w-2xl text-center text-sm text-pretty"
+          class="mx-auto max-w-2xl text-center text-sm text-pretty text-muted-foreground"
         >
-          {t("Checked against the public browser interface on")}
-          <time class="whitespace-nowrap" datetime={page.lastModified}>
+          {checkedBefore}<time
+            class="whitespace-nowrap"
+            datetime={page.lastModified}
+          >
             {formatDate(page.lastModified)}
-          </time>.
+          </time>{checkedAfter}
           <a
             class={textLink}
             href={source.href}
@@ -213,32 +209,45 @@
           </a>
         </p>
       </section>
-    {:else if pageUi.lead.kind === "routine"}
-      {const { steps } = $derived(pageUi.lead)}
+    {:else if page.lead.kind === "routine"}
+      {const { steps } = $derived(page.lead)}
       <nav aria-label={t("Choose a drill")}>
         <ol
-          class="bg-card shadow-card grid gap-1.5 rounded-3xl p-2 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1.75fr)_minmax(0,1.35fr)_minmax(0,1.35fr)]"
-          onpointerleave={() => (activeStepIndex = null)}
+          class="grid gap-1.5 rounded-3xl bg-card p-2 shadow-card lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1.75fr)_minmax(0,1.35fr)_minmax(0,1.35fr)] forced-colors:border forced-colors:border-[CanvasText]"
+          onpointerleave={() => {
+            activeStepIndex = null;
+          }}
         >
           {#each steps as step, index (step.drillId)}
             {const isActive = $derived(activeStepIndex === index)}
             <li class="grid">
               <a
                 class={[
-                  "grid rounded-xl outline-offset-2 transition-[background-color,box-shadow,opacity,scale] duration-160 ease-out select-none active:duration-100 motion-safe:active:scale-98 lg:pb-3.5",
-                  isActive ? "bg-popover shadow-thumb" : "bg-well",
-                  activeStepIndex !== null && !isActive && "opacity-65",
+                  "grid rounded-xl outline-offset-2 transition-[background-color,box-shadow,scale] duration-160 ease-out select-none active:duration-100 motion-safe:active:scale-98 lg:pb-3.5",
+                  isActive
+                    ? "bg-popover shadow-thumb forced-colors:border forced-colors:border-[Highlight]"
+                    : "bg-well forced-colors:border forced-colors:border-[CanvasText]",
                 ]}
                 aria-label="{t(getDrill(step.drillId).name)}, {formatMinutes(
                   step.minutes
                 )}"
-                href={mainRouteForDrill(step.drillId).path}
-                onblur={() => (activeStepIndex = null)}
-                onfocus={() => (activeStepIndex = index)}
-                onpointerenter={() => (activeStepIndex = index)}
+                href={mainRouteRefs[step.drillId].path}
+                onblur={() => {
+                  activeStepIndex = null;
+                }}
+                onfocus={(event) => {
+                  if (event.currentTarget.matches(":focus-visible")) {
+                    activeStepIndex = index;
+                  }
+                }}
+                onpointerenter={(event) => {
+                  if (event.pointerType !== "touch") {
+                    activeStepIndex = index;
+                  }
+                }}
               >
                 <span
-                  class="relative isolate flex h-12 items-center gap-3 overflow-hidden px-4 lg:h-58 lg:items-start lg:px-4 lg:pt-3.5"
+                  class="relative isolate flex min-h-12 items-center gap-3 overflow-hidden px-4 py-2.5 lg:h-58 lg:items-start lg:py-0 lg:pt-3.5"
                 >
                   <span
                     class="pointer-events-none absolute inset-x-3 top-12 bottom-2 -z-1 flex items-center justify-center max-lg:hidden"
@@ -246,31 +255,39 @@
                   >
                     <DrillPreview
                       class={[
-                        "size-full max-h-full max-w-full bg-transparent!",
+                        "size-full max-h-full max-w-full transition-opacity duration-160 ease-out",
                         isActive
                           ? "[--background:var(--color-popover)]"
                           : "[--background:var(--color-well)]",
+                        activeStepIndex !== null && !isActive && "opacity-55",
                       ]}
-                      backdrop="fovea"
+                      backdrop="transparent"
                       drillId={step.drillId}
                       playing={isActive}
                     />
                   </span>
-                  <DrillIcon class="size-5 lg:hidden" drillId={step.drillId} />
+                  <DrillIcon
+                    class="size-5 shrink-0 lg:hidden"
+                    drillId={step.drillId}
+                  />
                   <span
-                    class="lg:text-md min-w-0 text-base font-medium tracking-tight lg:whitespace-nowrap"
+                    class="min-w-0 text-base font-medium tracking-tight lg:truncate lg:text-md"
                   >
                     {t(getDrill(step.drillId).name)}
                   </span>
-                  <span class="text-muted-foreground text-md ms-auto lg:hidden">
+                  <span
+                    class="ms-auto shrink-0 text-md whitespace-nowrap text-muted-foreground lg:hidden forced-colors:text-inherit"
+                  >
                     {formatMinutes(step.minutes)}
                   </span>
                 </span>
                 <span class="grid gap-2 px-4 pt-2 max-lg:hidden">
-                  <span class="bg-fill-active relative h-0.5 rounded-full">
+                  <span
+                    class="relative h-0.5 rounded-full bg-fill-active forced-colors:bg-[CanvasText]"
+                  >
                     <span
                       class={[
-                        "bg-foreground/85 absolute inset-0 origin-left rounded-full transition-[scale] duration-330 ease-out rtl:origin-right",
+                        "bg-foreground/85 absolute inset-0 origin-left rounded-full transition-[scale] duration-330 ease-out rtl:origin-right forced-colors:bg-[Highlight]",
                         !isActive && "scale-x-0",
                       ]}
                     ></span>
@@ -278,7 +295,7 @@
                   <span
                     class={[
                       "text-sm font-medium tabular-nums transition-colors duration-160 ease-out",
-                      !isActive && "text-muted-foreground",
+                      !isActive && "not-forced-colors:text-muted-foreground",
                     ]}
                   >
                     {formatMinutes(step.minutes)}
@@ -293,57 +310,16 @@
   </PageHero>
 
   <SectionNav links={contents} />
-  <div class={[pageWidth, "grid gap-16 lg:gap-24", pageUi.gap]}>
+  <div class={[pageWidth, "grid gap-16 pt-12 lg:gap-24 lg:pt-16"]}>
     {#each page.sections as section (section.id)}
       <PageSection id={section.id} heading={t(section.heading)}>
-        {#each section.body ?? [] as paragraph (paragraph)}
-          <p class="text-muted-foreground max-w-xl text-base text-pretty">
-            {t(paragraph)}
-          </p>
-        {/each}
-        {#if section.orderedList}
-          <StepList
-            class="text-muted-foreground max-w-xl gap-3 text-base text-pretty"
-            steps={section.orderedList}
-          />
-        {/if}
-        {#if section.list}
-          <ul class="text-muted-foreground grid max-w-xl gap-3">
-            {#each section.list as item (item)}
-              <li class="flex gap-3 text-base text-pretty">
-                <span
-                  class="mt-2.5 size-1.5 shrink-0 rounded-full bg-current"
-                  aria-hidden="true"
-                ></span>
-                {t(item)}
-              </li>
-            {/each}
-          </ul>
-        {/if}
-        {#if section.links}
-          <ul class="grid gap-2">
-            {#each section.links as link (link.url)}
-              <li>
-                <a
-                  class={textLink}
-                  href={link.url}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                >
-                  {t(link.label)}
-                </a>
-              </li>
-            {/each}
-          </ul>
-        {/if}
+        <DocSectionBody {section} />
       </PageSection>
     {/each}
-    {#if pageUi.cta}
-      <PageCta
-        href={pageUi.cta.href}
-        label={t(pageUi.cta.label)}
-        title={t("Try it with your settings")}
-      />
-    {/if}
+    <PageCta
+      href={page.primaryCta.href}
+      label={t(page.primaryCta.label)}
+      title={t("Try it with your settings")}
+    />
   </div>
 </SiteShell>

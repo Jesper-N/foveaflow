@@ -7,6 +7,7 @@
     },
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
+    "erasableSyntaxOnly": true,
     "exactOptionalPropertyTypes": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,
@@ -26,6 +27,7 @@
     "scripts/**/*.ts",
     "src/**/*",
     "src/pages/.well-known/**/*",
+    "svelte.config.js",
     "tests/**/*.ts"
   ],
   "exclude": ["dist", "node_modules"]

@@ -1,9 +1,21 @@
 @import "@ui-sdk/core/layer.css";
-@import "tailwindcss";
+@import "tailwindcss" source("../");
+
+@source not "../assets";
+@source not "../lib/agent.ts";
+@source not "../lib/agent-runtime.ts";
+@source not "../lib/components/trainer/trainer.svelte.ts";
+@source not "../lib/components/ui/motion.ts";
+@source not "../lib/content";
+@source not "../lib/i18n";
+@source not "../lib/seo";
+@source not "../lib/sound";
+@source not "../lib/trainer";
+@source not "../pages/.well-known";
 
 /* Tokens are documented in docs/design/design.md. Keep the two in sync. */
 
-@custom-variant dark (&:where(.dark, .dark *):not(.light-stage, .light-stage *));
+@custom-variant dark (&:where(.dark, .dark *):where(:not(.light-stage, .light-stage *)));
 @custom-variant short (@media (max-height: 32rem));
 
 @font-face {
@@ -30,11 +42,11 @@
     U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-:root,
-.dark {
+:root {
   color-scheme: light;
   --background: light-dark(#f4f4f5, #111111);
   --foreground: light-dark(#1a1b1e, #edeef0);
+  --target: var(--foreground);
   --popover: light-dark(#fdfdfe, #1a1a1a);
   --dot: light-dark(rgb(16 18 22 / 0.2), rgb(255 255 255 / 0.11));
 }
@@ -47,11 +59,29 @@
   color-scheme: light;
 }
 
+@media (forced-colors: active) {
+  :root {
+    --background: Canvas;
+    --target: CanvasText;
+  }
+}
+
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
+.no-js .trainer-stage {
+  display: none !important;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-canvas: var(--background);
-  --color-target: var(--foreground);
+  --color-target: var(--target);
   --color-card: light-dark(#fdfdfe, #202020);
   --color-popover: var(--popover);
   --color-menu: light-dark(#ffffff, #262626);
@@ -67,27 +97,31 @@
   );
   --color-secondary: light-dark(#ffffff, #252527);
   --color-secondary-hover: light-dark(#ececef, #2f2f32);
-  --color-track-fill: light-dark(rgb(26 27 30 / 0.72), rgb(255 255 255 / 0.24));
+  --color-track-fill: light-dark(rgb(26 27 30 / 0.72), rgb(255 255 255 / 0.36));
   --color-track-fill-hover: light-dark(
     rgb(26 27 30 / 0.82),
-    rgb(255 255 255 / 0.32)
+    rgb(255 255 255 / 0.44)
   );
   --color-track-fill-active: light-dark(
     rgb(26 27 30 / 0.9),
-    rgb(255 255 255 / 0.4)
+    rgb(255 255 255 / 0.52)
   );
   --color-border: light-dark(rgb(26 27 30 / 0.09), rgb(255 255 255 / 0.09));
-  --color-ring: #4d6cf3;
+  --color-ring: light-dark(#3b5bdb, #7591ff);
   --color-thumb: light-dark(#ffffff, rgb(255 255 255 / 0.11));
   --color-well: light-dark(#eeeef1, #2b2b2e);
   --color-well-hover: light-dark(#dfdfe3, #3e3e43);
   --shadow-inset: inset 0 0 0 1px
     light-dark(rgb(26 27 30 / 0.08), rgb(255 255 255 / 0.09));
-  --shadow-swatch: inset 0 0 0 1px
-    light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.2));
+  --shadow-control: inset 0 0 0 1px
+    light-dark(rgb(26 27 30 / 0.52), rgb(255 255 255 / 0.46));
+  --shadow-swatch: 0 0 0 1px
+    light-dark(rgb(26 27 30 / 0.52), rgb(255 255 255 / 0.46));
   --shadow-knob:
     0 0 0 0.5px rgb(0 0 0 / 0.14),
     0 1px 2px light-dark(rgb(0 0 0 / 0.28), rgb(0 0 0 / 0.5));
+  --shadow-color-thumb:
+    0 0 0 2px #ffffff, 0 0 0 3px rgb(0 0 0 / 0.24), 0 2px 4px rgb(0 0 0 / 0.3);
   --shadow-card:
     0 0 0 1px light-dark(rgb(26 27 30 / 0.08), rgb(255 255 255 / 0.1)),
     inset 0 0.5px 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.08)),
@@ -107,7 +141,7 @@
     0 2px 6px light-dark(rgb(26 27 30 / 0.05), rgb(0 0 0 / 0.36)),
     0 10px 24px -6px light-dark(rgb(26 27 30 / 0.11), rgb(0 0 0 / 0.56));
   --shadow-thumb:
-    0 0 0 1px light-dark(rgb(26 27 30 / 0.08), rgb(255 255 255 / 0.12)),
+    0 0 0 1px light-dark(rgb(26 27 30 / 0.52), rgb(255 255 255 / 0.46)),
     inset 0 0.5px 0 light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.1)),
     0 1px 2px light-dark(rgb(26 27 30 / 0.07), rgb(0 0 0 / 0.34));
   --drop-shadow-thumb: 0 1px 2px
@@ -152,7 +186,6 @@
   --text-9xl: initial;
 
   --tracking-tight: -0.01em;
-  --tracking-wide: 0.01em;
 
   --radius-xs: 0.25rem;
   --radius-sm: 0.5rem;
@@ -234,7 +267,7 @@
   html {
     -webkit-tap-highlight-color: transparent;
     text-size-adjust: 100%;
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background font-sans text-foreground antialiased;
   }
 
   body {
@@ -248,7 +281,7 @@
   }
 
   :focus-visible {
-    @apply outline-ring outline-2 outline-offset-2;
+    @apply outline-2 outline-offset-2 outline-ring;
   }
 
   * {
@@ -308,15 +341,14 @@ html[data-i18n-pending="true"] body > * {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
+  *:not(.list-more),
   ::before,
   ::after {
     animation-duration: 1ms !important;
     animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
-    transition-property:
-      color, background-color, border-color, outline-color, fill, stroke,
-      opacity, box-shadow !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
 }
@@ -361,7 +393,7 @@ html[data-i18n-pending="true"] body > * {
 
 @utility list-more {
   position: sticky;
-  bottom: calc(-0.375rem - env(safe-area-inset-bottom));
+  bottom: -0.5rem;
   z-index: 2;
   height: 0.75rem;
   margin-top: -0.75rem;
@@ -371,6 +403,10 @@ html[data-i18n-pending="true"] body > * {
   animation: list-more linear both;
   animation-timeline: scroll();
   animation-range: calc(100% - 0.75rem) 100%;
+
+  [data-presentation="sheet"] & {
+    bottom: calc(-0.5rem - env(safe-area-inset-bottom));
+  }
 }
 
 @keyframes list-more {
@@ -387,21 +423,21 @@ html[data-i18n-pending="true"] body > * {
     bottom 330ms var(--ease-edge-lead),
     opacity 160ms var(--ease-out);
 
-  &:is([data-activation-direction="right"]),
+  &[data-activation-direction="right"],
   [data-direction="right"] & {
     transition:
       right 330ms var(--ease-edge-lead),
-      left var(--trail, 790ms) var(--ease-edge-trail),
+      left var(--trail, 420ms) var(--ease-edge-trail),
       top 330ms var(--ease-edge-lead),
       bottom 330ms var(--ease-edge-lead),
       opacity 160ms var(--ease-out);
   }
 
-  &:is([data-activation-direction="left"]),
+  &[data-activation-direction="left"],
   [data-direction="left"] & {
     transition:
       left 330ms var(--ease-edge-lead),
-      right var(--trail, 790ms) var(--ease-edge-trail),
+      right var(--trail, 420ms) var(--ease-edge-trail),
       top 330ms var(--ease-edge-lead),
       bottom 330ms var(--ease-edge-lead),
       opacity 160ms var(--ease-out);
@@ -428,16 +464,6 @@ html[data-i18n-pending="true"] body > * {
   }
 }
 
-@utility scroll-fade-y {
-  mask-image: linear-gradient(
-    to bottom,
-    transparent,
-    #000 0.75rem,
-    #000 calc(100% - 1rem),
-    transparent
-  );
-}
-
 @utility scroll-fade-x {
   mask-image: linear-gradient(
     to right,
@@ -446,15 +472,21 @@ html[data-i18n-pending="true"] body > * {
     #000 calc(100% - 2.25rem),
     transparent
   );
+
+  &:dir(rtl) {
+    mask-image: linear-gradient(
+      to left,
+      transparent,
+      #000 1rem,
+      #000 calc(100% - 2.25rem),
+      transparent
+    );
+  }
 }
 
 @utility travel-dot {
   offset-rotate: 0deg;
   offset-distance: 0%;
-
-  &:not([style]) {
-    opacity: 0;
-  }
 }
 
 @keyframes travel {

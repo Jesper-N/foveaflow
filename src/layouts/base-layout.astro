@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
-import { siteMetadata } from "$lib/content/content";
+import { themeColors } from "$lib/color";
+import { siteMetadata } from "$lib/content/site-meta";
 import { inlineScriptHash } from "$lib/csp";
 import { localeBootScript } from "$lib/i18n/boot-script";
 import {
@@ -10,20 +11,34 @@ import {
   serializeJsonLd,
 } from "$lib/seo/head";
 import type { StructuredData } from "$lib/seo/head";
-import { createInitialModeExpression } from "mode-watcher";
+import { themeBootScript } from "$lib/theme-boot";
 
 import interLatin from "../assets/fonts/inter-latin.woff2?url";
 
-export interface Props {
+interface BaseLayoutCommonProps {
   title: string;
   description: string;
   canonicalPath?: `/${string}`;
   structuredData?: StructuredData;
-  ogType?: "website" | "article";
   ogDescription?: string;
   twitterDescription?: string;
   robots?: string;
+  includeSocialImage?: boolean;
 }
+
+export type Props = BaseLayoutCommonProps &
+  (
+    | {
+        ogType?: "website";
+        publishedTime?: never;
+        lastModified?: never;
+      }
+    | {
+        ogType: "article";
+        publishedTime?: string;
+        lastModified?: string;
+      }
+  );
 
 const {
   title,
@@ -33,57 +48,82 @@ const {
   ogType = "website",
   ogDescription = description,
   twitterDescription = ogDescription,
+  publishedTime,
+  lastModified,
   robots = robotsMeta.index,
+  includeSocialImage = true,
 } = Astro.props;
 
 const site = getSiteOrigin(Astro.site);
 const canonicalUrl = canonicalPath && absoluteUrl(canonicalPath, site);
 const ogImageUrl = absoluteUrl(siteMetadata.imagePath, site);
-const themeBootScript = `try{if(localStorage.getItem("mode-watcher-mode")!=="light")localStorage.removeItem("mode-watcher-mode")}catch{}${createInitialModeExpression({ defaultMode: "dark" })}`;
 
-Astro.csp?.insertScriptHash(inlineScriptHash(themeBootScript));
+Astro.csp?.insertScriptHash(await inlineScriptHash(themeBootScript));
 
-Astro.csp?.insertScriptHash(inlineScriptHash(localeBootScript));
+Astro.csp?.insertScriptHash(await inlineScriptHash(localeBootScript));
+
+const ICON_VERSION = "15";
 
 const icons = [
-  ["image/x-icon", "16x16 32x32 48x48", "/favicon.ico?v=15"],
-  ["image/png", "96x96", "/metadata/favicon-96x96.png?v=15"],
-  ["image/png", "32x32", "/metadata/favicon-32x32.png?v=15"],
-  ["image/png", "16x16", "/metadata/favicon-16x16.png?v=15"],
-  ["image/svg+xml", "any", "/logo-render/logo.svg"],
+  ["image/x-icon", "16x16 32x32 48x48", `/favicon.ico?v=${ICON_VERSION}`],
+  ["image/png", "96x96", `/metadata/favicon-96x96.png?v=${ICON_VERSION}`],
+  ["image/png", "32x32", `/metadata/favicon-32x32.png?v=${ICON_VERSION}`],
+  ["image/png", "16x16", `/metadata/favicon-16x16.png?v=${ICON_VERSION}`],
+  ["image/svg+xml", "any", `/logo-render/logo.svg?v=${ICON_VERSION}`],
 ] as const;
 
 const namedMeta = [
-  ["viewport", "width=device-width, initial-scale=1, viewport-fit=cover"],
-  ["generator", Astro.generator],
   ["description", description],
   ["robots", robots],
   ["application-name", siteMetadata.name],
   ["apple-mobile-web-app-title", siteMetadata.name],
-  ["twitter:card", "summary_large_image"],
+  ["twitter:card", includeSocialImage ? "summary_large_image" : "summary"],
   ["twitter:title", title],
   ["twitter:description", twitterDescription],
-  ["twitter:image", ogImageUrl],
-  ["twitter:image:alt", siteMetadata.imageAlt],
+  ...(includeSocialImage
+    ? ([
+        ["twitter:image", ogImageUrl],
+        ["twitter:image:alt", siteMetadata.imageAlt],
+      ] as const)
+    : []),
 ] as const;
 
 const ogMeta = [
   ["og:type", ogType],
+  ["og:locale", "en_US"],
   ["og:site_name", siteMetadata.name],
   ["og:title", title],
   ["og:description", ogDescription],
   ...(canonicalUrl ? ([["og:url", canonicalUrl]] as const) : []),
-  ["og:image", ogImageUrl],
-  ["og:image:alt", siteMetadata.imageAlt],
-  ["og:image:width", "1200"],
-  ["og:image:height", "630"],
+  ...(ogType === "article" && publishedTime
+    ? ([["article:published_time", publishedTime]] as const)
+    : []),
+  ...(ogType === "article" && lastModified
+    ? ([["article:modified_time", lastModified]] as const)
+    : []),
+  ...(includeSocialImage
+    ? ([
+        ["og:image", ogImageUrl],
+        ["og:image:type", "image/jpeg"],
+        ["og:image:alt", siteMetadata.imageAlt],
+        ["og:image:width", "1200"],
+        ["og:image:height", "630"],
+      ] as const)
+    : []),
 ] as const;
 ---
 
-<html lang="en" class="dark">
+<html lang="en" dir="ltr" class="dark no-js">
   <head>
     <meta charset="utf-8" />
-    <meta property="csp-nonce" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content={themeColors.dark} />
+    <title>{title}</title>
+    <meta property="csp-nonce" content="" />
+    <meta name="ff-i18n-chunks" content="" />
     <script is:inline set:html={themeBootScript} />
     <script is:inline set:html={localeBootScript} />
     <link
@@ -99,9 +139,12 @@ const ogMeta = [
     <link
       rel="apple-touch-icon"
       sizes="180x180"
-      href="/metadata/apple-touch-icon.png?v=15"
+      href={`/metadata/apple-touch-icon.png?v=${ICON_VERSION}`}
     />
-    <link rel="manifest" href="/metadata/site.webmanifest?v=15" />
+    <link
+      rel="manifest"
+      href={`/metadata/site.webmanifest?v=${ICON_VERSION}`}
+    />
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     {namedMeta.map(([name, content]) => (
       <meta {name} {content} />
@@ -117,7 +160,6 @@ const ogMeta = [
         set:html={serializeJsonLd(structuredData)}
       />
     )}
-    <title>{title}</title>
   </head>
   <body>
     <slot />

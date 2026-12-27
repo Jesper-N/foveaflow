@@ -1,12 +1,17 @@
 export const defaultLocale = "en";
-export const localeCookieMaxAge = 34_560_000;
-export const localeCookieName = "PARAGLIDE_LOCALE";
+export const localeStorageKey = "PARAGLIDE_LOCALE";
+
+interface LanguageEntry<L extends string = string> {
+  readonly label: string;
+  readonly locale: L;
+  readonly nativeLabel: string;
+}
 
 const createLanguage = <L extends string>(
   locale: L,
   label: string,
   nativeLabel = label
-) => ({ label, locale, nativeLabel });
+): LanguageEntry<L> => ({ label, locale, nativeLabel });
 
 export const languageOptions = [
   createLanguage("en", "English"),
@@ -23,7 +28,7 @@ export const languageOptions = [
 
 export type AppLocale = (typeof languageOptions)[number]["locale"];
 
-export type LanguageOption = (typeof languageOptions)[number];
+type LanguageOption = (typeof languageOptions)[number];
 
 const optionByLocale = new Map<AppLocale, LanguageOption>(
   languageOptions.map((option) => [option.locale, option])
@@ -39,14 +44,13 @@ export const isAppLocale = (value: string): value is AppLocale =>
 export const getLanguageOption = (locale: AppLocale): LanguageOption =>
   optionByLocale.get(locale) ?? languageOptions[0];
 
-export const localeAliases = {
+const localeAliases = {
   es: "es-419",
   pt: "pt-BR",
   tl: "fil",
   zh: "zh-CN",
   "zh-hans": "zh-CN",
   "zh-hant": "zh-HK",
-  "zh-hk": "zh-HK",
   "zh-mo": "zh-HK",
   "zh-tw": "zh-HK",
 } as const satisfies Readonly<Record<string, AppLocale>>;
@@ -60,20 +64,23 @@ export const localeLookup: Readonly<Record<string, AppLocale>> =
     ...Object.entries(localeAliases),
   ]);
 
-const localeMap = new Map<string, AppLocale>(Object.entries(localeLookup));
+const lookupLocale = (key: string): AppLocale | undefined =>
+  Object.hasOwn(localeLookup, key) ? localeLookup[key] : undefined;
 
 export const resolveLocale = (value: string): AppLocale | null => {
-  if (value === "") {
+  const trimmed = value.trim();
+
+  if (trimmed === "") {
     return null;
   }
 
-  const parts = value.replaceAll("_", "-").toLowerCase().split("-");
+  const parts = trimmed.replaceAll("_", "-").toLowerCase().split("-");
   const [primary = "", region = ""] = parts;
 
   return (
-    localeMap.get(parts.join("-")) ??
-    localeMap.get(`${primary}-${region}`) ??
-    localeMap.get(primary) ??
+    lookupLocale(parts.join("-")) ??
+    (region === "" ? undefined : lookupLocale(`${primary}-${region}`)) ??
+    lookupLocale(primary) ??
     null
   );
 };

@@ -1,3 +1,30 @@
 #!/bin/sh
 set -eu
-exec bun run verify
+export ASTRO_TELEMETRY_DISABLED=1
+export DO_NOT_TRACK=1
+export WRANGLER_SEND_METRICS=false
+export PATH="${PATH:+${PATH}:}${HOME:+$HOME/.bun/bin:}/opt/homebrew/bin:/usr/local/bin"
+
+ZERO_SHA="0000000000000000000000000000000000000000"
+has_non_delete=0
+while read -r _local_ref local_sha _remote_ref _remote_sha; do
+  if [ -n "$local_sha" ] && [ "$local_sha" != "$ZERO_SHA" ]; then
+    has_non_delete=1
+    break
+  fi
+done
+
+if [ "$has_non_delete" -eq 0 ]; then
+  exit 0
+fi
+
+bun run verify:offline
+
+if ! audit_out=$(bun run audit 2>&1); then
+  if printf '%s' "$audit_out" | grep -Eiq 'ENOTFOUND|EAI_AGAIN|ETIMEDOUT|ECONNREFUSED|ECONNRESET|Unable to connect|FailedToOpenSocket|FailedToConnect'; then
+    printf 'pre-push: skipping offline dependency audit (CI still enforces it).\n' >&2
+  else
+    printf '%s\n' "$audit_out" >&2
+    exit 1
+  fi
+fi

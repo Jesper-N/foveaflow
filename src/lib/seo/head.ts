@@ -1,14 +1,12 @@
-import {
-  audiences,
-  findDrillRoute,
-  guideMetadata,
-  indexableDrillRoutes,
-  referenceLinks,
-  siteMetadata,
-  slugFromPath,
-} from "$lib/content/content";
+import { indexableDrillRoutes } from "$lib/content/content";
 import type { DrillRoute } from "$lib/content/content";
 import type { ContentPage } from "$lib/content/pages";
+import {
+  audiences,
+  guideMetadata,
+  referenceLinks,
+  siteMetadata,
+} from "$lib/content/site-meta";
 
 export const getSiteOrigin = (site: URL | undefined) => {
   if (!site) {
@@ -44,7 +42,8 @@ interface WebPageSpec {
   readonly name: string;
   readonly headline: string;
   readonly description: string;
-  readonly image?: string;
+  readonly lastModified: string;
+  readonly hasBreadcrumb?: boolean;
   readonly citation?: readonly string[];
   readonly aboutApp?: boolean;
   readonly mainEntity?: Record<string, string>;
@@ -55,10 +54,15 @@ const createWebPage = (site: URL, spec: WebPageSpec) => ({
   "@type": "WebPage",
   about:
     spec.aboutApp === false ? undefined : { "@id": schemaId(site, "software") },
+  breadcrumb:
+    spec.hasBreadcrumb === false
+      ? undefined
+      : { "@id": `${spec.url}#breadcrumb` },
   citation: spec.citation,
+  dateModified: spec.lastModified,
   description: spec.description,
   headline: spec.headline,
-  image: spec.image,
+  image: absoluteUrl(siteMetadata.imagePath, site),
   inLanguage: "en",
   isPartOf: { "@id": schemaId(site, "website") },
   mainEntity: spec.mainEntity,
@@ -67,77 +71,89 @@ const createWebPage = (site: URL, spec: WebPageSpec) => ({
   url: spec.url,
 });
 
-const createBreadcrumb = (site: URL, url: string, name: string) => ({
+const createBreadcrumb = (
+  url: string,
+  trail: readonly (readonly [string, string])[]
+) => ({
   "@id": `${url}#breadcrumb`,
   "@type": "BreadcrumbList",
-  itemListElement: [
-    {
-      "@type": "ListItem",
-      item: absoluteUrl("/", site),
-      name: siteMetadata.name,
-      position: 1,
-    },
-    { "@type": "ListItem", item: url, name, position: 2 },
-  ],
+  itemListElement: trail.map(([name, item], index) => ({
+    "@type": "ListItem",
+    item,
+    name,
+    position: index + 1,
+  })),
 });
 
-const createPageGraph = (
-  site: URL,
-  spec: Omit<WebPageSpec, "url"> & {
-    readonly path: string;
-    readonly crumbName: string;
-  }
-) => {
-  const url = absoluteUrl(spec.path, site);
-
-  return createGraph([
-    createWebPage(site, { ...spec, url }),
-    createBreadcrumb(site, url, spec.crumbName),
-  ]);
-};
-
-export const homeStructuredData = (site: URL) => {
+const sharedNodes = (site: URL, detailed = false) => {
   const homeUrl = absoluteUrl("/", site);
   const imageUrl = absoluteUrl(siteMetadata.imagePath, site);
-  const organizationRef = { "@id": schemaId(site, "organization") };
+  const orgRef = { "@id": schemaId(site, "organization") };
 
-  return createGraph([
-    {
-      "@id": schemaId(site, "website"),
-      "@type": "WebSite",
-      alternateName: siteMetadata.alternateName,
-      description: siteMetadata.shortDescription,
-      inLanguage: "en",
-      name: siteMetadata.name,
-      publisher: organizationRef,
-      url: homeUrl,
+  const org = {
+    "@id": schemaId(site, "organization"),
+    "@type": "Organization",
+    logo: {
+      "@type": "ImageObject",
+      height: 192,
+      url: absoluteUrl("/metadata/android-chrome-192x192.png", site),
+      width: 192,
     },
+    name: siteMetadata.name,
+    url: homeUrl,
+  };
+
+  const website = {
+    "@id": schemaId(site, "website"),
+    "@type": "WebSite",
+    name: siteMetadata.name,
+    publisher: orgRef,
+    url: homeUrl,
+  };
+
+  const offer = {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD",
+  };
+
+  const app = {
+    "@id": schemaId(site, "software"),
+    "@type": "WebApplication",
+    applicationCategory: "UtilitiesApplication",
+    name: siteMetadata.name,
+    offers: offer,
+    operatingSystem: "Any modern browser",
+    publisher: orgRef,
+    url: homeUrl,
+  };
+
+  if (!detailed) {
+    return [org, website, app];
+  }
+
+  return [
     {
-      "@id": schemaId(site, "organization"),
-      "@type": "Organization",
+      ...org,
       alternateName: siteMetadata.alternateName,
       description: siteMetadata.entityDescription,
       image: imageUrl,
-      logo: {
-        "@type": "ImageObject",
-        height: 192,
-        url: absoluteUrl("/metadata/android-chrome-192x192.png", site),
-        width: 192,
-      },
-      name: siteMetadata.name,
       sameAs: siteMetadata.sameAs,
-      url: homeUrl,
     },
     {
-      "@id": schemaId(site, "software"),
-      "@type": "WebApplication",
-      applicationCategory: "HealthApplication",
-      audience: audiences.map((audience) => ({
+      ...website,
+      alternateName: siteMetadata.alternateName,
+      description: siteMetadata.shortDescription,
+      inLanguage: "en",
+    },
+    {
+      ...app,
+      audience: audiences.map((a) => ({
         "@type": "Audience",
-        audienceType: audience.title,
+        audienceType: a.title,
       })),
       browserRequirements: "Requires JavaScript and a modern browser.",
-      creator: organizationRef,
+      creator: orgRef,
       description: siteMetadata.description,
       featureList: [
         "Smooth Pursuit visual tracking drill",
@@ -149,28 +165,47 @@ export const homeStructuredData = (site: URL) => {
       image: imageUrl,
       isAccessibleForFree: true,
       license: siteMetadata.licenseUrl,
-      name: siteMetadata.name,
       offers: {
-        "@type": "Offer",
+        ...offer,
         availability: "https://schema.org/InStock",
-        price: "0",
-        priceCurrency: "USD",
-        url: absoluteUrl("/pricing.md", site),
+        url: homeUrl,
       },
-      operatingSystem: "Any modern browser",
-      publisher: organizationRef,
       sameAs: siteMetadata.sameAs,
-      url: homeUrl,
     },
+  ];
+};
+
+export const homeStructuredData = (site: URL) =>
+  createGraph([
+    ...sharedNodes(site, true),
     createWebPage(site, {
       aboutApp: false,
       description: siteMetadata.description,
+      hasBreadcrumb: false,
       headline: siteMetadata.title,
-      image: imageUrl,
+      lastModified: siteMetadata.homepageLastModified,
       mainEntity: { "@id": schemaId(site, "software") },
       name: siteMetadata.title,
-      url: homeUrl,
+      url: absoluteUrl("/", site),
     }),
+  ]);
+
+export const drillRouteStructuredData = (route: DrillRoute, site: URL) => {
+  const url = absoluteUrl(route.path, site);
+
+  return createGraph([
+    ...sharedNodes(site),
+    createWebPage(site, {
+      description: route.description,
+      headline: route.title,
+      lastModified: route.lastModified,
+      name: route.title,
+      url,
+    }),
+    createBreadcrumb(url, [
+      [siteMetadata.name, absoluteUrl("/", site)],
+      [route.label, url],
+    ]),
   ]);
 };
 
@@ -178,135 +213,91 @@ export const guideStructuredData = (site: URL) => {
   const url = absoluteUrl("/guide/", site);
 
   return createGraph([
+    ...sharedNodes(site),
     createWebPage(site, {
-      citation: referenceLinks.map((reference) => reference.url),
+      citation: referenceLinks.map((r) => r.url),
       description: guideMetadata.description,
       headline: guideMetadata.title,
-      image: absoluteUrl(siteMetadata.imagePath, site),
+      lastModified: guideMetadata.lastModified,
+      mainEntity: { "@id": `${url}#routes` },
       name: guideMetadata.title,
       url,
     }),
     {
       "@id": `${url}#routes`,
       "@type": "ItemList",
-      itemListElement: indexableDrillRoutes.map((route, index) => ({
+      itemListElement: indexableDrillRoutes.map((route, i) => ({
         "@type": "ListItem",
         description: route.description,
         name: route.label,
-        position: index + 1,
+        position: i + 1,
         url: absoluteUrl(route.path, site),
       })),
       name: "FoveaFlow practice routes",
     },
-    createBreadcrumb(site, url, "Guide"),
+    createBreadcrumb(url, [
+      [siteMetadata.name, absoluteUrl("/", site)],
+      ["Guide", url],
+    ]),
   ]);
 };
 
 export const contentStructuredData = (page: ContentPage, site: URL) => {
+  const homeUrl = absoluteUrl("/", site);
+  const url = absoluteUrl(page.path, site);
+
   if (page.kind === "legal") {
-    return createPageGraph(site, {
-      crumbName: page.label,
+    return createGraph([
+      ...sharedNodes(site),
+      createWebPage(site, {
+        description: page.description,
+        headline: page.heading,
+        lastModified: page.lastModified,
+        name: page.metaTitle,
+        url,
+      }),
+      createBreadcrumb(url, [
+        [siteMetadata.name, homeUrl],
+        [page.label, url],
+      ]),
+    ]);
+  }
+
+  const orgRef = { "@id": schemaId(site, "organization") };
+
+  return createGraph([
+    ...sharedNodes(site),
+    createWebPage(site, {
       description: page.description,
       headline: page.heading,
+      lastModified: page.lastModified,
+      mainEntity: { "@id": `${url}#article` },
       name: page.metaTitle,
-      path: page.path,
-    });
-  }
-
-  const base = {
-    crumbName: page.heading,
-    description: page.description,
-    headline: page.heading,
-    image: absoluteUrl(siteMetadata.imagePath, site),
-    name: page.metaTitle,
-    path: page.path,
-  };
-
-  return createPageGraph(
-    site,
-    page.lead.kind === "comparison"
-      ? { ...base, citation: [page.lead.source.href] }
-      : base
-  );
-};
-
-export const drillRouteStructuredData = (route: DrillRoute, site: URL) =>
-  createPageGraph(site, {
-    crumbName: route.label,
-    description: route.description,
-    headline: route.title,
-    image: absoluteUrl(siteMetadata.imagePath, site),
-    name: route.title,
-    path: route.path,
-  });
-
-const setJsonLd = (data: StructuredData | undefined) => {
-  let script = document.head.querySelector<HTMLScriptElement>(
-    "script[data-seo-structured-data]"
-  );
-
-  if (!data) {
-    script?.remove();
-
-    return;
-  }
-
-  if (!script) {
-    script = document.createElement("script");
-    script.type = "application/ld+json";
-    script.dataset["seoStructuredData"] = "";
-    document.head.append(script);
-  }
-
-  script.textContent = JSON.stringify(data);
-};
-
-const headForPath = (path: string, site: URL) => {
-  const route = findDrillRoute(slugFromPath(path));
-
-  if (!route) {
-    return {
-      description: siteMetadata.description,
-      ogDescription: siteMetadata.ogDescription,
-      robots: robotsMeta.index,
-      structuredData: homeStructuredData(site),
-      title: siteMetadata.title,
-      twitterDescription: siteMetadata.twitterDescription,
-      url: absoluteUrl("/", site),
-    };
-  }
-
-  return {
-    description: route.description,
-    ogDescription: route.description,
-    robots: route.indexable ? robotsMeta.index : robotsMeta.noindex,
-    structuredData: route.indexable
-      ? drillRouteStructuredData(route, site)
-      : undefined,
-    title: route.title,
-    twitterDescription: route.description,
-    url: absoluteUrl(route.path, site),
-  };
-};
-
-export const syncDocumentHead = (path: string) => {
-  const head = headForPath(path, new URL(window.location.origin));
-  document.title = head.title;
-  document.head
-    .querySelector('link[rel="canonical"]')
-    ?.setAttribute("href", head.url);
-
-  for (const [selector, content] of [
-    ['meta[name="description"]', head.description],
-    ['meta[name="robots"]', head.robots],
-    ['meta[property="og:title"]', head.title],
-    ['meta[property="og:description"]', head.ogDescription],
-    ['meta[property="og:url"]', head.url],
-    ['meta[name="twitter:title"]', head.title],
-    ['meta[name="twitter:description"]', head.twitterDescription],
-  ] as const) {
-    document.head.querySelector(selector)?.setAttribute("content", content);
-  }
-
-  setJsonLd(head.structuredData);
+      url,
+    }),
+    {
+      "@id": `${url}#article`,
+      "@type": "Article",
+      about: { "@id": schemaId(site, "software") },
+      author: orgRef,
+      citation:
+        page.lead.kind === "comparison" ? [page.lead.source.href] : undefined,
+      dateModified: page.lastModified,
+      datePublished: page.datePublished,
+      description: page.description,
+      headline: page.heading,
+      image: absoluteUrl(siteMetadata.imagePath, site),
+      inLanguage: "en",
+      isPartOf: { "@id": schemaId(site, "website") },
+      mainEntityOfPage: { "@id": `${url}#webpage` },
+      name: page.metaTitle,
+      publisher: orgRef,
+      url,
+    },
+    createBreadcrumb(url, [
+      [siteMetadata.name, homeUrl],
+      ["Guide", absoluteUrl("/guide/", site)],
+      [page.kicker, url],
+    ]),
+  ]);
 };

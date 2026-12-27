@@ -1,13 +1,37 @@
 import { clamp } from "../engine/core";
-import type { MotionDirection, PatternId } from "../engine/core";
+import type { MotionDirection, PatternId, TargetForm } from "../engine/core";
 import type { SizeProfile, SpeedProfile } from "../engine/profiles";
 
-export const themeColors = {
-  dark: "#111111",
-  light: "#f4f4f5",
-} as const;
+export type { TargetForm } from "../engine/core";
 
-export type DrillId = "pursuit" | "reactionTime" | "mot" | "lilacChaser";
+export const drills = [
+  {
+    distractorCount: 0,
+    id: "pursuit",
+    name: "Smooth Pursuit",
+    patternId: "directionChange",
+  },
+  {
+    distractorCount: 0,
+    id: "reactionTime",
+    name: "Reaction Jumps",
+    patternId: "teleport",
+  },
+  {
+    distractorCount: 10,
+    id: "mot",
+    name: "Multiple Distractions",
+    patternId: "multipleObjectTracking",
+  },
+  {
+    distractorCount: 0,
+    id: "lilacChaser",
+    name: "Lilac Chaser",
+    patternId: "circle",
+  },
+] as const;
+
+export type DrillId = (typeof drills)[number]["id"];
 
 export interface Drill {
   readonly id: DrillId;
@@ -16,30 +40,17 @@ export interface Drill {
   readonly distractorCount: number;
 }
 
-const createDrill = (
-  id: DrillId,
-  name: string,
-  patternId: PatternId,
-  distractorCount = 0
-): Drill => ({ distractorCount, id, name, patternId });
-
-export const drills = [
-  createDrill("pursuit", "Smooth Pursuit", "directionChange"),
-  createDrill("reactionTime", "Reaction Jumps", "teleport"),
-  createDrill("mot", "Multiple Distractions", "multipleObjectTracking", 10),
-  createDrill("lilacChaser", "Lilac Chaser", "circle"),
-] as const;
-
 export const [defaultDrill] = drills;
 
-const drillById = new Map<string, Drill>(
-  drills.map((drill) => [drill.id, drill])
-);
+const drillById = new Map<string, Drill>(drills.map((d) => [d.id, d]));
+
+export const isDrillId = (v: unknown): v is DrillId =>
+  typeof v === "string" && drillById.has(v);
 
 export const getDrill = (id: string): Drill =>
   drillById.get(id) ?? defaultDrill;
 
-const createPattern = <Id extends PatternId>(
+const p = <Id extends PatternId>(
   id: Id,
   name: string,
   predictable = true,
@@ -47,371 +58,293 @@ const createPattern = <Id extends PatternId>(
 ) => ({ id, name, predictable, reversible });
 
 export const pursuitPatterns = [
-  createPattern("randomWalk", "Random", false, false),
-  createPattern("circle", "Circle"),
-  createPattern("ellipse", "Ellipse"),
-  createPattern("figureEight", "Figure eight"),
-  createPattern("wave", "Wave"),
-  createPattern("diagonal", "Diagonal", true, false),
-  createPattern("bounce", "Bounce", true, false),
-  createPattern("directionChange", "Hard turns", false, false),
-  createPattern("horizontalSweep", "Horizontal sweep", true, false),
-  createPattern("verticalSweep", "Vertical sweep", true, false),
-  createPattern("downRightSweep", "Down-right sweep", true, false),
-  createPattern("downLeftSweep", "Down-left sweep", true, false),
-  createPattern("perimeterLoop", "Edge loop"),
-  createPattern("diamondLoop", "Diamond loop"),
-  createPattern("clover", "Clover"),
-  createPattern("zigZag", "Zigzag"),
-  createPattern("stairStep", "Stair steps"),
-  createPattern("lissajous", "Lissajous"),
-  createPattern("hourglass", "Hourglass"),
-  createPattern("cornerTour", "Corner tour"),
+  p("randomWalk", "Random", false, false),
+  p("circle", "Circle"),
+  p("ellipse", "Ellipse"),
+  p("figureEight", "Figure eight"),
+  p("wave", "Wave"),
+  p("diagonal", "Diagonal", true, false),
+  p("bounce", "Bounce", true, false),
+  p("directionChange", "Hard turns", false, false),
+  p("horizontalSweep", "Horizontal sweep", true, false),
+  p("verticalSweep", "Vertical sweep", true, false),
+  p("downRightSweep", "Down-right sweep", true, false),
+  p("downLeftSweep", "Down-left sweep", true, false),
+  p("perimeterLoop", "Edge loop"),
+  p("diamondLoop", "Diamond loop"),
+  p("clover", "Clover"),
+  p("zigZag", "Zigzag"),
+  p("stairStep", "Stair steps"),
+  p("lissajous", "Lissajous"),
+  p("hourglass", "Hourglass"),
+  p("cornerTour", "Corner tour"),
 ] as const;
 
 export type PursuitPatternId = (typeof pursuitPatterns)[number]["id"];
 
 const patternById = new Map<string, (typeof pursuitPatterns)[number]>(
-  pursuitPatterns.map((pattern) => [pattern.id, pattern])
+  pursuitPatterns.map((item) => [item.id, item])
 );
 
-export const predictablePatterns = pursuitPatterns.filter(
-  (pattern) => pattern.predictable
+const reversibleSet = new Set<PatternId>(
+  pursuitPatterns.flatMap((item) => (item.reversible ? [item.id] : []))
 );
+
+export const predictablePatterns = pursuitPatterns.filter((x) => x.predictable);
 
 export const unpredictablePatterns = pursuitPatterns.filter(
-  (pattern) => !pattern.predictable
+  (x) => !x.predictable
 );
 
-export const isPursuitPattern = (
-  value: string | undefined
-): value is PursuitPatternId => value !== undefined && patternById.has(value);
+export const isPursuitPattern = (v: unknown): v is PursuitPatternId =>
+  typeof v === "string" && patternById.has(v);
 
-export const isReversible = (id: PatternId) =>
-  patternById.get(id)?.reversible ?? false;
-
-export const getPatternName = (id: PatternId) =>
-  patternById.get(id)?.name ?? id;
-
-const createOption = <Id extends string | number>(id: Id, name: string) => ({
-  id,
-  name,
-});
+export const isReversible = (id: PatternId) => reversibleSet.has(id);
 
 export const targetForms = [
-  createOption("circle", "Circle"),
-  createOption("ring", "Ring"),
-  createOption("square", "Square"),
-  createOption("diamond", "Diamond"),
-  createOption("triangle", "Triangle"),
-  createOption("cross", "Cross"),
-] as const;
+  { id: "circle", name: "Circle" },
+  { id: "ring", name: "Ring" },
+  { id: "square", name: "Square" },
+  { id: "diamond", name: "Diamond" },
+  { id: "triangle", name: "Triangle" },
+  { id: "cross", name: "Cross" },
+] as const satisfies readonly {
+  readonly id: TargetForm;
+  readonly name: string;
+}[];
 
 export const letterWeights = [
-  createOption(400, "Regular"),
-  createOption(500, "Medium"),
-  createOption(600, "Semibold"),
-  createOption(700, "Bold"),
-  createOption(800, "Heavy"),
+  { id: 400, name: "Regular" },
+  { id: 500, name: "Medium" },
+  { id: 600, name: "Semibold" },
+  { id: 700, name: "Bold" },
+  { id: 800, name: "Heavy" },
 ] as const;
 
 export const lilacChaserColors = [
-  createOption("#ff00fe", "Magenta"),
-  createOption("#ff3030", "Red"),
-  createOption("#245cff", "Blue"),
-  createOption("#ffcc00", "Gold"),
-  createOption("#00d7ff", "Cyan"),
+  { id: "#ff00fe", name: "Magenta" },
+  { id: "#ff3030", name: "Red" },
+  { id: "#245cff", name: "Blue" },
+  { id: "#ffcc00", name: "Gold" },
+  { id: "#00d7ff", name: "Cyan" },
 ] as const;
-
-export type TargetForm = (typeof targetForms)[number]["id"];
 
 export type LetterWeight = (typeof letterWeights)[number]["id"];
 
 export type LilacChaserColor = (typeof lilacChaserColors)[number]["id"];
 
-const targetFormSet: ReadonlySet<string> = new Set(
-  targetForms.map((item) => item.id)
+const formSet: ReadonlySet<string> = new Set(targetForms.map((x) => x.id));
+const weightSet: ReadonlySet<number> = new Set(letterWeights.map((x) => x.id));
+
+const lilacSet: ReadonlySet<string> = new Set(
+  lilacChaserColors.map((x) => x.id)
 );
 
-const letterWeightSet: ReadonlySet<number> = new Set(
-  letterWeights.map((item) => item.id)
-);
+export const isTargetForm = (v: unknown): v is TargetForm =>
+  typeof v === "string" && formSet.has(v);
 
-const lilacChaserColorSet: ReadonlySet<string> = new Set(
-  lilacChaserColors.map((item) => item.id)
-);
+export const isLetterWeight = (v: unknown): v is LetterWeight =>
+  typeof v === "number" && weightSet.has(v);
 
-export const isTargetForm = (value: string | undefined): value is TargetForm =>
-  value !== undefined && targetFormSet.has(value);
+export const isLilacChaserColor = (v: unknown): v is LilacChaserColor =>
+  typeof v === "string" && lilacSet.has(v);
 
-export const isLetterWeight = (
-  value: number | undefined
-): value is LetterWeight => value !== undefined && letterWeightSet.has(value);
-
-export const isLilacChaserColor = (
-  value: string | undefined
-): value is LilacChaserColor =>
-  value !== undefined && lilacChaserColorSet.has(value);
-
-const constantSpeedProfile: SpeedProfile = { kind: "constant" };
-const constantSizeProfile: SizeProfile = { kind: "constant" };
-
-const createBehavior = <Id extends string>(
-  id: Id,
-  name: string,
-  speedProfile: SpeedProfile = constantSpeedProfile,
-  sizeProfile: SizeProfile = constantSizeProfile
-) => ({ id, name, sizeProfile, speedProfile });
-
-const behaviorCatalog = {
-  alternatingPattern: createBehavior("alternatingPattern", "Alternating pace", {
-    intervalSec: 1.25,
-    kind: "steps",
-    multipliers: [0.5, 1.5, 0.65, 1.35],
-    transitionSec: 0.28,
-  }),
-  climbPattern: createBehavior("climbPattern", "Build and reset", {
-    fromMultiplier: 0.45,
-    kind: "loopRamp",
-    periodSec: 5.8,
-    resetSec: 1.2,
-    toMultiplier: 1.65,
-  }),
-  constant: createBehavior("constant", "Steady speed"),
-  sizePulse: createBehavior("sizePulse", "Size pulse", constantSpeedProfile, {
-    kind: "pulse",
-    maxMultiplier: 1.4,
-    minMultiplier: 0.7,
-    periodSec: 3.2,
-  }),
-  surgePattern: createBehavior("surgePattern", "Short bursts", {
-    intervalSec: 0.65,
-    kind: "steps",
-    multipliers: [0.45, 1.65, 0.55, 1.5, 0.8],
-    transitionSec: 0.18,
-  }),
-  wavePattern: createBehavior("wavePattern", "Speed wave", {
-    kind: "sine",
-    maxMultiplier: 1.55,
-    minMultiplier: 0.45,
-    periodSec: 5.2,
-  }),
-} as const;
+const CONST_SPEED: SpeedProfile = { kind: "constant" };
+const CONST_SIZE: SizeProfile = { kind: "constant" };
 
 export const behaviors = [
-  behaviorCatalog.constant,
-  behaviorCatalog.wavePattern,
-  behaviorCatalog.surgePattern,
-  behaviorCatalog.alternatingPattern,
-  behaviorCatalog.climbPattern,
-  behaviorCatalog.sizePulse,
-] as const;
+  {
+    id: "constant",
+    name: "Steady speed",
+    sizeProfile: CONST_SIZE,
+    speedProfile: CONST_SPEED,
+  },
+  {
+    id: "wavePattern",
+    name: "Speed wave",
+    sizeProfile: CONST_SIZE,
+    speedProfile: {
+      kind: "sine",
+      maxMultiplier: 1.55,
+      minMultiplier: 0.45,
+      periodSec: 5.2,
+    },
+  },
+  {
+    id: "surgePattern",
+    name: "Short bursts",
+    sizeProfile: CONST_SIZE,
+    speedProfile: {
+      intervalSec: 0.65,
+      kind: "steps",
+      multipliers: [0.45, 1.65, 0.55, 1.5, 0.8],
+      transitionSec: 0.18,
+    },
+  },
+  {
+    id: "alternatingPattern",
+    name: "Alternating pace",
+    sizeProfile: CONST_SIZE,
+    speedProfile: {
+      intervalSec: 1.25,
+      kind: "steps",
+      multipliers: [0.5, 1.5, 0.65, 1.35],
+      transitionSec: 0.28,
+    },
+  },
+  {
+    id: "climbPattern",
+    name: "Build and reset",
+    sizeProfile: CONST_SIZE,
+    speedProfile: {
+      fromMultiplier: 0.45,
+      kind: "loopRamp",
+      periodSec: 5.8,
+      resetSec: 1.2,
+      toMultiplier: 1.65,
+    },
+  },
+  {
+    id: "sizePulse",
+    name: "Size pulse",
+    sizeProfile: {
+      kind: "pulse",
+      maxMultiplier: 1.4,
+      minMultiplier: 0.7,
+      periodSec: 3.2,
+    },
+    speedProfile: CONST_SPEED,
+  },
+] as const satisfies readonly {
+  readonly id: string;
+  readonly name: string;
+  readonly speedProfile: SpeedProfile;
+  readonly sizeProfile: SizeProfile;
+}[];
 
-export type BehaviorId = keyof typeof behaviorCatalog;
+export type BehaviorId = (typeof behaviors)[number]["id"];
 
-export const isBehaviorId = (value: string): value is BehaviorId =>
-  Object.hasOwn(behaviorCatalog, value);
+const behaviorById = new Map<string, (typeof behaviors)[number]>(
+  behaviors.map((b) => [b.id, b])
+);
 
-const nonStepBehavior: Record<
-  Exclude<SpeedProfile["kind"], "steps">,
-  BehaviorId
-> = {
-  constant: "constant",
-  loopRamp: "climbPattern",
-  sine: "wavePattern",
-};
+export const isBehaviorId = (v: unknown): v is BehaviorId =>
+  typeof v === "string" && behaviorById.has(v);
+
+const nonStepBehavior: Readonly<
+  Record<Exclude<SpeedProfile["kind"], "steps">, BehaviorId>
+> = { constant: "constant", loopRamp: "climbPattern", sine: "wavePattern" };
 
 export const behaviorFromProfiles = (
-  speedProfile: SpeedProfile,
-  sizeProfile: SizeProfile
+  sp: SpeedProfile,
+  sz: SizeProfile
 ): BehaviorId => {
-  if (sizeProfile.kind === "pulse") {
+  if (sz.kind === "pulse") {
     return "sizePulse";
   }
 
-  if (speedProfile.kind === "steps") {
-    return speedProfile.intervalSec <= 0.7
-      ? "surgePattern"
-      : "alternatingPattern";
+  if (sp.kind === "steps") {
+    return sp.intervalSec <= 0.95 ? "surgePattern" : "alternatingPattern";
   }
 
-  return nonStepBehavior[speedProfile.kind];
+  return nonStepBehavior[sp.kind];
 };
 
 export const profilesForBehavior = (id: BehaviorId) => {
-  const { sizeProfile, speedProfile } = behaviorCatalog[id];
+  const { sizeProfile, speedProfile } = behaviorById.get(id) ?? behaviors[0];
 
-  return {
-    sizeProfile: { ...sizeProfile },
-    speedProfile:
-      speedProfile.kind === "steps"
-        ? { ...speedProfile, multipliers: [...speedProfile.multipliers] }
-        : { ...speedProfile },
-  };
-};
-
-const HEX_COLOR_RE = /^#[0-9a-f]{6}$/iu;
-
-export const isHexColor = (value: string | null | undefined): value is string =>
-  typeof value === "string" && HEX_COLOR_RE.test(value);
-
-const parseHexRgb = (hex: string): readonly [number, number, number] => {
-  const numeric = Number.parseInt(hex.slice(1), 16);
-
-  return [
-    Math.floor(numeric / 65_536),
-    Math.floor(numeric / 256) % 256,
-    numeric % 256,
-  ];
-};
-
-const relativeLuminance = (hex: string) => {
-  const [red, green, blue] = parseHexRgb(hex);
-
-  return (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255;
-};
-
-const mixChannelHex = (from: number, to: number, weight: number) =>
-  Math.round(to + (from - to) * weight)
-    .toString(16)
-    .padStart(2, "0");
-
-export const fadeHexColor = (hex: string, toward: string, amount: number) => {
-  const weight = clamp(amount, 0, 1);
-  const [fromR, fromG, fromB] = parseHexRgb(hex);
-  const [toR, toG, toB] = parseHexRgb(toward);
-
-  return `#${mixChannelHex(fromR, toR, weight)}${mixChannelHex(fromG, toG, weight)}${mixChannelHex(fromB, toB, weight)}`;
-};
-
-const linearizeChannel = (channel: number) => {
-  const srgb = channel / 255;
-
-  return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
-};
-
-const wcagLuminance = (hex: string) => {
-  const [red, green, blue] = parseHexRgb(hex);
-
-  return (
-    0.2126 * linearizeChannel(red) +
-    0.7152 * linearizeChannel(green) +
-    0.0722 * linearizeChannel(blue)
-  );
-};
-
-const contrastRatio = (lumA: number, lumB: number) => {
-  const bright = Math.max(lumA, lumB);
-  const dark = Math.min(lumA, lumB);
-
-  return (bright + 0.05) / (dark + 0.05);
-};
-
-const DARK_INK_LUMINANCE = wcagLuminance("#17181a");
-
-export const inkOn = (hex: string) => {
-  const luminance = wcagLuminance(hex);
-
-  return contrastRatio(luminance, DARK_INK_LUMINANCE) >=
-    contrastRatio(1, luminance)
-    ? "#17181a"
-    : "#ffffff";
-};
-
-export const isNearlyNeutralEdge = (hex: string) => {
-  const luminance = relativeLuminance(hex);
-
-  return luminance > 0.92 || luminance < 0.12;
+  return { sizeProfile, speedProfile };
 };
 
 export interface TrainerSettings {
-  drillId: DrillId;
-  patternId: PatternId;
-  speed: number;
-  baseRadiusPx: number;
-  speedProfile: SpeedProfile;
-  sizeProfile: SizeProfile;
-  targetCount: number;
-  distractorCount: number;
-  showTrail: boolean;
-  ballColor: string | null;
-  distractorBrightness: number;
-  targetOpacity: number;
-  targetForm: TargetForm;
-  motionDirection: MotionDirection;
-  letterEnabled: boolean;
-  letterColor: string | null;
-  letterWeight: LetterWeight;
-  letterScale: number;
-  lilacChaserScale: number;
-  lilacChaserBallColor: LilacChaserColor;
+  readonly drillId: DrillId;
+  readonly patternId: PatternId;
+  readonly speed: number;
+  readonly baseRadiusPx: number;
+  readonly speedProfile: SpeedProfile;
+  readonly sizeProfile: SizeProfile;
+  readonly targetCount: number;
+  readonly distractorCount: number;
+  readonly showTrail: boolean;
+  readonly ballColor: string | null;
+  readonly distractorBrightness: number;
+  readonly targetOpacity: number;
+  readonly targetForm: TargetForm;
+  readonly motionDirection: MotionDirection;
+  readonly letterEnabled: boolean;
+  readonly letterColor: string | null;
+  readonly letterWeight: LetterWeight;
+  readonly letterScale: number;
+  readonly lilacChaserScale: number;
+  readonly lilacChaserBallColor: LilacChaserColor;
 }
 
-interface SettingRange {
+export interface SettingRange {
   readonly min: number;
   readonly max: number;
   readonly step: number;
   readonly integer: boolean;
-  readonly format: (value: number) => string;
+  readonly unit: "int" | "percent" | "px" | "scale";
 }
 
-const formatPercent = (value: number) => `${Math.round(value * 100)}%`;
+export const rangedSettings = [
+  "baseRadiusPx",
+  "distractorBrightness",
+  "distractorCount",
+  "letterScale",
+  "lilacChaserScale",
+  "speed",
+  "targetCount",
+  "targetOpacity",
+] as const satisfies readonly (keyof TrainerSettings)[];
 
-const integerRange = (min: number, max: number): SettingRange => ({
-  format: String,
-  integer: true,
-  max,
-  min,
-  step: 1,
-});
-
-const decimalRange = (
-  min: number,
-  max: number,
-  step: number,
-  format: (value: number) => string
-): SettingRange => ({ format, integer: false, max, min, step });
+export type RangedSetting = (typeof rangedSettings)[number];
 
 export const settingRanges = {
-  baseRadiusPx: decimalRange(4, 100, 1, (value) => `${Math.round(value)} px`),
-  distractorBrightness: decimalRange(0.35, 1, 0.01, formatPercent),
-  distractorCount: integerRange(0, 10),
-  letterScale: decimalRange(0.45, 1.2, 0.01, formatPercent),
-  lilacChaserScale: decimalRange(
-    0.75,
-    1.25,
-    0.05,
-    (value) => `${value.toFixed(2)}×`
-  ),
-  speed: integerRange(1, 100),
-  targetCount: integerRange(1, 6),
-  targetOpacity: decimalRange(0, 1, 0.01, formatPercent),
-} as const satisfies Record<string, SettingRange>;
-
-export type RangedSetting = keyof typeof settingRanges;
-
-const rangedSettingMap: Record<RangedSetting, RangedSetting> = {
-  baseRadiusPx: "baseRadiusPx",
-  distractorBrightness: "distractorBrightness",
-  distractorCount: "distractorCount",
-  letterScale: "letterScale",
-  lilacChaserScale: "lilacChaserScale",
-  speed: "speed",
-  targetCount: "targetCount",
-  targetOpacity: "targetOpacity",
-};
-
-export const rangedSettings: readonly RangedSetting[] =
-  Object.values(rangedSettingMap);
-
-export const formatSetting = (setting: RangedSetting, value: number) =>
-  settingRanges[setting].format(value);
+  baseRadiusPx: { integer: true, max: 100, min: 4, step: 1, unit: "px" },
+  distractorBrightness: {
+    integer: false,
+    max: 1,
+    min: 0.35,
+    step: 0.01,
+    unit: "percent",
+  },
+  distractorCount: { integer: true, max: 10, min: 0, step: 1, unit: "int" },
+  letterScale: {
+    integer: false,
+    max: 1.2,
+    min: 0.45,
+    step: 0.01,
+    unit: "percent",
+  },
+  lilacChaserScale: {
+    integer: false,
+    max: 1.25,
+    min: 0.75,
+    step: 0.05,
+    unit: "scale",
+  },
+  speed: { integer: true, max: 100, min: 1, step: 1, unit: "int" },
+  targetCount: { integer: true, max: 6, min: 1, step: 1, unit: "int" },
+  targetOpacity: {
+    integer: false,
+    max: 1,
+    min: 0,
+    step: 0.01,
+    unit: "percent",
+  },
+} as const satisfies Record<RangedSetting, SettingRange>;
 
 export const clampSetting = (setting: RangedSetting, value: number) => {
-  const range: SettingRange = settingRanges[setting];
-  const clamped = clamp(value, range.min, range.max);
+  const r: SettingRange = settingRanges[setting];
 
-  return range.integer ? Math.round(clamped) : clamped;
+  if (!Number.isFinite(value)) {
+    return r.min;
+  }
+
+  const c = clamp(value, r.min, r.max);
+
+  return r.integer ? Math.round(c) : c;
 };
 
 export const createDefaultSettings = (
@@ -431,50 +364,54 @@ export const createDefaultSettings = (
   motionDirection: 1,
   patternId: drill.patternId,
   showTrail: false,
-  sizeProfile: { kind: "constant" },
+  sizeProfile: CONST_SIZE,
   speed: 25,
-  speedProfile: { kind: "constant" },
+  speedProfile: CONST_SPEED,
   targetCount: 1,
   targetForm: "circle",
   targetOpacity: 1,
 });
 
 export const withPattern = (
-  settings: TrainerSettings,
+  s: TrainerSettings,
   patternId: PatternId
 ): TrainerSettings => ({
-  ...settings,
-  motionDirection: isReversible(patternId) ? settings.motionDirection : 1,
+  ...s,
+  motionDirection:
+    s.drillId === "pursuit" && isReversible(patternId) ? s.motionDirection : 1,
   patternId,
 });
 
 export const withDrill = (
-  settings: TrainerSettings,
-  drillId: string
+  s: TrainerSettings,
+  drillId: string,
+  patternId?: PatternId
 ): TrainerSettings => {
-  const drill = getDrill(drillId);
+  const d = getDrill(drillId);
 
   const distractorCount =
-    drill.id === "mot" && settings.drillId !== "mot"
-      ? drill.distractorCount
-      : settings.distractorCount;
+    d.id === "mot" && s.drillId !== "mot"
+      ? d.distractorCount
+      : s.distractorCount;
 
-  return withPattern(
-    { ...settings, distractorCount, drillId: drill.id },
-    drill.patternId
-  );
+  const nextPattern =
+    d.id === "pursuit" && patternId !== undefined && patternById.has(patternId)
+      ? patternId
+      : d.patternId;
+
+  return withPattern({ ...s, distractorCount, drillId: d.id }, nextPattern);
 };
 
 export const withRoute = (
-  settings: TrainerSettings,
-  route: { drillId: DrillId; patternId?: PatternId } | null
-) => {
-  const next = withDrill(settings, route?.drillId ?? defaultDrill.id);
+  s: TrainerSettings,
+  route: {
+    readonly drillId: DrillId;
+    readonly patternId?: PatternId | undefined;
+  } | null
+): TrainerSettings =>
+  withDrill(s, route?.drillId ?? defaultDrill.id, route?.patternId);
 
-  return route?.patternId ? withPattern(next, route.patternId) : next;
-};
-
-export const resetToDefaults = (settings: TrainerSettings) => ({
-  ...createDefaultSettings(getDrill(settings.drillId)),
-  patternId: settings.patternId,
+export const resetToDefaults = (s: TrainerSettings): TrainerSettings => ({
+  ...createDefaultSettings(getDrill(s.drillId)),
+  patternId: s.patternId,
 });

@@ -1,6 +1,6 @@
 import type { PursuitPatternId } from "../settings/settings";
 
-export const patternGlyphs: Record<PursuitPatternId, string> = {
+export const patternGlyphs: Readonly<Record<PursuitPatternId, string>> = {
   bounce: "M3 6.43L20.25 21L29 13.61L16.43 3L3 14.35L10.88 21L29 5.69",
   circle:
     "M25 12C25 16.97 20.97 21 16 21S7 16.97 7 12S11.03 3 16 3S25 7.03 25 12Z",
