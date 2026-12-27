@@ -39,7 +39,7 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@playwright/test": "1.66.1",
-    "@types/bun": "1.4.5",
+    "@types/bun": "1.5.0",
     "eslint": "10.17.0",
     "eslint-plugin-svelte": "3.24.1",
     "globals": "16.5.0",
