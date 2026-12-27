@@ -38,7 +38,7 @@
   const trainer = getTrainer();
 
   const footerLink =
-    "rounded-sm px-2.5 py-1.5 text-sm text-muted-foreground transition-colors duration-160 ease-out hover:bg-fill hover:text-foreground pointer-coarse:-my-1.5 pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center";
+    "rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors duration-160 ease-out hover:bg-fill hover:text-foreground pointer-coarse:-my-1.5 pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center";
 
   const heading = "text-xs font-medium text-muted-foreground";
 
@@ -103,14 +103,14 @@
     >
       <div
         class={[
-          "bg-well sm:short:h-[min(14rem,calc(100dvh-3rem))] shadow-inset relative grid overflow-hidden rounded-xl sm:h-56 forced-colors:border forced-colors:border-[CanvasText]",
+          "bg-card sm:short:h-[min(14rem,calc(100dvh-3rem))] shadow-inset relative grid overflow-hidden rounded-xl [--background:var(--color-card)] sm:h-56 forced-colors:border forced-colors:border-[CanvasText]",
           route ? "h-36" : "h-32",
         ]}
       >
         {#if route}
           <DrillPreview
             class="size-full max-sm:px-6 max-sm:pt-1 max-sm:pb-10"
-            backdrop="fovea"
+            backdrop="transparent"
             {drillId}
             patternId={route.patternId}
           />
@@ -121,14 +121,14 @@
                 "col-start-1 row-start-1 size-full transition-opacity duration-300 ease-out max-sm:px-6 max-sm:pt-1 max-sm:pb-10",
                 shown === guide.drillId ? "opacity-100" : "opacity-0",
               ]}
-              backdrop="fovea"
+              backdrop="transparent"
               drillId={guide.drillId}
               playing={shown === guide.drillId}
             />
           {/each}
         {/if}
         <span
-          class="absolute inset-s-3 bottom-3 flex h-8 max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-sm bg-popover/90 ps-2 pe-3 text-sm font-medium shadow-menu backdrop-blur-md sm:inset-s-4 sm:bottom-4 sm:max-w-[calc(100%-2rem)] forced-colors:border forced-colors:border-[CanvasText]"
+          class="absolute inset-s-3 bottom-3 flex h-8 max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-full bg-popover/90 ps-2.5 pe-3.5 text-sm font-medium shadow-menu backdrop-blur-md sm:inset-s-4 sm:bottom-4 sm:max-w-[calc(100%-2rem)] forced-colors:border forced-colors:border-[CanvasText]"
         >
           <DrillIcon class="size-4 shrink-0" {drillId} />
           <span class="truncate">{t(getDrill(drillId).name)}</span>
@@ -141,9 +141,10 @@
         class="absolute inset-e-4 top-4 z-2 sm:inset-e-6 sm:top-6 sm:short:static sm:short:flex sm:short:shrink-0 sm:short:justify-end sm:short:px-5 sm:short:pt-3 sm:short:pb-0"
       >
         <DialogClose
-          class={buttonClass("secondary", "icon", {
-            text: "text-muted-foreground hover:text-foreground",
-          })}
+          class={[
+            buttonClass("ghost", "icon"),
+            "bg-popover shadow-thumb forced-colors:border forced-colors:border-[CanvasText]",
+          ]}
           aria-label={t("Close")}
         >
           <Icon icon={Cancel01Icon} />
@@ -186,7 +187,7 @@
               steps={drillGuide.steps}
             />
             <p
-              class="mt-1 rounded-lg bg-fill p-4 text-md text-pretty shadow-inset forced-colors:border forced-colors:border-[CanvasText]"
+              class="mt-1 rounded-xl bg-fill p-4 text-md text-pretty shadow-inset forced-colors:border forced-colors:border-[CanvasText]"
             >
               {t(drillGuide.benefits)}
             </p>
@@ -273,7 +274,7 @@
               data-modality={listModality}
             >
               <span
-                class="pointer-events-none absolute inset-x-0 -z-1 rounded-lg bg-fill opacity-0 stretch-indicator-y forced-colors:border forced-colors:border-[Highlight]"
+                class="pointer-events-none absolute inset-x-0 -z-1 rounded-xl bg-fill opacity-0 stretch-indicator-y forced-colors:border forced-colors:border-[Highlight]"
                 aria-hidden="true"
                 data-indicator
               ></span>
@@ -282,7 +283,7 @@
                   <li>
                     <a
                       class={[
-                        "group/drill flex items-center gap-3.5 rounded-lg py-2 ps-2.5 pe-3 sm:py-2.5",
+                        "group/drill flex items-center gap-3.5 rounded-xl py-2 ps-2.5 pe-3 sm:py-2.5",
                         pressable,
                       ]}
                       data-shown={shown === guide.drillId || undefined}

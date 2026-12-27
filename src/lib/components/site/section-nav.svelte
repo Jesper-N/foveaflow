@@ -14,7 +14,7 @@
   let { links }: Props = $props();
 
   const CHIP =
-    "flex h-9 items-center rounded-sm px-3.5 text-sm font-medium whitespace-nowrap pointer-coarse:h-11";
+    "flex h-9 items-center rounded-full px-3.5 text-sm font-medium whitespace-nowrap pointer-coarse:h-11";
 
   let activeId = $state<string | null>(null);
 
@@ -42,7 +42,7 @@
       const row = pill.getBoundingClientRect();
       const { left, right } = label.getBoundingClientRect();
       pill.toggleAttribute("data-snap", snap);
-      pill.style.clipPath = `inset(1px ${row.right - right}px 1px ${left - row.left}px round 0.5rem)`;
+      pill.style.clipPath = `inset(1px ${row.right - right}px 1px ${left - row.left}px round 999px)`;
     };
 
     const show = (id: string | null) => {
@@ -224,18 +224,18 @@
         </li>
       {/each}
       <li
-        class="pointer-events-none absolute inset-s-4 top-2.25 filter-[drop-shadow(var(--drop-shadow-thumb))] select-none sm:inset-s-6 forced-colors:hidden"
+        class="pointer-events-none absolute inset-s-4 top-2.25 select-none sm:inset-s-6 forced-colors:hidden"
         aria-hidden="true"
       >
         <div
           class={[
-            "bg-thumb text-foreground ease-edge-lead flex w-max gap-1 py-px transition-[clip-path,opacity] duration-330 data-snap:transition-opacity",
+            "bg-secondary text-foreground ease-edge-lead flex w-max gap-1 py-px transition-[clip-path,opacity] duration-330 data-snap:transition-opacity",
             activeId === null && "opacity-0",
           ]}
           data-pill
         >
           {#each links as link (link.id)}
-            <span class={[CHIP, "shadow-control"]}>{t(link.label)}</span>
+            <span class={[CHIP, "shadow-inset"]}>{t(link.label)}</span>
           {/each}
         </div>
       </li>

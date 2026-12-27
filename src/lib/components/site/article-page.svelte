@@ -74,7 +74,7 @@
           {t("Feature comparison")}
         </h2>
         <div
-          class="hidden overflow-x-auto rounded-3xl bg-well p-2 shadow-inset sm:block forced-colors:border forced-colors:border-[CanvasText]"
+          class="hidden overflow-x-auto rounded-3xl bg-card p-2 shadow-card sm:block forced-colors:border forced-colors:border-[CanvasText]"
         >
           <table
             class="w-full table-fixed border-separate border-spacing-0 text-md"
@@ -160,13 +160,13 @@
         <div class="grid gap-3 sm:hidden">
           {#each rows as row (row.feature)}
             <article
-              class="grid gap-2 rounded-xl bg-card p-2 shadow-card forced-colors:border forced-colors:border-[CanvasText]"
+              class="grid gap-2 rounded-2xl bg-card p-2 shadow-card forced-colors:border forced-colors:border-[CanvasText]"
             >
               <h3 class="px-3.5 pt-2 text-md font-semibold">
                 {t(row.feature)}
               </h3>
               <div
-                class="grid gap-1 rounded-sm bg-well p-3.5 shadow-inset forced-colors:border forced-colors:border-[CanvasText]"
+                class="grid gap-1 rounded-lg bg-popover p-3.5 shadow-inset forced-colors:border forced-colors:border-[CanvasText]"
               >
                 <span class="flex items-center gap-2 text-xs font-semibold">
                   <BrandMark class="size-4" rounded="xs" />
@@ -225,7 +225,7 @@
                 class={[
                   "grid rounded-xl outline-offset-2 transition-[background-color,box-shadow,scale] duration-160 ease-out select-none active:duration-100 motion-safe:active:scale-98 lg:pb-3.5",
                   isActive
-                    ? "bg-popover shadow-thumb forced-colors:border forced-colors:border-[Highlight]"
+                    ? "bg-menu shadow-thumb forced-colors:border forced-colors:border-[Highlight]"
                     : "bg-well forced-colors:border forced-colors:border-[CanvasText]",
                 ]}
                 aria-label="{t(getDrill(step.drillId).name)}, {formatMinutes(
@@ -257,7 +257,7 @@
                       class={[
                         "size-full max-h-full max-w-full transition-opacity duration-160 ease-out",
                         isActive
-                          ? "[--background:var(--color-popover)]"
+                          ? "[--background:var(--color-menu)]"
                           : "[--background:var(--color-well)]",
                         activeStepIndex !== null && !isActive && "opacity-55",
                       ]}

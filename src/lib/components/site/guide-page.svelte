@@ -490,11 +490,11 @@
                 aria-label={t("How to practice")}
               >
                 <TooltipGroup
-                  class="flex rounded-lg bg-popover/90 p-1 shadow-menu backdrop-blur-md forced-colors:border forced-colors:border-[CanvasText]"
+                  class="flex rounded-full bg-popover/90 p-1 shadow-menu backdrop-blur-md forced-colors:border forced-colors:border-[CanvasText]"
                 >
                   {#snippet children(tip)}
                     <span
-                      class="pointer-events-none absolute inset-y-1 inset-s-1 w-10 translate-x-[calc(var(--index)*100%)] rounded-sm bg-thumb shadow-thumb transition-[translate] duration-330 ease-edge-lead rtl:translate-x-[calc(-100%*var(--index))] forced-colors:border forced-colors:border-[Highlight] pointer-coarse:w-11"
+                      class="pointer-events-none absolute inset-y-1 inset-s-1 w-10 translate-x-[calc(var(--index)*100%)] rounded-full bg-thumb shadow-thumb transition-[translate] duration-330 ease-edge-lead rtl:translate-x-[calc(-100%*var(--index))] forced-colors:border forced-colors:border-[Highlight] pointer-coarse:w-11"
                       style:--index={activeIndex}
                       aria-hidden="true"
                     ></span>
@@ -507,7 +507,7 @@
                           <a
                             {...tipProps}
                             class={[
-                              "text-muted-foreground hover:text-foreground aria-[current]:text-foreground relative grid size-10 place-items-center rounded-sm pointer-coarse:size-11",
+                              "text-muted-foreground hover:text-foreground aria-[current]:text-foreground relative grid size-10 place-items-center rounded-full pointer-coarse:size-11",
                               pressable,
                             ]}
                             aria-current={
@@ -592,16 +592,16 @@
           {#each PATH_ROUTES as item (item.id)}
             <li class="grid">
               <a
-                class="group/path grid gap-3 rounded-xl bg-card p-2 pb-3 shadow-card transition-[box-shadow,scale] duration-220 ease-out select-none hover:shadow-card-hover active:duration-100 motion-safe:active:scale-98 forced-colors:border forced-colors:border-[CanvasText]"
+                class="group/path grid gap-3 rounded-2xl bg-card p-2 pb-3 shadow-card transition-[box-shadow,scale] duration-220 ease-out select-none hover:shadow-card-hover active:duration-100 motion-safe:active:scale-98 forced-colors:border forced-colors:border-[CanvasText]"
                 data-route-slug={item.id}
                 href={item.href}
               >
                 <span
-                  class="relative block aspect-4/3 overflow-hidden rounded-sm bg-well transition-colors duration-160 ease-out group-hover/path:bg-well-hover group-focus-visible/path:bg-well-hover"
+                  class="relative block aspect-4/3 overflow-hidden rounded-lg bg-well transition-colors duration-160 ease-out group-hover/path:bg-well-hover group-focus-visible/path:bg-well-hover"
                 >
                   {#if item.unpredictable}
                     <span
-                      class="absolute inset-s-2 top-2 max-w-[calc(100%-1rem)] truncate rounded-xs bg-popover px-2 py-0.5 text-xs font-medium shadow-thumb forced-colors:border forced-colors:border-[CanvasText]"
+                      class="absolute inset-s-2 top-2 max-w-[calc(100%-1rem)] truncate rounded-full bg-popover px-2.5 py-0.5 text-xs font-medium shadow-thumb forced-colors:border forced-colors:border-[CanvasText]"
                     >
                       {t("Unpredictable")}
                     </span>
@@ -741,7 +741,7 @@
                   class="grid w-full max-w-68 grid-cols-2 gap-2.5 md:gap-2 lg:gap-2.5"
                 >
                   <span
-                    class="grid justify-items-center gap-2.5 rounded-lg bg-popover px-3 py-3.5 shadow-thumb transition-[translate] duration-260 ease-spring group-hover/article:-translate-x-1 md:px-1.5 lg:px-3 rtl:group-hover/article:translate-x-1"
+                    class="grid justify-items-center gap-2.5 rounded-lg bg-menu px-3 py-3.5 shadow-thumb transition-[translate] duration-260 ease-spring group-hover/article:-translate-x-1 md:px-1.5 lg:px-3 rtl:group-hover/article:translate-x-1"
                   >
                     <BrandMark class="size-8" />
                     {#if article.lead.illustration === "drills"}
@@ -775,10 +775,10 @@
                     {/if}
                   </span>
                   <span
-                    class="grid justify-items-center gap-2.5 rounded-lg bg-popover/80 px-3 py-3.5 shadow-inset transition-[translate] duration-260 ease-spring group-hover/article:translate-x-1 md:px-1.5 lg:px-3 rtl:group-hover/article:-translate-x-1"
+                    class="grid justify-items-center gap-2.5 rounded-lg bg-menu/80 px-3 py-3.5 shadow-inset transition-[translate] duration-260 ease-spring group-hover/article:translate-x-1 md:px-1.5 lg:px-3 rtl:group-hover/article:-translate-x-1"
                   >
                     <span
-                      class="grid size-8 place-items-center rounded-sm bg-fill text-sm font-semibold text-foreground"
+                      class="grid size-8 place-items-center rounded-full bg-fill text-sm font-semibold text-foreground"
                     >
                       {article.lead.alternative.charAt(0)}
                     </span>
@@ -810,7 +810,7 @@
                 <span class="flex w-full gap-1.5 md:gap-1 lg:gap-1.5">
                   {#each article.lead.steps as step (step.drillId)}
                     <span
-                      class="flex h-16 min-w-0 grow-(--span) basis-auto flex-col items-center justify-center gap-1 overflow-hidden rounded-lg bg-popover px-1 shadow-thumb lg:min-w-13 lg:px-1.5"
+                      class="flex h-16 min-w-0 grow-(--span) basis-auto flex-col items-center justify-center gap-1 overflow-hidden rounded-lg bg-menu px-1 shadow-thumb lg:min-w-13 lg:px-1.5"
                       style:--span={
                         step.minutes === 1 ? 1.25 : step.minutes * 0.78
                       }
@@ -848,7 +848,7 @@
         {#each REFERENCE_ITEMS as ref (ref.url)}
           <li>
             <a
-              class="group/ref -mx-3 flex items-center gap-4 rounded-lg px-3 py-4 text-md transition-colors duration-160 ease-out hover:bg-fill"
+              class="group/ref -mx-3 flex items-center gap-4 rounded-xl px-3 py-4 text-md transition-colors duration-160 ease-out hover:bg-fill"
               href={ref.url}
               rel="noopener noreferrer"
               target="_blank"

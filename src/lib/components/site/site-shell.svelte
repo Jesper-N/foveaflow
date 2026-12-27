@@ -50,7 +50,7 @@
   import TooltipGroup from "../ui/tooltip-group.svelte";
   import { pageWidth } from "./site-styles";
 
-  const navLinkClass = `${ghostHover} inline-flex h-9 items-center rounded-sm px-3 text-md font-medium transition-colors duration-160 ease-out aria-[current=page]:text-foreground aria-[current=page]:forced-colors:underline pointer-coarse:h-11`;
+  const navLinkClass = `${ghostHover} inline-flex h-9 items-center rounded-full px-3.5 text-md font-medium transition-colors duration-160 ease-out aria-[current=page]:text-foreground aria-[current=page]:forced-colors:underline pointer-coarse:h-11`;
 
   interface Props {
     path: string;
@@ -100,7 +100,7 @@
 {/snippet}
 
 <a
-  class="fixed inset-s-4 top-3 z-20 -translate-y-[calc(100%+2rem)] rounded-sm bg-primary px-4 py-2 text-md font-medium text-primary-foreground focus:translate-y-0 forced-colors:border forced-colors:border-[CanvasText] pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+  class="fixed inset-s-4 top-3 z-20 -translate-y-[calc(100%+2rem)] rounded-full bg-primary px-4 py-2 text-md font-medium text-primary-foreground focus:translate-y-0 forced-colors:border forced-colors:border-[CanvasText] pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
   href="#content"
 >
   {t("Skip to content")}

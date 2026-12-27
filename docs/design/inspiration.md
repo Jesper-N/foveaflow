@@ -2,7 +2,7 @@
 
 Open the live references below while designing new components or interactions rather than relying only on these notes.
 
-- `bencho.dev` informs the monochrome palette, Inter typography, spacing rhythm, and tactile motion feel. FoveaFlow adapts those measurements to its own 4 px geometric radius scale (`4/8/12/16/24 px`) and uses Hugeicons Free (`Stroke Rounded`) icons in [`design.md`](./design.md).
+- `bencho.dev` (`github.com/cabralorenzo/bencho`) supplies the monochrome palette (`#ffffff`/`#000000` grounds, `#f7f7f6`/`#0f0f0f` cards, `#17181a`/`#ffffff` ink, `#2231dd`/`#9aa8ff` focus ring), pill controls (`999 px`), `20 px` block / `24 px` wall-card radii, flat hairline elevation, Inter typography, spacing rhythm, and tactile motion feel. FoveaFlow pairs those tokens with Hugeicons Free (`Stroke Rounded`) icons in [`design.md`](./design.md).
 - `designbookmark.com/motion` is a catalog of interaction patterns only. Do not copy its colors, iOS system fills, typography, or corner radii.
 
 Use the sun/moon switch in the bencho.dev header to compare its light and dark palettes.

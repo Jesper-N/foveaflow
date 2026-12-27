@@ -95,14 +95,14 @@
       <PopoverTrigger
         id={triggerId}
         class={[
-          "group/color flex h-9 items-center gap-2 ps-2 pe-2.5 pointer-coarse:h-11",
+          "group/color flex h-9 items-center gap-2 ps-2 pe-3 pointer-coarse:h-11",
           fieldTrigger,
           pressable,
         ]}
         aria-describedby={valueId}
       >
         <span
-          class="size-4.5 rounded-xs bg-(--color-picker-color) shadow-swatch transition-[scale] duration-220 ease-spring forced-color-adjust-none group-hover/color:scale-106 forced-colors:border forced-colors:border-[CanvasText]"
+          class="size-5 rounded-full bg-(--color-picker-color) shadow-swatch transition-[scale] duration-220 ease-spring forced-color-adjust-none group-hover/color:scale-106 forced-colors:border forced-colors:border-[CanvasText]"
           aria-hidden="true"
         ></span>
         <span id={valueId} class="text-sm font-medium uppercase tabular-nums">
@@ -141,7 +141,7 @@
           </ColorPickerAreaThumb>
         </ColorPickerArea>
         <ColorPickerSlider
-          class="group/plane relative h-5 cursor-pointer touch-none rounded-xs bg-(image:--color-slider-spectrum) shadow-swatch forced-color-adjust-none forced-colors:border forced-colors:border-[CanvasText] pointer-coarse:h-8 pointer-coarse:rounded-sm pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1.5"
+          class="group/plane relative h-5 cursor-pointer touch-none rounded-full bg-(image:--color-slider-spectrum) shadow-swatch forced-color-adjust-none forced-colors:border forced-colors:border-[CanvasText] pointer-coarse:h-8 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1.5"
           channel="hue"
         >
           <div class="relative mx-1.5 h-full">
@@ -173,7 +173,7 @@
           {/each}
         </ColorPickerSwatches>
         <ColorPickerInput
-          class="h-9 w-full rounded-sm bg-fill px-3 text-md font-medium uppercase tabular-nums shadow-control focus-visible:shadow-none focus-visible:outline-offset-0 forced-colors:border forced-colors:border-[CanvasText] pointer-coarse:h-11 pointer-coarse:text-base"
+          class="h-9 w-full rounded-full bg-fill px-3.5 text-md font-medium uppercase tabular-nums shadow-control focus-visible:shadow-none focus-visible:outline-offset-0 forced-colors:border forced-colors:border-[CanvasText] pointer-coarse:h-11 pointer-coarse:text-base"
           aria-label={t("Hex")}
           onkeydown={handleTyping}
         />

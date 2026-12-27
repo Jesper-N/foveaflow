@@ -44,11 +44,11 @@
 
 :root {
   color-scheme: light;
-  --background: light-dark(#f4f4f5, #111111);
-  --foreground: light-dark(#1a1b1e, #edeef0);
+  --background: light-dark(#ffffff, #000000);
+  --foreground: light-dark(#17181a, #ffffff);
   --target: var(--foreground);
-  --popover: light-dark(#fdfdfe, #1a1a1a);
-  --dot: light-dark(rgb(16 18 22 / 0.2), rgb(255 255 255 / 0.11));
+  --popover: light-dark(#ffffff, #1a1a1a);
+  --dot: light-dark(rgb(23 24 26 / 0.16), rgb(255 255 255 / 0.14));
 }
 
 .dark {
@@ -82,70 +82,54 @@ html.theme-switching *::after {
   --color-foreground: var(--foreground);
   --color-canvas: var(--background);
   --color-target: var(--target);
-  --color-card: light-dark(#fdfdfe, #202020);
+  --color-card: light-dark(#f7f7f6, #0f0f0f);
   --color-popover: var(--popover);
   --color-menu: light-dark(#ffffff, #262626);
-  --color-primary: light-dark(#1a1b1e, #f2f3f5);
-  --color-primary-foreground: light-dark(#f7f7f8, #111216);
-  --color-muted-foreground: light-dark(#5d6065, #a6a6ae);
-  --color-faint: light-dark(#b5b5b6, #6b6b6b);
-  --color-fill: light-dark(rgb(26 27 30 / 0.06), rgb(255 255 255 / 0.06));
-  --color-fill-hover: light-dark(rgb(26 27 30 / 0.12), rgb(255 255 255 / 0.14));
-  --color-fill-active: light-dark(
-    rgb(26 27 30 / 0.16),
-    rgb(255 255 255 / 0.18)
-  );
-  --color-secondary: light-dark(#ffffff, #252527);
-  --color-secondary-hover: light-dark(#ececef, #2f2f32);
-  --color-track-fill: light-dark(rgb(26 27 30 / 0.72), rgb(255 255 255 / 0.36));
+  --color-primary: light-dark(#17181a, #ffffff);
+  --color-primary-foreground: light-dark(#ffffff, #000000);
+  --color-muted-foreground: light-dark(#5c5b56, #9a9a9a);
+  --color-faint: light-dark(#85847e, #6b6b6b);
+  --color-fill: light-dark(rgb(23 24 26 / 0.06), rgb(255 255 255 / 0.09));
+  --color-fill-hover: light-dark(rgb(23 24 26 / 0.1), rgb(255 255 255 / 0.14));
+  --color-fill-active: light-dark(rgb(23 24 26 / 0.16), rgb(255 255 255 / 0.2));
+  --color-secondary: light-dark(#f1f1f0, #262626);
+  --color-secondary-hover: light-dark(#ecebe7, #323232);
+  --color-track-fill: light-dark(rgb(23 24 26 / 0.8), rgb(255 255 255 / 0.42));
   --color-track-fill-hover: light-dark(
-    rgb(26 27 30 / 0.82),
-    rgb(255 255 255 / 0.44)
-  );
-  --color-track-fill-active: light-dark(
-    rgb(26 27 30 / 0.9),
+    rgb(23 24 26 / 0.9),
     rgb(255 255 255 / 0.52)
   );
-  --color-border: light-dark(rgb(26 27 30 / 0.09), rgb(255 255 255 / 0.09));
-  --color-ring: light-dark(#3b5bdb, #7591ff);
-  --color-thumb: light-dark(#ffffff, rgb(255 255 255 / 0.11));
-  --color-well: light-dark(#eeeef1, #2b2b2e);
-  --color-well-hover: light-dark(#dfdfe3, #3e3e43);
+  --color-track-fill-active: light-dark(#17181a, rgb(255 255 255 / 0.64));
+  --color-border: light-dark(rgb(23 24 26 / 0.08), rgb(255 255 255 / 0.08));
+  --color-ring: light-dark(#2231dd, #9aa8ff);
+  --color-thumb: light-dark(#ffffff, rgb(255 255 255 / 0.14));
+  --color-well: light-dark(#f1f1f0, #181818);
+  --color-well-hover: light-dark(#ecebe7, #202020);
   --shadow-inset: inset 0 0 0 1px
-    light-dark(rgb(26 27 30 / 0.08), rgb(255 255 255 / 0.09));
+    light-dark(rgb(23 24 26 / 0.08), rgb(255 255 255 / 0.08));
   --shadow-control: inset 0 0 0 1px
-    light-dark(rgb(26 27 30 / 0.52), rgb(255 255 255 / 0.46));
+    light-dark(rgb(23 24 26 / 0.16), rgb(255 255 255 / 0.16));
   --shadow-swatch: 0 0 0 1px
-    light-dark(rgb(26 27 30 / 0.52), rgb(255 255 255 / 0.46));
+    light-dark(rgb(23 24 26 / 0.16), rgb(255 255 255 / 0.22));
   --shadow-knob:
-    0 0 0 0.5px rgb(0 0 0 / 0.14),
-    0 1px 2px light-dark(rgb(0 0 0 / 0.28), rgb(0 0 0 / 0.5));
+    0 0 0 0.5px rgb(0 0 0 / 0.12),
+    0 1px 2px light-dark(rgb(23 24 26 / 0.22), rgb(0 0 0 / 0.45));
   --shadow-color-thumb:
-    0 0 0 2px #ffffff, 0 0 0 3px rgb(0 0 0 / 0.24), 0 2px 4px rgb(0 0 0 / 0.3);
-  --shadow-card:
-    0 0 0 1px light-dark(rgb(26 27 30 / 0.08), rgb(255 255 255 / 0.1)),
-    inset 0 0.5px 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.08)),
-    0 1px 2px light-dark(rgb(26 27 30 / 0.05), rgb(0 0 0 / 0.28));
-  --shadow-card-hover:
-    0 0 0 1px light-dark(rgb(26 27 30 / 0.12), rgb(255 255 255 / 0.15)),
-    inset 0 0.5px 0 light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.1)),
-    0 2px 6px -1px light-dark(rgb(26 27 30 / 0.08), rgb(0 0 0 / 0.36));
+    0 0 0 2px #ffffff, 0 0 0 3px rgb(23 24 26 / 0.24),
+    0 2px 4px rgb(23 24 26 / 0.25);
+  --shadow-card: 0 0 0 1px
+    light-dark(rgb(23 24 26 / 0.06), rgb(255 255 255 / 0.08));
+  --shadow-card-hover: 0 0 0 1px
+    light-dark(rgb(23 24 26 / 0.14), rgb(255 255 255 / 0.16));
   --shadow-popover:
-    0 0 0 1px light-dark(rgb(26 27 30 / 0.08), rgb(255 255 255 / 0.1)),
-    inset 0 0.5px 0 light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.08)),
-    0 2px 6px light-dark(rgb(26 27 30 / 0.05), rgb(0 0 0 / 0.34)),
-    0 12px 28px -8px light-dark(rgb(26 27 30 / 0.11), rgb(0 0 0 / 0.62));
+    0 0 0 1px light-dark(rgb(23 24 26 / 0.08), rgb(255 255 255 / 0.1)),
+    0 12px 32px -4px light-dark(rgb(23 24 26 / 0.1), rgb(0 0 0 / 0.6));
   --shadow-menu:
-    0 0 0 1px light-dark(rgb(26 27 30 / 0.09), rgb(255 255 255 / 0.12)),
-    inset 0 0.5px 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.08)),
-    0 2px 6px light-dark(rgb(26 27 30 / 0.05), rgb(0 0 0 / 0.36)),
-    0 10px 24px -6px light-dark(rgb(26 27 30 / 0.11), rgb(0 0 0 / 0.56));
+    0 0 0 1px light-dark(rgb(23 24 26 / 0.08), rgb(255 255 255 / 0.1)),
+    0 8px 24px -4px light-dark(rgb(23 24 26 / 0.09), rgb(0 0 0 / 0.55));
   --shadow-thumb:
-    0 0 0 1px light-dark(rgb(26 27 30 / 0.52), rgb(255 255 255 / 0.46)),
-    inset 0 0.5px 0 light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.1)),
-    0 1px 2px light-dark(rgb(26 27 30 / 0.07), rgb(0 0 0 / 0.34));
-  --drop-shadow-thumb: 0 1px 2px
-    light-dark(rgb(26 27 30 / 0.12), rgb(0 0 0 / 0.35));
+    0 0 0 1px light-dark(rgb(23 24 26 / 0.08), rgb(255 255 255 / 0.1)),
+    0 1px 2px light-dark(rgb(23 24 26 / 0.08), rgb(0 0 0 / 0.3));
 }
 
 @theme {
@@ -187,12 +171,12 @@ html.theme-switching *::after {
 
   --tracking-tight: -0.01em;
 
-  --radius-xs: 0.25rem;
+  --radius-xs: 0.375rem;
   --radius-sm: 0.5rem;
-  --radius-md: initial;
+  --radius-md: 0.625rem;
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
-  --radius-2xl: initial;
+  --radius-2xl: 1.25rem;
   --radius-3xl: 1.5rem;
   --radius-4xl: initial;
 
@@ -341,7 +325,7 @@ html[data-i18n-pending="true"] body > * {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *:not(.list-more),
+  *,
   ::before,
   ::after {
     animation-duration: 1ms !important;
@@ -388,30 +372,6 @@ html[data-i18n-pending="true"] body > * {
           scale 120ms var(--ease-out);
       }
     }
-  }
-}
-
-@utility list-more {
-  position: sticky;
-  bottom: -0.5rem;
-  z-index: 2;
-  height: 0.75rem;
-  margin-top: -0.75rem;
-  pointer-events: none;
-  background: linear-gradient(transparent, var(--color-menu) 92%);
-  opacity: 0;
-  animation: list-more linear both;
-  animation-timeline: scroll();
-  animation-range: calc(100% - 0.75rem) 100%;
-
-  [data-presentation="sheet"] & {
-    bottom: calc(-0.5rem - env(safe-area-inset-bottom));
-  }
-}
-
-@keyframes list-more {
-  from {
-    opacity: 1;
   }
 }
 

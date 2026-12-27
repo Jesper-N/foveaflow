@@ -15,7 +15,7 @@
   {#each steps as step, index (step)}
     <li class="flex gap-3">
       <span
-        class="mt-0.5 grid size-5.5 shrink-0 place-items-center rounded-full bg-secondary text-xs font-semibold text-foreground tabular-nums shadow-thumb forced-colors:border forced-colors:border-[CanvasText]"
+        class="mt-0.5 grid size-5.5 shrink-0 place-items-center rounded-full bg-secondary text-xs font-semibold text-foreground tabular-nums shadow-inset forced-colors:border forced-colors:border-[CanvasText]"
         aria-hidden="true"
       >
         {index + 1}

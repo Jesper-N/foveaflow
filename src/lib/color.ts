@@ -1,6 +1,6 @@
 export const themeColors = {
-  dark: "#111111",
-  light: "#f4f4f5",
+  dark: "#000000",
+  light: "#ffffff",
 } as const;
 
 const HEX_COLOR_RE = /^#[0-9a-f]{6}$/iu;

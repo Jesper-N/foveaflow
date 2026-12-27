@@ -16,35 +16,35 @@ For visual and interaction references, see [`inspiration.md`](./inspiration.md).
 
 ## Principles
 
-- Separate surfaces through subtle background tiers, tight shadows, and shared translucent hairlines (`shadow-inset` for recessed controls and wells, `border-border` for dividers). Avoid one-off inline border shadows or custom opacity shades inside components.
-- Stick to one 4 px geometric radius scale (`xs`, `sm`, `lg`, `xl`, `3xl`, plus `full`) with concentric nesting (`outer = inner + padding`). Reserve `rounded-full` for circular controls, indicators, and pill tracks.
+- Separate surfaces through flat tonal tiers and shared translucent hairlines (`shadow-card` and `shadow-inset` on `8%` hairlines, `border-border` for dividers), reserving soft ambient shadows for floating dialogs, popups, and menus. Avoid one-off inline border shadows or custom opacity shades inside components.
+- Follow the Bencho radius scale (`6`, `8`, `10`, `12`, `16`, `20`, `24 px`, plus `full`) with concentric nesting (`outer = inner + padding`). Use `rounded-full` for buttons, navigation links, section pills, segmented controls, tabs, inline triggers, sliders, switches, tooltips, badges, and circular controls.
 - Keep trainer chrome out of the drill's way. The canvas fills the viewport, controls sit in a centered top notch, and the notch fades out with the idle cursor while motion runs. The subtle dot lattice adds depth without gradients or glows behind the target.
 - Every transition needs a functional purpose and must honor `prefers-reduced-motion`. Never run decorative loops inside trainer chrome.
 
 ## Color and themes
 
-Dark mode is always the default regardless of browser preference. Theme state lives in [`src/lib/theme.svelte.ts`](../../src/lib/theme.svelte.ts) and [`src/lib/theme-boot.ts`](../../src/lib/theme-boot.ts), persisted in `localStorage` under `mode-watcher-mode`. Users switch between Dark and Light in the header Theme menu, the Controls drawer, or with `D` on trainer pages ([`shortcuts.ts`](../../src/lib/components/trainer/shortcuts.ts) and [`trainer.svelte.ts`](../../src/lib/components/trainer/trainer.svelte.ts)). Chrome stays monochrome aside from the blue focus `ring`, Lilac Chaser's dot colors, and the target and letter color pickers.
+Dark mode is always the default regardless of browser preference. Theme state lives in [`src/lib/theme.svelte.ts`](../../src/lib/theme.svelte.ts) and [`src/lib/theme-boot.ts`](../../src/lib/theme-boot.ts), persisted in `localStorage` under `mode-watcher-mode`. Users switch between Dark and Light in the header Theme menu, the Controls drawer, or with `D` on trainer pages ([`shortcuts.ts`](../../src/lib/components/trainer/shortcuts.ts) and [`trainer.svelte.ts`](../../src/lib/components/trainer/trainer.svelte.ts)). Chrome stays monochrome on Bencho's palette (`#ffffff` / `#000000` grounds, `#17181a` / `#ffffff` ink, warm neutral light surfaces, pure neutral dark surfaces) aside from the cobalt focus `ring`, Lilac Chaser's dot colors, and the target and letter color pickers.
 
 | Token | Light | Dark | Role |
 | --- | --- | --- | --- |
-| `background`, `canvas` | `#f4f4f5` | `#111111` | Page background, trainer stage, and target preview plates |
-| `foreground`, `target` | `#1a1b1e` | `#edeef0` | Primary text, icons, and default target color |
-| `card` | `#fdfdfe` | `#202020` | Content page cards and dark-mode `screen` plates |
-| `popover` | `#fdfdfe` | `#1a1a1a` | Floating HUD island and dialogs |
-| `menu` | `#ffffff` | `#262626` | Dropdown menus and the color popover |
-| `primary` / `primary-foreground` | `#1a1b1e` / `#f7f7f8` | `#f2f3f5` / `#111216` | Primary actions and tooltips |
-| `muted-foreground` | `#5d6065` | `#a6a6ae` | Secondary copy and inactive controls |
-| `faint` | `#b5b5b6` | `#6b6b6b` | Breadcrumb chevrons (never body text) |
-| `fill` / `fill-hover` / `fill-active` | ink `6%` / `12%` / `16%` | white `6%` / `14%` / `18%` | Settings cards, inline triggers, inputs, slider and switch tracks, segmented tracks, hover fills |
-| `secondary` / `secondary-hover` | `#ffffff` / `#ececef` | `#252527` / `#2f2f32` | Solid secondary buttons and step badges |
-| `track-fill` / `track-fill-hover` / `track-fill-active` | ink `72%` / `82%` / `90%` | white `36%` / `44%` / `52%` | Active slider fill bars over `fill` tracks |
-| `border` | ink `9%` | white `9%` | Translucent dividers across rows, groups, tables, accordions, and footers |
-| `ring` | `#3b5bdb` | `#7591ff` | Focus outline (at least 4.2:1 on dark and 4.4:1 on light across resting surfaces including nested popover fills and highlighted menu rows, and at least 3.2:1 on hovered/active and Lilac Chaser surfaces) |
-| `dot` | `rgb(16 18 22 / 0.2)` | `rgb(255 255 255 / 0.11)` | Trainer stage 24 px dot lattice |
-| `thumb` | `#ffffff` | white `11%` | Active indicator pill for tabs, segments, nav, and shapes |
-| `well` / `well-hover` | `#eeeef1` / `#dfdfe3` | `#2b2b2e` / `#3e3e43` | Recessed preview plates inside cards and dialogs |
+| `background`, `canvas` | `#ffffff` | `#000000` | Page background, trainer stage, and target preview plates |
+| `foreground`, `target` | `#17181a` | `#ffffff` | Primary text, icons, and default target color |
+| `card` | `#f7f7f6` | `#0f0f0f` | Content page cards, comparison table frames, Guide dialog preview plate, and dark-mode `screen` plates |
+| `popover` | `#ffffff` | `#1a1a1a` | Floating HUD island, dialogs, off-state switch tracks, and highlighted comparison cells |
+| `menu` | `#ffffff` | `#262626` | Dropdown menus, color popover, active routine steps, and mini comparison cards |
+| `primary` / `primary-foreground` | `#17181a` / `#ffffff` | `#ffffff` / `#000000` | Primary actions and tooltips |
+| `muted-foreground` | `#5c5b56` | `#9a9a9a` | Secondary copy and inactive controls |
+| `faint` | `#85847e` | `#6b6b6b` | Breadcrumb chevrons (never body text) |
+| `fill` / `fill-hover` / `fill-active` | ink `6%` / `10%` / `16%` | white `9%` / `14%` / `20%` | Settings cards, inline triggers, inputs, slider tracks, segmented tracks, and hover fills |
+| `secondary` / `secondary-hover` | `#f1f1f0` / `#ecebe7` | `#262626` / `#323232` | Solid secondary pill buttons, active section nav pills, and step badges |
+| `track-fill` / `track-fill-hover` / `track-fill-active` | ink `80%` / `90%` / `100%` | white `42%` / `52%` / `64%` | Active slider fill bars over `fill` tracks |
+| `border` | ink `8%` | white `8%` | Translucent dividers across rows, groups, tables, accordions, and footers |
+| `ring` | `#2231dd` | `#9aa8ff` | Focus outline (at least 5.1:1 on dark and 5.7:1 on light across resting surfaces including nested popover fills and Lilac Chaser) |
+| `dot` | `rgb(23 24 26 / 0.16)` | `rgb(255 255 255 / 0.14)` | Trainer stage 24 px dot lattice |
+| `thumb` | `#ffffff` | white `14%` | Active indicator pill for tabs, segments, drill switcher, and shapes |
+| `well` / `well-hover` | `#f1f1f0` / `#ecebe7` | `#181818` / `#202020` | Recessed preview plates inside cards and routine steps |
 
-- Primary text (`foreground`) holds at least 12:1 contrast on base content surfaces (above 15:1 on page backgrounds), and `muted-foreground` stays above 4.5:1 on all resting surfaces.
+- Primary text (`foreground`) holds at least 15:1 contrast on base content surfaces (17.7:1 on light and 21:1 on dark page backgrounds), and `muted-foreground` stays above 4.7:1 on all resting surfaces.
 - Always-dark surfaces (the closing CTA, `/guide/` practice stage, and controls playground) carry `.dark`. On Lilac Chaser, `.light-stage` pins the island to light mode over the fixed `#d8d8da` Troxler background.
 - Selected color swatches compute a contrasting checkmark color from linearized sRGB luminance in [`src/lib/color.ts`](../../src/lib/color.ts).
 - Under Windows High Contrast Mode (`forced-colors: active`), interactive surfaces, dialogs, popups, inputs, switches, slider rails, tooltips, the trainer island, comparison cards, and active tab/segment/nav/shape/drill indicators draw explicit `1 px` `CanvasText` (or `ButtonText` / `Highlight`) borders, and color picker gradients and swatches set `forced-color-adjust: none` so color selection stays visible when `box-shadow` is stripped.
@@ -68,18 +68,21 @@ Variable Inter (`opsz` 14 to 32, `wght` 400 to 700) is self-hosted from `src/ass
 
 | Class | px | Concentric pairing and use |
 | --- | --- | --- |
-| `rounded-xs` | `4` | Compact `18` to `20 px` tracks (`Slider` and Hue bar on fine pointers), small badges (`Unpredictable`), `18 px` color trigger swatch, tooltip `<kbd>` cap (`8 - 4`), and `16` to `20 px` brand marks |
-| `rounded-sm` | `8` | `36` to `40 px` rectangular controls (`Select`, `ColorField`, `Hex` input, buttons, header and section nav links), `Tabs` and `SegmentedControl` items (`12 - 4`), drill tabs, shape tiles, coarse-pointer sliders and Hue bar, menu rows (`16 - 8`), pattern wells (`16 - 8`), color plane (`8 px` inside `12 px` ColorPicker padding), `32 px` brand marks, and tooltips |
-| `rounded-lg` | `12` | Controls settings cards and target preview (`24 - 12`), segmented and tab tracks (`8 + 4`), island preview, callouts, list rows, mini preview tiles |
-| `rounded-xl` | `16` | Popups (`Select` with `8 px` padding, `ColorPicker` with `12 px` padding so the area thumb focus ring clears every edge), pattern tiles, mobile comparison cards, and inset preview plates (`24 - 8`) |
-| `rounded-3xl` | `24` | Outer shells and page cards: dialogs; bottom sheets; open island fallback (`36 px` with `corner-shape: squircle`); drill, article, playground, and 404 cards; CTA; and comparison and routine frames |
-| `rounded-full` | pill | Circular icon buttons, switches, color swatches, slider and color-plane thumbs, accordion plus circles, step badges, and mobile sheet drag handles |
+| `rounded-xs` | `6` | Compact `16` to `20 px` brand marks |
+| `rounded-sm` | `8` | `ColorPicker` 2D color plane (`20 - 12`) and `32 px` brand marks |
+| `rounded-md` | `10` | Compact inner rows and tiles matching Bencho's `10 px` inner step |
+| `rounded-lg` | `12` | Menu rows (`20 - 8`), pattern wells (`20 - 8`), mobile comparison highlight wells (`20 - 8`), target shape tiles, and mini preview cards |
+| `rounded-xl` | `16` | Controls settings cards, target preview, island preview, callouts, drill list rows, reference rows, and inset preview plates (`24 - 8`) |
+| `rounded-2xl` | `20` | Popups (`Select` with `8 px` padding, `ColorPicker` with `12 px` padding), pattern tiles, and mobile comparison cards (Bencho's default `20 px` block radius) |
+| `rounded-3xl` | `24` | Outer shells and wall cards: dialogs; bottom sheets; open island fallback (`36 px` with `corner-shape: squircle`); drill, article, playground, and 404 cards; CTA; and comparison and routine frames |
+| `rounded-full` | pill | Buttons, header and footer pill links, section nav pills, `Select` and `ColorField` triggers, `Select` scrollbar thumb, `Hex` input, `Tabs` and `SegmentedControl` tracks/thumbs/items, drill tabs, sliders, Hue bar, switches, tooltips, `<kbd>` caps, badges, color swatches, slider and color-plane thumbs, accordion plus circles, step badges, and mobile sheet drag handles |
 
 Elevation roles:
 
-- **Elevated surfaces** share a blended outer stroke, top sheen, and contact shadow (`shadow-card`, `shadow-card-hover`, `shadow-popover`, `shadow-menu`, `shadow-thumb`, plus `--drop-shadow-thumb` for clipped section nav pills).
-- **High-contrast control borders (WCAG 1.4.11, `>= 3.3:1`):** `shadow-thumb` (active tab, segment, shape, drill, and stage pills, secondary buttons, step badges, `Unpredictable` badges, and active routine cards) and `shadow-swatch` (color swatches, color plane, and Hue bar) use a `1 px` outer stroke at `52%` ink in light mode and `46%` white in dark mode. `shadow-control` applies that same `1 px` inset stroke to unlabeled `Hex` inputs, empty slider rails, and clipped `SectionNav` pills.
-- **Recessed surfaces and preview plates:** Inline controls and settings cards use `bg-fill shadow-inset`. Card preview plates use flat `bg-well`, `/404/` uses flat `bg-background`, dialog previews and comparison wells use `bg-well shadow-inset`, canvas plates use `bg-canvas shadow-inset`, and `screen` plates carry `.dark` inside a `screenFrame` (`bg-card shadow-card`), using `bg-background shadow-inset` (`#111111`) in light mode and `bg-card shadow-inset` (`#202020`) in dark mode.
+- **Flat tonal cards and hairlines:** Page cards sit flat on `bg-card` with a subtle `1 px` hairline (`shadow-card` at `6%` ink light / `8%` white dark; `shadow-card-hover` at `14%` / `16%`), with no drop shadow or top sheen.
+- **Floating overlays and thumbs:** Dialogs and drawers use `shadow-popover`, dropdowns and popovers use `shadow-menu`, and sliding active thumbs (`shadow-thumb`) pair an `8%` / `10%` hairline with a soft `1 px` contact shadow.
+- **Control edges and swatches:** Recessed surfaces and switch tracks use `shadow-inset` (`8%` hairline), `Hex` inputs use `shadow-control` (`16%` hairline), and color swatches, the color plane, and the Hue bar use `shadow-swatch` (`16%` light / `22%` dark) so light and dark tones stay legible against matching grounds.
+- **Preview plates:** Drill and pattern card previews use flat `bg-well`, `/404/` uses flat `bg-background`, Guide dialog and trainer island previews use `bg-card shadow-inset`, the Controls target preview uses the active canvas color with `shadow-inset`, and `screen` plates carry `.dark` inside a `screenFrame` (`bg-card shadow-card`), using `bg-background shadow-inset` (`#000000`) in light mode and `bg-card shadow-inset` (`#0f0f0f`) in dark mode.
 - **Knobs, notch, and backdrops:** Draggable knobs take `shadow-knob` (with `ring-1 ring-black/65` on the Hue thumb so it stays clear over yellow and cyan), and the 2D color thumb takes `shadow-color-thumb`. The trainer notch uses a `drop-shadow` filter so shadows follow its concave ears. Modal backdrops dim with a `2 px` blur; the Controls backdrop stays light and unblurred so the live stage remains readable.
 
 ## Icons and artwork
@@ -115,7 +118,7 @@ Synthesized audio lives in [`src/lib/sound/sound.svelte.ts`](../../src/lib/sound
 
 ## Components and layouts
 
-Shared UI primitives live in `src/lib/components/ui/` (wrapping `@ui-sdk/svelte`): `styles.ts`, `icon.svelte`, `motion.ts`, `tooltip-group.svelte`, `select.svelte`, `language-select.svelte`, `setting-slider.svelte`, `color-field.svelte`, `swatch-dot.svelte`, `step-list.svelte`, and `brand-mark.svelte`. Trainer adapters and dialogs live in `src/lib/components/trainer/` (`trainer-island.svelte`, `lazy-dialog.svelte`, `lilac-color-swatches.svelte`, `controls-body.svelte`, and `guide-body.svelte`).
+Shared UI primitives live in `src/lib/components/ui/` (wrapping `@ui-sdk/svelte`): `styles.ts`, `icon.svelte`, `motion.ts`, `tooltip-group.svelte`, `select.svelte` (scrolls overflowing option lists with `@ui-sdk/svelte/scroll-area` `type="auto"`, showing a `4 px` themed pill scrollbar thumb inset `12 px` vertically inside a `16 px` inline-end gutter plus top and bottom edge fades), `language-select.svelte`, `setting-slider.svelte`, `color-field.svelte`, `swatch-dot.svelte`, `step-list.svelte`, and `brand-mark.svelte`. Trainer adapters and dialogs live in `src/lib/components/trainer/` (`trainer-island.svelte`, `lazy-dialog.svelte`, `lilac-color-swatches.svelte`, `controls-body.svelte`, and `guide-body.svelte`).
 
 Every control carries a visible label or tooltip and keeps labels unique per surface. Drill and target controls write state through `Trainer` methods, app-level preferences write through `languageState`, `theme`, and `sound`, and destructive actions carry `data-agent-confirm` so [`src/lib/agent-runtime.ts`](../../src/lib/agent-runtime.ts) blocks unattended WebMCP execution.
 
@@ -145,7 +148,7 @@ All state stays in `localStorage` on the current device; FoveaFlow sets no cooki
 
 ### Trainer pages (`/` and drill routes)
 
-- A full-screen canvas stage renders the drill. At rest, controls tuck into a top-center notch (`176 x 32 px` minimum, `184 x 36 px` on touch, widening automatically for long localized drill labels; `14 px` fallback or `22 px` squircle corners) with concave ears. The notch previews open for `3 s` after load (unless `prefers-reduced-motion` is set) and fades out once the pointer goes idle while motion runs.
+- A full-screen canvas stage renders the drill. At rest, controls tuck into a top-center notch (`176 x 32 px` minimum, `184 x 36 px` on touch, widening automatically for long localized drill labels; `18 px` fallback or `22 px` squircle corners) with concave ears. The notch previews open for `3 s` after load (unless `prefers-reduced-motion` is set) and fades out once the pointer goes idle while motion runs.
 - Expanding the notch reveals drill tabs, utility actions, a still `DrillMotion` preview, the motion path picker or drill summary, Size and Speed sliders (or Lilac Chaser swatches and Scale slider), and a `48 px` play/pause button with a conditional reverse button beneath it.
 - Controls (`S`) opens as a content-fitted `416 px` right drawer with `Targets`, `Drill`, and `General` tabs (`General` holds Language, Theme, Sound, Keyboard shortcuts, and Reset to defaults). Guide (`G`) opens as a `704 px` dialog with a preview band and either a 4-drill link list with hover/focus previews (on `/`) or practice steps and FAQ accordion (on drill routes). Both wrap `LazyDialog` so their interiors (`controls-body.svelte`, `guide-body.svelte`) load on hover, focus, or first open and present as `85 dvh` bottom sheets on small touch screens.
 - On phones (`< sm`), Guide scrolls its preview and copy together above a compact footer, and Controls scales down its target preview (`max-sm:` and `short:`). On `short:` viewports, Controls compacts its header and hides its footer, while Guide scrolls its footer with the dialog body; on `sm:short:`, Guide places a sticky preview beside copy with a dedicated close row.
@@ -156,4 +159,4 @@ All state stays in `localStorage` on the current device; FoveaFlow sets no cooki
 - A sticky `64 px` header holds the brand mark, `Guide` (from `sm`) and `FPS warmup` (from `md`) links, compact `Language`, `Theme` (`Dark` / `Light`), and `Sound` tools, and the primary `Open FoveaFlow` link (untruncated down to `320 px`, with `/guide/` linked in article breadcrumbs and the footer).
 - Content caps at a `1280 px` outer container (`1216 px` inner width with `32 px` desktop side padding) on a 3-column desktop grid (`8 px` column gaps on page sections and the footer, `16 px` on card grids, `12 px` on the pattern grid) with a sticky section nav bar, dark closing CTA on guide and article pages, and 3-column footer. Legal pages (`/privacy/`, `/terms/`) render `legal-page.svelte` without a closing CTA or trainer preview assets.
 - The `/guide/` page (`src/lib/components/site/guide-page.svelte`) pairs a split hero with a 2x2 drill wall, sticky dark practice stage, 20-tile motion path grid, audience list, live Lissajous controls playground, comparison and warmup guide cards, and source references.
-- Article pages open with either a proportional routine timeline or a recessed `well` comparison table that highlights FoveaFlow on a bordered `popover` column and stacks into cards on phones (with FoveaFlow inset in `well`).
+- Article pages open with either a proportional routine timeline or a `card` comparison table that highlights FoveaFlow on a bordered `popover` column and stacks into cards on phones (with FoveaFlow inset in `popover`).

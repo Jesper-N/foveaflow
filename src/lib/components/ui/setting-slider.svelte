@@ -116,7 +116,7 @@
     >
       <div
         class={[
-          "bg-fill outline-ring after:shadow-control relative h-4.5 w-full overflow-hidden rounded-xs px-3 outline-offset-2 after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] pointer-coarse:h-8 pointer-coarse:rounded-sm forced-colors:border forced-colors:border-[CanvasText]",
+          "bg-fill outline-ring after:shadow-inset relative h-4.5 w-full overflow-hidden rounded-full px-3 outline-offset-2 after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] pointer-coarse:h-8 forced-colors:border forced-colors:border-[CanvasText]",
           !pressed && "has-focus-visible:outline-2",
         ]}
       >
@@ -130,7 +130,7 @@
             {/each}
           </span>
           <SliderIndicator
-            class="h-full before:absolute before:-inset-x-3 before:inset-y-0 before:rounded-xs before:bg-track-fill before:transition-colors before:duration-160 before:ease-out not-forced-colors:group-hover/track:before:bg-track-fill-hover not-forced-colors:group-data-dragging/track:before:bg-track-fill-active forced-colors:before:bg-[Highlight] pointer-coarse:before:rounded-sm"
+            class="h-full before:absolute before:-inset-x-3 before:inset-y-0 before:rounded-full before:bg-track-fill before:transition-colors before:duration-160 before:ease-out not-forced-colors:group-hover/track:before:bg-track-fill-hover not-forced-colors:group-data-dragging/track:before:bg-track-fill-active forced-colors:before:bg-[Highlight]"
           />
           <SliderThumb
             class="h-3 w-1.25 rounded-full bg-primary-foreground shadow-knob ring-1 ring-foreground/65 transition-[scale] duration-160 ease-spring outline-none motion-safe:group-hover/track:scale-y-114 motion-safe:data-dragging:scale-y-125 dark:bg-primary dark:ring-0 forced-colors:border forced-colors:border-[CanvasText] forced-colors:bg-[HighlightText] pointer-coarse:h-4.5 pointer-coarse:w-1.5"

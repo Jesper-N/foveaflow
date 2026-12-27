@@ -173,7 +173,7 @@
 >
   {#if highlight}
     <span
-      class="hover-pill pointer-events-none absolute inset-y-0 -z-1 rounded-sm bg-fill-hover opacity-0 group-has-aria-expanded/tips:opacity-0! data-open:opacity-100 forced-colors:border forced-colors:border-[Highlight]"
+      class="hover-pill pointer-events-none absolute inset-y-0 -z-1 rounded-full bg-fill-hover opacity-0 group-has-aria-expanded/tips:opacity-0! data-open:opacity-100 forced-colors:border forced-colors:border-[Highlight]"
       aria-hidden="true"
       data-hover-highlight
     ></span>
@@ -187,7 +187,7 @@
     type="description"
   >
     <TooltipContent
-      class="morph-tip flex h-6 items-center gap-1.5 overflow-visible rounded-sm border-0 bg-primary px-2 text-xs font-medium whitespace-nowrap text-primary-foreground shadow-menu forced-colors:border forced-colors:border-[CanvasText]"
+      class="morph-tip flex h-6.5 items-center gap-1.5 overflow-visible rounded-full border-0 bg-primary px-2.5 text-xs font-medium whitespace-nowrap text-primary-foreground shadow-menu forced-colors:border forced-colors:border-[CanvasText]"
       arrowPadding={10}
       collisionPadding={8}
       data-agent-hidden=""
@@ -202,7 +202,7 @@
           <span>{state.payload.text}</span>
           {#if state.payload.shortcut}
             <kbd
-              class="-me-1 grid h-4 min-w-4 place-items-center rounded-xs bg-primary-foreground/15 px-1 font-sans text-2xs font-semibold ring-1 ring-primary-foreground/12 ring-inset forced-colors:border forced-colors:border-[CanvasText]"
+              class="-me-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary-foreground/15 px-1.5 font-sans text-2xs font-semibold ring-1 ring-primary-foreground/12 ring-inset forced-colors:border forced-colors:border-[CanvasText]"
               aria-hidden="true"
             >
               {state.payload.shortcut}

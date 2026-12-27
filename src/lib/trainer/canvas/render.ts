@@ -45,12 +45,12 @@ export interface TrainerCanvas {
 const canvasThemes = {
   dark: {
     canvasColor: themeColors.dark,
-    targetColor: "#edeef0",
+    targetColor: "#ffffff",
     trailFadeAlpha: 0.35,
   },
   light: {
     canvasColor: themeColors.light,
-    targetColor: "#1a1b1e",
+    targetColor: "#17181a",
     trailFadeAlpha: 0.38,
   },
 } as const;

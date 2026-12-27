@@ -45,8 +45,8 @@
       "url": "/lilac-chaser/"
     }
   ],
-  "background_color": "#111111",
-  "theme_color": "#111111",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "display": "standalone",
   "categories": ["utilities", "sports", "education"]
 }

@@ -18,13 +18,13 @@
   const FORM_IDS: readonly string[] = targetForms.map((form) => form.id);
 
   const BALL_PRESETS = [
-    { hex: "#1a1b1e", label: "Charcoal" },
-    { hex: "#edeef0", label: "Light gray" },
-    { hex: "#ff8a00", label: "Orange" },
+    { hex: "#17181a", label: "Charcoal" },
+    { hex: "#f1f1f0", label: "Light gray" },
+    { hex: "#ff7a1a", label: "Orange" },
     { hex: "#ff3b6b", label: "Pink" },
-    { hex: "#c86bff", label: "Purple" },
-    { hex: "#2f7bff", label: "Blue" },
-    { hex: "#00d7ff", label: "Cyan" },
+    { hex: "#d77bf2", label: "Purple" },
+    { hex: "#3d7bff", label: "Blue" },
+    { hex: "#0d99ff", label: "Cyan" },
     { hex: "#34d17a", label: "Green" },
   ] as const;
 
@@ -33,9 +33,9 @@
     { hex: "#17181a", label: "Charcoal" },
     { hex: "#5c5b56", label: "Gray" },
     { hex: "#ffffff", label: "White" },
-    { hex: "#ff8a00", label: "Orange" },
+    { hex: "#ff7a1a", label: "Orange" },
     { hex: "#ff3b6b", label: "Pink" },
-    { hex: "#2f7bff", label: "Blue" },
+    { hex: "#3d7bff", label: "Blue" },
     { hex: "#34d17a", label: "Green" },
   ] as const;
 
@@ -220,7 +220,7 @@
   >
     <span class="min-w-0 truncate text-md font-medium">{label}</span>
     <Switch
-      class="relative inline-flex h-6.5 w-11 shrink-0 items-center rounded-full bg-fill p-1 shadow-inset transition-[background-color] duration-300 ease-out not-data-checked:ring-1 not-data-checked:ring-foreground/55 not-data-checked:ring-inset data-checked:bg-primary forced-colors:border forced-colors:border-[CanvasText]"
+      class="relative inline-flex h-6.5 w-11 shrink-0 items-center rounded-full bg-popover p-1 shadow-inset transition-[background-color] duration-300 ease-out data-checked:bg-primary forced-colors:border forced-colors:border-[CanvasText]"
       {checked}
       onCheckedChange={(next, details) => {
         onChange(next, details);
@@ -343,7 +343,7 @@
         </div>
       {:else}
         <div
-          class="relative grid h-36 place-content-center overflow-hidden rounded-lg shadow-inset forced-color-adjust-none max-sm:h-28 forced-colors:border forced-colors:border-[CanvasText] short:h-28"
+          class="relative grid h-36 place-content-center overflow-hidden rounded-xl shadow-inset forced-color-adjust-none max-sm:h-28 forced-colors:border forced-colors:border-[CanvasText] short:h-28"
           style:background-color={trainer.canvasColor}
           aria-hidden="true"
         >
@@ -396,14 +396,14 @@
               }
             >
               <span
-                class="pointer-events-none absolute rounded-sm bg-thumb opacity-0 shadow-thumb stretch-indicator forced-colors:border forced-colors:border-[Highlight]"
+                class="pointer-events-none absolute rounded-lg bg-thumb opacity-0 shadow-thumb stretch-indicator forced-colors:border forced-colors:border-[Highlight]"
                 aria-hidden="true"
                 data-indicator
               ></span>
               {#each targetForms as form (form.id)}
                 <Radio
                   class={[
-                    "group/form text-muted-foreground hover:text-foreground not-data-checked:hover:bg-fill-hover/60 data-checked:text-foreground relative z-1 grid cursor-pointer justify-items-center gap-1 rounded-sm py-2 text-xs font-medium",
+                    "group/form text-muted-foreground hover:text-foreground not-data-checked:hover:bg-fill-hover/60 data-checked:text-foreground relative z-1 grid cursor-pointer justify-items-center gap-1 rounded-lg py-2 text-xs font-medium",
                     pressable,
                   ]}
                   value={form.id}

@@ -407,7 +407,7 @@
           style:--drill-index={drillIndex}
         >
           <SegmentedControl
-            class="drill-track relative flex shrink-0 items-center rounded-lg bg-fill p-1 shadow-inset in-[section[data-expanded=true]]:forced-colors:border in-[section[data-expanded=true]]:forced-colors:border-[CanvasText]"
+            class="drill-track relative flex shrink-0 items-center rounded-full bg-fill p-1 in-[section[data-expanded=true]]:forced-colors:border in-[section[data-expanded=true]]:forced-colors:border-[CanvasText]"
             aria-label={t("Drill")}
             controller={trainer.drillSelect}
             data-island-drills
@@ -424,7 +424,7 @@
           >
             {#each drills as drill, index (drill.id)}
               <SegmentedControlItem
-                class="drill-tab relative flex h-7.5 shrink-0 cursor-pointer items-center overflow-x-clip rounded-sm text-muted-foreground select-none hover:text-foreground data-checked:bg-thumb data-checked:text-foreground data-checked:shadow-thumb max-sm:h-8 in-[section[data-expanded=true]]:data-checked:forced-colors:border in-[section[data-expanded=true]]:data-checked:forced-colors:border-[Highlight] pointer-coarse:h-9.5 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1"
+                class="drill-tab relative flex h-7.5 shrink-0 cursor-pointer items-center overflow-x-clip rounded-full text-muted-foreground select-none hover:text-foreground data-checked:bg-thumb data-checked:text-foreground data-checked:shadow-thumb max-sm:h-8 in-[section[data-expanded=true]]:data-checked:forced-colors:border in-[section[data-expanded=true]]:data-checked:forced-colors:border-[Highlight] pointer-coarse:h-9.5 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1"
                 aria-label={t(drill.name)}
                 value={drill.id}
               >
@@ -518,12 +518,12 @@
           inert={!expanded}
         >
           <div
-            class="relative min-h-(--body-height) w-36 self-stretch rounded-lg bg-canvas shadow-inset max-sm:hidden forced-colors:border forced-colors:border-[CanvasText]"
+            class="relative min-h-(--body-height) w-36 self-stretch rounded-xl bg-card shadow-inset [--background:var(--color-card)] max-sm:hidden forced-colors:border forced-colors:border-[CanvasText]"
           >
             {#key trainer.settings.drillId}
               <div class="absolute inset-0" transition:fadePreview>
                 <DrillMotion
-                  class="size-full rounded-lg bg-canvas"
+                  class="size-full rounded-xl bg-card"
                   drillId={trainer.settings.drillId}
                   patternId={trainer.settings.patternId}
                   playing={false}
@@ -695,7 +695,7 @@
         </div>
 
         <Button
-          class="sr-only focus-visible:not-sr-only focus-visible:justify-self-center focus-visible:rounded-sm focus-visible:bg-fill focus-visible:px-3 focus-visible:py-1.5 focus-visible:text-xs focus-visible:font-medium focus-visible:text-foreground focus-visible:forced-colors:border focus-visible:forced-colors:border-[ButtonText]"
+          class="sr-only focus-visible:not-sr-only focus-visible:justify-self-center focus-visible:rounded-full focus-visible:bg-fill focus-visible:px-3.5 focus-visible:py-1.5 focus-visible:text-xs focus-visible:font-medium focus-visible:text-foreground focus-visible:forced-colors:border focus-visible:forced-colors:border-[ButtonText]"
           hidden={!expanded}
           onclick={(_event, details) => {
             collapse(details);
@@ -712,17 +712,19 @@
 <style>
   .notch-shadow {
     filter: drop-shadow(
-        0 0 0.75px light-dark(rgb(26 27 30 / 0.16), rgb(255 255 255 / 0.28))
+        0 0 0.75px light-dark(rgb(23 24 26 / 0.14), rgb(255 255 255 / 0.18))
       )
-      drop-shadow(0 1px 2px light-dark(rgb(26 27 30 / 0.07), rgb(0 0 0 / 0.28)));
+      drop-shadow(0 1px 2px light-dark(rgb(23 24 26 / 0.06), rgb(0 0 0 / 0.3)));
     transition: opacity 160ms var(--ease-out);
   }
 
   .notch-shadow:has(.notch[data-expanded="true"]) {
     filter: drop-shadow(
-        0 0 0.75px light-dark(rgb(26 27 30 / 0.16), rgb(255 255 255 / 0.26))
+        0 0 0.75px light-dark(rgb(23 24 26 / 0.14), rgb(255 255 255 / 0.18))
       )
-      drop-shadow(0 6px 14px light-dark(rgb(26 27 30 / 0.09), rgb(0 0 0 / 0.3)));
+      drop-shadow(
+        0 10px 24px light-dark(rgb(23 24 26 / 0.09), rgb(0 0 0 / 0.45))
+      );
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -739,7 +741,7 @@
   .notch {
     --ear-x: 0.75rem;
     --ear-y: 1rem;
-    --radius: 0.875rem;
+    --radius: 1.125rem;
     --drill-label: 0px;
     --open-width: min(36rem, calc(100vw - 1rem - 2 * var(--ear-x)));
     --tab-width: 2.375rem;

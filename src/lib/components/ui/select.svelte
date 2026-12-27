@@ -3,6 +3,13 @@
   import CheckIcon from "@hugeicons/core-free-icons/CheckIcon";
   import ChevronDownIcon from "@hugeicons/core-free-icons/ChevronDownIcon";
   import {
+    ScrollArea,
+    ScrollAreaContent,
+    ScrollAreaScrollbar,
+    ScrollAreaThumb,
+    ScrollAreaViewport,
+  } from "@ui-sdk/svelte/scroll-area";
+  import {
     Select,
     SelectContent,
     SelectGroup as UiSelectGroup,
@@ -73,7 +80,7 @@
     "justify-center text-muted-foreground not-in-data-highlight:hover:bg-fill hover:text-foreground data-open:bg-fill data-open:text-foreground forced-colors:data-open:border forced-colors:data-open:border-[Highlight]";
 
   const listItem =
-    "flex min-h-10 cursor-default items-center gap-2.5 rounded-sm px-2.5 text-md select-none transition-[background-color] duration-160 ease-out not-in-data-[modality=keyboard]:outline-none focus-visible:-outline-offset-2 data-highlighted:bg-fill data-highlighted:duration-0 forced-colors:data-highlighted:bg-[Highlight] forced-colors:data-highlighted:text-[HighlightText] in-data-ending-style:duration-0 motion-safe:in-data-ending-style:delay-120 data-disabled:opacity-50 in-data-[modality=keyboard]:transition-none pointer-coarse:min-h-12";
+    "flex min-h-10 cursor-default items-center gap-2.5 rounded-lg px-2.5 text-md select-none transition-[background-color] duration-160 ease-out not-in-data-[modality=keyboard]:outline-none focus-visible:-outline-offset-2 data-highlighted:bg-fill data-highlighted:duration-0 forced-colors:data-highlighted:bg-[Highlight] forced-colors:data-highlighted:text-[HighlightText] in-data-ending-style:duration-0 motion-safe:in-data-ending-style:delay-120 data-disabled:opacity-50 in-data-[modality=keyboard]:transition-none pointer-coarse:min-h-12";
 
   const listGroupLabel =
     "px-2.5 pt-0 pb-1.5 text-xs font-medium text-muted-foreground";
@@ -156,12 +163,12 @@
           sideOffset: 8,
           trigger: iconOnly
             ? `${compactSurface} size-9 rounded-full pointer-coarse:size-11`
-            : `${compactSurface} h-9 gap-2 rounded-sm px-2.5 max-sm:size-9 max-sm:rounded-full max-sm:px-0 pointer-coarse:h-11 pointer-coarse:min-w-11`,
+            : `${compactSurface} h-9 gap-2 rounded-full px-3 max-sm:size-9 max-sm:px-0 pointer-coarse:h-11 pointer-coarse:min-w-11`,
         }
       : {
           presentation: "auto" as const,
           sideOffset: 6,
-          trigger: `${fieldTrigger} h-9 gap-2.5 ps-3 pe-2.5 pointer-coarse:h-11`,
+          trigger: `${fieldTrigger} h-9 gap-2.5 ps-3.5 pe-3 pointer-coarse:h-11`,
         }
   );
 
@@ -229,30 +236,60 @@
     class={[
       popupSurface,
       sheetHandle,
-      "popup-grow max-h-[min(22.25rem,var(--available-height))] min-w-(--anchor-width) scrollbar-none overflow-y-auto overscroll-contain p-2 not-data-[presentation=sheet]:max-w-[min(var(--available-width),calc(100vw-1.5rem))] data-[presentation=sheet]:max-h-[85dvh] data-[presentation=sheet]:rounded-t-3xl data-[presentation=sheet]:rounded-b-none data-[presentation=sheet]:pb-[calc(0.5rem+env(safe-area-inset-bottom))] data-[presentation=sheet]:before:mb-1",
+      "popup-grow flex max-h-[min(22.25rem,var(--available-height))] min-w-(--anchor-width) flex-col overflow-hidden p-0 [--select-max-h:min(22.25rem,var(--available-height))] not-data-[presentation=sheet]:max-w-[min(var(--available-width),calc(100vw-1.5rem))] data-[presentation=sheet]:max-h-[85dvh] data-[presentation=sheet]:rounded-t-3xl data-[presentation=sheet]:rounded-b-none data-[presentation=sheet]:[--select-max-h:calc(85dvh-1.25rem)] data-[presentation=sheet]:before:mt-2 data-[presentation=sheet]:before:mb-1",
       contentClass,
     ]}
     collisionPadding={12}
     finalFocus={closeByPointer ? "none" : "trigger"}
     sideOffset={compactUi.sideOffset}
   >
-    {#each
-      groups as group, index (group.label ?? group.options[0]?.value ?? index)
-    }
-      {#if group.label}
-        <UiSelectGroup
-          class="not-first:mt-2 not-first:border-t not-first:border-border not-first:pt-2"
+    <ScrollArea
+      class="group/scroll relative flex min-h-0 flex-1 flex-col overflow-hidden"
+      type="auto"
+    >
+      <ScrollAreaViewport
+        class="max-h-(--select-max-h) min-h-0 flex-1 overscroll-contain outline-none"
+      >
+        <ScrollAreaContent
+          class="p-2 group-data-overflow-y/scroll:pe-4 in-data-[presentation=sheet]:pb-[calc(0.5rem+env(safe-area-inset-bottom))]"
         >
-          <SelectGroupLabel class={listGroupLabel}>
-            {group.label}
-          </SelectGroupLabel>
-          {@render options(group.options)}
-        </UiSelectGroup>
-      {:else}
-        {@render options(group.options)}
-      {/if}
-    {/each}
-    <div class="list-more" aria-hidden="true"></div>
+          {#each
+            groups as group, index (group.label ??
+            group.options[0]?.value ??
+            index)
+          }
+            {#if group.label}
+              <UiSelectGroup
+                class="not-first:mt-2 not-first:border-t not-first:border-border not-first:pt-2"
+              >
+                <SelectGroupLabel class={listGroupLabel}>
+                  {group.label}
+                </SelectGroupLabel>
+                {@render options(group.options)}
+              </UiSelectGroup>
+            {:else}
+              {@render options(group.options)}
+            {/if}
+          {/each}
+        </ScrollAreaContent>
+      </ScrollAreaViewport>
+      <div
+        class="pointer-events-none absolute inset-x-0 top-0 h-3 bg-linear-to-b from-menu to-transparent opacity-0 transition-opacity duration-160 ease-out group-data-overflow-y/scroll:group-not-data-at-y-start/scroll:opacity-100"
+        aria-hidden="true"
+      ></div>
+      <div
+        class="pointer-events-none absolute inset-x-0 bottom-0 h-4 bg-linear-to-t from-menu to-transparent opacity-0 transition-opacity duration-160 ease-out group-data-overflow-y/scroll:group-not-data-at-y-end/scroll:opacity-100"
+        aria-hidden="true"
+      ></div>
+      <ScrollAreaScrollbar
+        class="group/bar flex w-4 touch-none px-1.5 py-3 opacity-0 transition-opacity duration-160 ease-out select-none in-data-[presentation=sheet]:pb-[calc(0.75rem+env(safe-area-inset-bottom))] data-visible:opacity-100"
+        orientation="vertical"
+      >
+        <ScrollAreaThumb
+          class="relative w-full rounded-full bg-foreground/22 transition-colors duration-160 ease-out group-hover/bar:bg-foreground/36 data-dragging:bg-foreground/52 forced-colors:bg-[CanvasText]"
+        />
+      </ScrollAreaScrollbar>
+    </ScrollArea>
   </SelectContent>
 </Select>
 
