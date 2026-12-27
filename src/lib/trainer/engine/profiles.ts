@@ -1,4 +1,4 @@
-import { TAU, assertNever, clamp, positiveModulo } from "./core";
+import { TAU, clamp, positiveModulo } from "./core";
 import type { MotionDirection } from "./core";
 
 export type SpeedProfile =
@@ -117,44 +117,36 @@ const profileIntegral = (
   start: number,
   end: number
 ): number => {
-  switch (p.kind) {
-    case "constant": {
-      return end - start;
-    }
-
-    case "sine": {
-      const w = TAU / Math.max(MIN_PROFILE_PERIOD_SEC, p.periodSec);
-      const mid = (p.minMultiplier + p.maxMultiplier) / 2;
-      const amp = (p.maxMultiplier - p.minMultiplier) / 2;
-
-      return (
-        mid * (end - start) +
-        (amp * (Math.cos(w * start) - Math.cos(w * end))) / w
-      );
-    }
-
-    case "steps": {
-      return integrateSteps(p, start, end);
-    }
-
-    case "loopRamp": {
-      const period = Math.max(MIN_PROFILE_PERIOD_SEC, p.periodSec);
-      const reset = clamp(p.resetSec, 0, period);
-      const ramp = period - reset;
-      const c0 = Math.floor(start / period);
-      const c1 = Math.floor(end / period);
-
-      return (
-        (c1 - c0) * 0.5 * (p.fromMultiplier + p.toMultiplier) * period +
-        rampAt(p, ramp, reset, end - c1 * period) -
-        rampAt(p, ramp, reset, start - c0 * period)
-      );
-    }
-
-    default: {
-      return assertNever(p);
-    }
+  if (p.kind === "constant") {
+    return end - start;
   }
+
+  if (p.kind === "sine") {
+    const w = TAU / Math.max(MIN_PROFILE_PERIOD_SEC, p.periodSec);
+    const mid = (p.minMultiplier + p.maxMultiplier) / 2;
+    const amp = (p.maxMultiplier - p.minMultiplier) / 2;
+
+    return (
+      mid * (end - start) +
+      (amp * (Math.cos(w * start) - Math.cos(w * end))) / w
+    );
+  }
+
+  if (p.kind === "steps") {
+    return integrateSteps(p, start, end);
+  }
+
+  const period = Math.max(MIN_PROFILE_PERIOD_SEC, p.periodSec);
+  const reset = clamp(p.resetSec, 0, period);
+  const ramp = period - reset;
+  const c0 = Math.floor(start / period);
+  const c1 = Math.floor(end / period);
+
+  return (
+    (c1 - c0) * 0.5 * (p.fromMultiplier + p.toMultiplier) * period +
+    rampAt(p, ramp, reset, end - c1 * period) -
+    rampAt(p, ramp, reset, start - c0 * period)
+  );
 };
 
 export const integrateSpeedProfile = (

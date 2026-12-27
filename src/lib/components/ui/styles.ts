@@ -9,10 +9,8 @@ export const pressable = `${pressableTiming} ${defaultPressableTransition}`;
 export const ghostHover =
   "relative isolate text-muted-foreground before:absolute before:inset-0 before:-z-1 before:scale-86 before:rounded-[inherit] before:bg-fill-hover before:opacity-0 before:transition-[opacity,scale] before:duration-260 before:ease-spring hover:text-foreground not-in-data-highlight:hover:before:scale-100 not-in-data-highlight:hover:before:opacity-100";
 
-const fieldSurface =
-  "rounded-full bg-fill shadow-inset forced-colors:border forced-colors:border-[CanvasText]";
-
-export const fieldTrigger = `${fieldSurface} hover:bg-fill-hover data-open:bg-fill-hover`;
+export const fieldTrigger =
+  "rounded-full bg-fill shadow-inset hover:bg-fill-hover data-open:bg-fill-hover forced-colors:border forced-colors:border-[CanvasText]";
 
 export const popupSurface =
   "rounded-2xl border-0 bg-menu text-foreground not-data-[presentation=sheet]:shadow-menu forced-colors:border forced-colors:border-[CanvasText]";
@@ -52,7 +50,7 @@ const buttonVariants = {
   primary:
     "bg-primary text-primary-foreground hover:bg-primary/88 forced-colors:border forced-colors:border-[ButtonText]",
   secondary:
-    "bg-secondary hover:bg-secondary-hover forced-colors:border forced-colors:border-[CanvasText]",
+    "bg-secondary text-foreground hover:bg-secondary-hover forced-colors:border forced-colors:border-[CanvasText]",
 } as const;
 
 const buttonSizes = {
@@ -61,17 +59,6 @@ const buttonSizes = {
   lg: "min-h-10 rounded-full px-5 py-2 text-center text-md leading-tight whitespace-normal pointer-coarse:min-h-11 [&_svg]:size-4",
   md: "h-9 rounded-full px-4 text-md whitespace-nowrap pointer-coarse:h-11 [&_svg]:size-4",
 } as const;
-
-type ButtonVariant = keyof typeof buttonVariants;
-
-type ButtonSize = keyof typeof buttonSizes;
-
-interface ButtonClassOptions {
-  readonly duration?: string;
-  readonly shrink?: boolean;
-  readonly text?: string;
-  readonly transition?: string;
-}
 
 export type IconSvgElement = readonly (readonly [
   string,
@@ -88,32 +75,9 @@ export interface SelectGroup {
   readonly options: readonly SelectOption[];
 }
 
-const defaultButtonOptions = {
-  duration: "duration-160",
-  shrink: false,
-  text: "",
-  transition: "transition-[background-color,color,opacity,scale]",
-} as const;
-
 export const buttonClass = (
-  variant: ButtonVariant = "secondary",
-  size: ButtonSize = "md",
-  options: ButtonClassOptions = {}
-) => {
-  const opts = { ...defaultButtonOptions, ...options };
-
-  const textColor =
-    opts.text || (variant === "secondary" ? "text-foreground" : "");
-
-  return [
-    buttonBase,
-    opts.duration,
-    opts.transition,
-    buttonVariants[variant],
-    textColor,
-    opts.shrink ? "min-w-0 shrink" : "shrink-0",
-    buttonSizes[size],
-  ]
-    .filter(Boolean)
-    .join(" ");
-};
+  variant: keyof typeof buttonVariants,
+  size: keyof typeof buttonSizes,
+  options?: { readonly shrink?: boolean; readonly transition?: string }
+) =>
+  `${buttonBase} ${options?.transition ?? defaultPressableTransition} ${buttonVariants[variant]} ${options?.shrink === true ? "min-w-0 shrink" : "shrink-0"} ${buttonSizes[size]}`;

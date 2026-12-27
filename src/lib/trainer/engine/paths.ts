@@ -7,11 +7,6 @@ import type {
   TargetFrame,
 } from "./core";
 
-export interface PathSampleContext {
-  readonly travelPx: number;
-  readonly radiusPx: number;
-}
-
 interface BuiltPath {
   readonly xs: Float64Array;
   readonly ys: Float64Array;
@@ -261,7 +256,10 @@ export const createPathSampler = (id: PathPatternId) => {
   return (
     frames: TargetFrame[],
     bounds: PatternBounds,
-    { travelPx, radiusPx }: PathSampleContext
+    {
+      travelPx,
+      radiusPx,
+    }: { readonly travelPx: number; readonly radiusPx: number }
   ) => {
     if (cached !== bounds) {
       sync(bounds, travelPx);

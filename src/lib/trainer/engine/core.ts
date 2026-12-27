@@ -44,7 +44,7 @@ export type PatternId =
 
 export type MotionDirection = 1 | -1;
 
-export type TargetRole = "target" | "distractor";
+type TargetRole = "target" | "distractor";
 
 export interface TargetFrame {
   x: number;
@@ -223,10 +223,6 @@ export const createRng = (seed: number): Rng => {
     },
     seed: normalized,
   };
-};
-
-export const assertNever = (value: never): never => {
-  throw new Error(`Unexpected value: ${JSON.stringify(value)}`);
 };
 
 export const frameSlot = (

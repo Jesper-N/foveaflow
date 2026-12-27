@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { formatSettingNumber, languageState } from "$lib/i18n/i18n.svelte";
+  import { formatNumber, languageState } from "$lib/i18n/i18n.svelte";
   import { isPersonChange, sound } from "$lib/sound/sound.svelte";
   import { settingRanges } from "$lib/trainer/settings/settings";
   import type { RangedSetting } from "$lib/trainer/settings/settings";
@@ -19,7 +19,7 @@
     value: number;
     onValueChange: (value: number) => void;
     mutedLabel?: boolean;
-    thumbLabel?: string;
+    thumbLabel?: string | undefined;
   }
 
   let {
@@ -36,17 +36,13 @@
   let range = $derived(settingRanges[setting]);
   let span = $derived(range.max - range.min);
 
-  let tickCount = $derived(
-    span > 0 && range.step > 0
-      ? Math.min(10, Math.round(span / range.step)) + 1
-      : 2
-  );
+  let tickCount = $derived(Math.min(10, Math.round(span / range.step)) + 1);
 </script>
 
 <Field data-setting-row>
   <Slider
     class="group/slider grid grid-cols-[1fr_auto] gap-x-3 select-none"
-    format={(next) => formatSettingNumber(range.unit, next)}
+    format={(next) => formatNumber(range.unit, next)}
     locale={languageState.locale}
     max={range.max}
     min={range.min}
@@ -54,8 +50,7 @@
       if (
         typeof next === "number" &&
         isPersonChange(details) &&
-        next !== value &&
-        span > 0
+        next !== value
       ) {
         sound.slide((next - range.min) / span);
       }

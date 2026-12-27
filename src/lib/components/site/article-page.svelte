@@ -3,7 +3,7 @@
   import type { ArticleSlug } from "$lib/content/pages";
   import { mainRouteRefs } from "$lib/content/route-paths";
   import { siteMetadata } from "$lib/content/site-meta";
-  import { formatDate, formatMinutes, t } from "$lib/i18n/i18n.svelte";
+  import { formatDate, formatNumber, t } from "$lib/i18n/i18n.svelte";
   import { getDrill } from "$lib/trainer/settings/settings";
 
   import DrillIcon from "../icons/drill-icon.svelte";
@@ -48,11 +48,9 @@
   <a class={buttonClass("primary", "lg")} href={page.primaryCta.href}>
     {t(page.primaryCta.label)}
   </a>
-  {#if page.secondaryCta}
-    <a class={buttonClass("secondary", "lg")} href={page.secondaryCta.href}>
-      {t(page.secondaryCta.label)}
-    </a>
-  {/if}
+  <a class={buttonClass("secondary", "lg")} href={page.secondaryCta.href}>
+    {t(page.secondaryCta.label)}
+  </a>
 {/snippet}
 
 <SiteShell path={page.path}>
@@ -228,7 +226,8 @@
                     ? "bg-menu shadow-thumb forced-colors:border forced-colors:border-[Highlight]"
                     : "bg-well forced-colors:border forced-colors:border-[CanvasText]",
                 ]}
-                aria-label="{t(getDrill(step.drillId).name)}, {formatMinutes(
+                aria-label="{t(getDrill(step.drillId).name)}, {formatNumber(
+                  'minute',
                   step.minutes
                 )}"
                 href={mainRouteRefs[step.drillId].path}
@@ -278,7 +277,7 @@
                   <span
                     class="ms-auto shrink-0 text-md whitespace-nowrap text-muted-foreground lg:hidden forced-colors:text-inherit"
                   >
-                    {formatMinutes(step.minutes)}
+                    {formatNumber("minute", step.minutes)}
                   </span>
                 </span>
                 <span class="grid gap-2 px-4 pt-2 max-lg:hidden">
@@ -298,7 +297,7 @@
                       !isActive && "not-forced-colors:text-muted-foreground",
                     ]}
                   >
-                    {formatMinutes(step.minutes)}
+                    {formatNumber("minute", step.minutes)}
                   </span>
                 </span>
               </a>

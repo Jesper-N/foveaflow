@@ -1,4 +1,4 @@
-import { defaultLocale, localeStorageKey } from "./locales";
+import { defaultLocale } from "./locales";
 import type { AppLocale } from "./locales";
 
 interface DictMod {
@@ -23,26 +23,6 @@ const loaders: Record<
 const loaded = new Map<AppLocale, ReadonlyMap<string, string>>();
 const pending = new Map<AppLocale, Promise<void>>();
 let enKeys: Promise<DictMod> | null = null;
-
-export const readStoredLocale = () => {
-  try {
-    return globalThis.localStorage?.getItem(localeStorageKey) ?? null;
-  } catch {
-    return null;
-  }
-};
-
-export const writeStoredLocale = (locale: string | null) => {
-  try {
-    if (locale === null) {
-      globalThis.localStorage?.removeItem(localeStorageKey);
-    } else {
-      globalThis.localStorage?.setItem(localeStorageKey, locale);
-    }
-  } catch {
-    // Storage blocked.
-  }
-};
 
 export const getLoadedDictionary = (locale: AppLocale) =>
   loaded.get(locale) ?? null;
@@ -94,11 +74,7 @@ const cached = <K, V>(map: Map<K, V>, key: K, create: () => V): V => {
   return next;
 };
 
-export type SettingNumberKind = "int" | "percent" | "px" | "scale";
-
-const NUMBER_OPTIONS: Readonly<
-  Record<SettingNumberKind | "degree" | "minute", Intl.NumberFormatOptions>
-> = {
+const NUMBER_OPTIONS = {
   degree: {
     maximumFractionDigits: 0,
     style: "unit",
@@ -110,21 +86,20 @@ const NUMBER_OPTIONS: Readonly<
   percent: { maximumFractionDigits: 0, style: "percent" },
   px: { maximumFractionDigits: 0 },
   scale: { maximumFractionDigits: 2, minimumFractionDigits: 2 },
-};
+} as const satisfies Record<string, Intl.NumberFormatOptions>;
 
-const numFmt = (locale: AppLocale, kind: keyof typeof NUMBER_OPTIONS) =>
-  cached(
-    numberFormatters,
-    `${locale}:${kind}`,
-    () => new Intl.NumberFormat(locale, NUMBER_OPTIONS[kind])
-  );
+export type NumberFormatKind = keyof typeof NUMBER_OPTIONS;
 
-export const formatSettingNumberForLocale = (
-  kind: SettingNumberKind,
+export const formatNumberForLocale = (
+  kind: NumberFormatKind,
   value: number,
   locale: AppLocale
 ) => {
-  const formatted = numFmt(locale, kind).format(value);
+  const formatted = cached(
+    numberFormatters,
+    `${locale}:${kind}`,
+    () => new Intl.NumberFormat(locale, NUMBER_OPTIONS[kind])
+  ).format(value);
 
   if (kind === "px") {
     return `${formatted} px`;
@@ -148,9 +123,3 @@ export const formatDateForLocale = (isoDate: string, locale: AppLocale) => {
           })
       ).format(date);
 };
-
-export const formatDegreesForLocale = (degrees: number, locale: AppLocale) =>
-  numFmt(locale, "degree").format(degrees);
-
-export const formatMinutesForLocale = (minutes: number, locale: AppLocale) =>
-  numFmt(locale, "minute").format(minutes);

@@ -87,6 +87,7 @@
     letterWeights,
     settingRanges,
   } from "$lib/trainer/settings/settings";
+  import type { RangedSetting } from "$lib/trainer/settings/settings";
   import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
   import Moon02Icon from "@hugeicons/core-free-icons/Moon02Icon";
   import Sun03Icon from "@hugeicons/core-free-icons/Sun03Icon";
@@ -206,6 +207,18 @@
       stroke-width={spec.strokeWidth}
     />
   </svg>
+{/snippet}
+
+{#snippet sliderRow(setting: RangedSetting, label: string, thumbLabel?: string)}
+  <SettingSlider
+    {label}
+    onValueChange={(next) => {
+      trainer.setRanged(setting, next);
+    }}
+    {setting}
+    {thumbLabel}
+    value={trainer.settings[setting]}
+  />
 {/snippet}
 
 {#snippet switchRow(
@@ -331,15 +344,11 @@
       {#if trainer.isLilacChaser}
         <div class={[settingsCard, settingsGroup]}>
           <LilacColorSwatches />
-          <SettingSlider
-            label={t("Scale")}
-            onValueChange={(next) => {
-              trainer.setRanged("lilacChaserScale", next);
-            }}
-            setting="lilacChaserScale"
-            thumbLabel={t("Lilac Chaser scale")}
-            value={trainer.settings.lilacChaserScale}
-          />
+          {@render sliderRow(
+            "lilacChaserScale",
+            t("Scale"),
+            t("Lilac Chaser scale")
+          )}
         </div>
       {:else}
         <div
@@ -417,24 +426,12 @@
               {/each}
             </RadioGroup>
           </Field>
-          <SettingSlider
-            label={t("Size")}
-            onValueChange={(next) => {
-              trainer.setRanged("baseRadiusPx", next);
-            }}
-            setting="baseRadiusPx"
-            thumbLabel={t("Target size")}
-            value={trainer.settings.baseRadiusPx}
-          />
-          <SettingSlider
-            label={t("Opacity")}
-            onValueChange={(next) => {
-              trainer.setRanged("targetOpacity", next);
-            }}
-            setting="targetOpacity"
-            thumbLabel={t("Target opacity")}
-            value={trainer.settings.targetOpacity}
-          />
+          {@render sliderRow("baseRadiusPx", t("Size"), t("Target size"))}
+          {@render sliderRow(
+            "targetOpacity",
+            t("Opacity"),
+            t("Target opacity")
+          )}
         </div>
 
         <div class={settingsCard} {@attach smoothResize()}>
@@ -467,14 +464,7 @@
                 />
               </div>
               <div data-setting-row out:leaveInPlace>
-                <SettingSlider
-                  label={t("Text size")}
-                  onValueChange={(next) => {
-                    trainer.setRanged("letterScale", next);
-                  }}
-                  setting="letterScale"
-                  value={trainer.settings.letterScale}
-                />
+                {@render sliderRow("letterScale", t("Text size"))}
               </div>
             {/if}
           </div>
@@ -490,31 +480,13 @@
             {t("Distractions")}
           </h3>
           <div class={[settingsCard, settingsGroup]}>
-            <SettingSlider
-              label={t("Targets")}
-              onValueChange={(next) => {
-                trainer.setRanged("targetCount", next);
-              }}
-              setting="targetCount"
-              value={trainer.settings.targetCount}
-            />
-            <SettingSlider
-              label={t("Distractors")}
-              onValueChange={(next) => {
-                trainer.setRanged("distractorCount", next);
-              }}
-              setting="distractorCount"
-              value={trainer.settings.distractorCount}
-            />
-            <SettingSlider
-              label={t("Brightness")}
-              onValueChange={(next) => {
-                trainer.setRanged("distractorBrightness", next);
-              }}
-              setting="distractorBrightness"
-              thumbLabel={t("Distractor brightness")}
-              value={trainer.settings.distractorBrightness}
-            />
+            {@render sliderRow("targetCount", t("Targets"))}
+            {@render sliderRow("distractorCount", t("Distractors"))}
+            {@render sliderRow(
+              "distractorBrightness",
+              t("Brightness"),
+              t("Distractor brightness")
+            )}
           </div>
         </section>
       {/if}
@@ -577,14 +549,7 @@
                 onValueChange={trainer.selectBehavior}
                 value={trainer.behavior}
               />
-              <SettingSlider
-                label={t("Speed")}
-                onValueChange={(next) => {
-                  trainer.setRanged("speed", next);
-                }}
-                setting="speed"
-                value={trainer.settings.speed}
-              />
+              {@render sliderRow("speed", t("Speed"))}
               {#if trainer.canReverse}
                 <div data-setting-row out:leaveInPlace={AFTER_MENU}>
                   <Field

@@ -5,11 +5,7 @@
   import { onMount, untrack } from "svelte";
 
   import LazyDialog from "./lazy-dialog.svelte";
-  import {
-    isCharacterShortcut,
-    isKeyCapturedBy,
-    trainerShortcuts,
-  } from "./shortcuts";
+  import { isKeyCapturedBy, trainerShortcuts } from "./shortcuts";
   import TrainerIsland from "./trainer-island.svelte";
   import { Trainer, setTrainer } from "./trainer.svelte";
 
@@ -24,7 +20,7 @@
   onMount(() => trainer.mount());
 
   for (const { action, keys, ...options } of trainerShortcuts) {
-    const characterKey = isCharacterShortcut(keys);
+    const characterKey = keys.length === 1;
 
     useShortcut(
       keys,

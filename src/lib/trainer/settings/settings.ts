@@ -129,9 +129,9 @@ export const lilacChaserColors = [
   { id: "#00d7ff", name: "Cyan" },
 ] as const;
 
-export type LetterWeight = (typeof letterWeights)[number]["id"];
+type LetterWeight = (typeof letterWeights)[number]["id"];
 
-export type LilacChaserColor = (typeof lilacChaserColors)[number]["id"];
+type LilacChaserColor = (typeof lilacChaserColors)[number]["id"];
 
 const formSet: ReadonlySet<string> = new Set(targetForms.map((x) => x.id));
 const weightSet: ReadonlySet<number> = new Set(letterWeights.map((x) => x.id));
@@ -222,7 +222,7 @@ export const behaviors = [
   readonly sizeProfile: SizeProfile;
 }[];
 
-export type BehaviorId = (typeof behaviors)[number]["id"];
+type BehaviorId = (typeof behaviors)[number]["id"];
 
 const behaviorById = new Map<string, (typeof behaviors)[number]>(
   behaviors.map((b) => [b.id, b])
@@ -279,7 +279,7 @@ export interface TrainerSettings {
   readonly lilacChaserBallColor: LilacChaserColor;
 }
 
-export interface SettingRange {
+interface SettingRange {
   readonly min: number;
   readonly max: number;
   readonly step: number;

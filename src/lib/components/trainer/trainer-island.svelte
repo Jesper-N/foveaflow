@@ -65,19 +65,13 @@
   let openHeight = $state<number>();
   const drillLabelWidths = $state<number[]>([]);
 
-  let drillIndex = $derived(
-    drills.findIndex((d) => d.id === trainer.settings.drillId)
-  );
+  let drillIndex = $derived(DRILL_IDS.indexOf(trainer.settings.drillId));
 
   let drillLabelWidth = $derived(drillLabelWidths[drillIndex] ?? 0);
   let expanded = $derived(trainer.islandExpanded);
 
   let coverLabel = $derived(
     `${t(getDrill(trainer.settings.drillId).name)}: ${t("Trainer controls")}`
-  );
-
-  let guideLabel = $derived(
-    trainer.route ? t("Open guide") : t("About FoveaFlow")
   );
 
   let pauseBtn = $derived(
@@ -108,12 +102,16 @@
     hasOpenOverlay() ||
     island?.matches(":has(:focus-visible)") === true;
 
-  const cancelIntro = () => {
-    userInteracted = true;
+  const clearIntroTimers = () => {
     cancelAnimationFrame(introFrame);
     introFrame = 0;
     window.clearTimeout(introTimer);
     introTimer = undefined;
+  };
+
+  const cancelIntro = () => {
+    userInteracted = true;
+    clearIntroTimers();
   };
 
   const setExpanded = (
@@ -205,10 +203,7 @@
 
     return () => {
       active = false;
-      cancelAnimationFrame(introFrame);
-      introFrame = 0;
-      window.clearTimeout(introTimer);
-      introTimer = undefined;
+      clearIntroTimers();
     };
   });
 
@@ -220,20 +215,18 @@
     }
   };
 
-  const swapIn = (node: Element) =>
-    blur(node, {
-      amount: prefersReducedMotion.current ? 0 : 4,
-      delay: prefersReducedMotion.current ? 0 : 45,
-      duration: prefersReducedMotion.current ? 0 : 140,
-      easing: cubicOut,
-    });
+  const swap =
+    (duration: number, delay = 0) =>
+    (node: Element) =>
+      blur(
+        node,
+        prefersReducedMotion.current
+          ? { amount: 0, delay: 0, duration: 0 }
+          : { amount: 4, delay, duration, easing: cubicOut }
+      );
 
-  const swapOut = (node: Element) =>
-    blur(node, {
-      amount: prefersReducedMotion.current ? 0 : 4,
-      duration: prefersReducedMotion.current ? 0 : 90,
-      easing: cubicOut,
-    });
+  const swapIn = swap(140, 45);
+  const swapOut = swap(90);
 
   const fadePreview = (node: Element) =>
     fade(node, { duration: prefersReducedMotion.current ? 0 : 160 });
@@ -319,8 +312,7 @@
 
     return () => {
       ro.disconnect();
-      cancelAnimationFrame(introFrame);
-      window.clearTimeout(introTimer);
+      clearIntroTimers();
       window.clearTimeout(collapseTimer);
 
       for (const stop of stops) {
@@ -461,7 +453,7 @@
                     shortcut: trainer.characterShortcutsEnabled
                       ? "G"
                       : undefined,
-                    text: guideLabel,
+                    text: trainer.guideLabel,
                   }}
                 >
                   {#snippet render({ props: tipProps })}
@@ -472,7 +464,7 @@
                       aria-keyshortcuts={
                         trainer.characterShortcutsEnabled ? "G" : undefined
                       }
-                      aria-label={guideLabel}
+                      aria-label={trainer.guideLabel}
                       controller={trainer.guideDialog}
                       onfocus={warmGuide}
                       onpointerenter={warmGuide}
@@ -670,9 +662,8 @@
                         {...tipProps}
                         class={[
                           buttonClass("secondary", "icon", {
-                            duration: "duration-200",
                             transition:
-                              "transition-[background-color,color,opacity,scale,visibility]",
+                              "duration-200 transition-[background-color,color,opacity,scale,visibility]",
                           }),
                           "mt-1.5",
                           !trainer.canReverse &&
@@ -741,16 +732,18 @@
   .notch {
     --ear-x: 0.75rem;
     --ear-y: 1rem;
+    --edge: 1rem;
     --radius: 1.125rem;
     --drill-label: 0px;
-    --open-width: min(36rem, calc(100vw - 1rem - 2 * var(--ear-x)));
+    --open-width: min(36rem, calc(100vw - var(--edge) - 2 * var(--ear-x)));
     --tab-width: 2.375rem;
+    --rest-min: 11rem;
     --rest-width: min(
       var(--open-width),
-      max(11rem, calc(var(--tab-width) + var(--drill-label) + 1.5rem))
+      max(var(--rest-min), calc(var(--tab-width) + var(--drill-label) + 1.5rem))
     );
     --rest-height: calc(2rem + env(safe-area-inset-top));
-    --pad: 1rem;
+    --pad: 1.25rem;
     --body-height: 6.75rem;
     --tab-icon: 1.125rem;
     --lift: -1.1875rem;
@@ -794,26 +787,17 @@
   @media (width < 40rem) {
     .notch {
       --ear-x: 0.5rem;
-      --open-width: min(36rem, calc(100vw - 0.5rem - 2 * var(--ear-x)));
+      --edge: 0.5rem;
       --pad: 0.75rem;
       --tab-width: 2rem;
       --lift: -1.25rem;
     }
   }
 
-  @media (width >= 40rem) {
-    .notch {
-      --pad: 1.25rem;
-    }
-  }
-
   @media (pointer: coarse) {
     .notch {
       --tab-width: 2.75rem;
-      --rest-width: min(
-        var(--open-width),
-        max(11.5rem, calc(var(--tab-width) + var(--drill-label) + 1.5rem))
-      );
+      --rest-min: 11.5rem;
       --rest-height: calc(2.25rem + env(safe-area-inset-top));
       --lift: -1.3125rem;
       --body-height: 7.5rem;
@@ -823,7 +807,6 @@
   @media (width < 40rem) and (pointer: coarse) {
     .notch {
       --ear-x: 0.375rem;
-      --open-width: min(36rem, calc(100vw - 0.5rem - 2 * var(--ear-x)));
       --pad: 0.5rem;
     }
   }

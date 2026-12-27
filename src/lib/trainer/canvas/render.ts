@@ -33,15 +33,6 @@ export interface CanvasScene {
   readonly letterColor: string;
 }
 
-export interface TrainerCanvas {
-  readonly attach: (canvas: HTMLCanvasElement) => () => void;
-  readonly handleVisibilityChange: () => void;
-  readonly requestDraw: (clear?: boolean) => void;
-  readonly resetPattern: () => void;
-  readonly restart: () => void;
-  readonly syncPlayback: (paused?: boolean) => void;
-}
-
 const canvasThemes = {
   dark: {
     canvasColor: themeColors.dark,
@@ -319,9 +310,7 @@ const drawLilac = (v: CanvasView, s: TrainerSettings, hidden: number) => {
   ctx.stroke();
 };
 
-export const createTrainerCanvas = (
-  getScene: () => CanvasScene
-): TrainerCanvas => {
+export const createTrainerCanvas = (getScene: () => CanvasScene) => {
   let view: CanvasView | null = null;
   let activeScene: CanvasScene | null = null;
   let detachObservers: (() => void) | null = null;
@@ -494,7 +483,7 @@ export const createTrainerCanvas = (
   };
 
   return {
-    attach(canvas) {
+    attach(canvas: HTMLCanvasElement) {
       detach();
       const ctx = canvas.getContext("2d", { alpha: true });
 
@@ -592,7 +581,7 @@ export const createTrainerCanvas = (
       resetPattern();
       requestDraw(true);
     },
-    syncPlayback(paused = getScene().paused) {
+    syncPlayback(paused: boolean) {
       if (paused) {
         clock.stop();
 

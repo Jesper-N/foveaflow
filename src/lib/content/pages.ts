@@ -52,7 +52,7 @@ export type Article = PageBase & {
   readonly datePublished: string;
   readonly kicker: string;
   readonly primaryCta: { readonly label: string; readonly href: `/${string}` };
-  readonly secondaryCta?: {
+  readonly secondaryCta: {
     readonly label: string;
     readonly href: `/${string}`;
   };
@@ -295,13 +295,13 @@ export const articleCatalog = {
 
 export type ArticleSlug = keyof typeof articleCatalog;
 
-export const articles: readonly Article[] = [
+export const articles = [
   articleCatalog["fps-eye-training"],
   articleCatalog["blinkcamp-alternative"],
   articleCatalog["eyetrainer-gg-alternative"],
-];
+] as const;
 
-export const privacyPage: LegalPage = {
+const privacyPage: LegalPage = {
   ...legalPageLinks.privacy,
   description:
     "How FoveaFlow handles local browser settings, Cloudflare hosting, and basic analytics.",
@@ -372,7 +372,7 @@ export const privacyPage: LegalPage = {
     "No account required. Your settings stay in your browser, and Cloudflare serves the site.",
 };
 
-export const termsPage: LegalPage = {
+const termsPage: LegalPage = {
   ...legalPageLinks.terms,
   description:
     "Terms for using FoveaFlow: safety limits, medical disclaimers, free access, and acceptable use.",

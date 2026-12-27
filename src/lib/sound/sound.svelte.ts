@@ -169,7 +169,6 @@ class Sound {
 
   #muteAudio(feedback: boolean) {
     this.#unbindWarm?.();
-    this.#unbindWarm = null;
     void this.#suspendCtx();
 
     if (cuelume && feedback && !document.hidden) {
@@ -242,7 +241,6 @@ class Sound {
 
       if (!next) {
         this.#unbindWarm?.();
-        this.#unbindWarm = null;
         void this.#suspendCtx();
       }
     }
@@ -279,7 +277,6 @@ class Sound {
     try {
       const mod = await loadCuelume();
       this.#unbindWarm?.();
-      this.#unbindWarm = null;
       const active = this.enabled && !document.hidden;
       mod.setEnabled(active);
 
@@ -317,24 +314,11 @@ export const cuePanel = (open: boolean, d?: ChangeDetails) => {
   }
 };
 
-export const cueSelect = (
-  direction?: "forward" | "back",
-  d?: ChangeDetails
-) => {
-  if (shouldCue(d)) {
-    sound.playCue("select", direction ? { direction } : undefined);
-  }
-};
-
 export const cueNavigate = (forward: boolean) => {
   sound.playCue("navigate", {
     direction: forward ? "forward" : "back",
     emphasis: "subtle",
   });
-};
-
-export const cueType = () => {
-  sound.playCue("type");
 };
 
 export const cuePick =
@@ -349,6 +333,6 @@ export const cuePick =
     const to = list.indexOf(next);
 
     if (from !== to) {
-      cueSelect(to < from ? "back" : "forward");
+      sound.playCue("select", { direction: to < from ? "back" : "forward" });
     }
   };

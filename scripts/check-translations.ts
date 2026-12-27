@@ -60,7 +60,7 @@ const pageStrings = (p: ContentPage) => [
         p.description,
         p.kicker,
         p.primaryCta.label,
-        ...(p.secondaryCta ? [p.secondaryCta.label] : []),
+        p.secondaryCta.label,
         ...(p.lead.kind === "comparison"
           ? [
               p.lead.source.label,

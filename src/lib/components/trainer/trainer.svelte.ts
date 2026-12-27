@@ -126,6 +126,7 @@ export class Trainer {
   );
 
   route = $derived(findRouteRef(this.routeSlug));
+  guideLabel = $derived(this.route ? t("Open guide") : t("About FoveaFlow"));
   behavior = $derived(
     behaviorFromProfiles(this.settings.speedProfile, this.settings.sizeProfile)
   );

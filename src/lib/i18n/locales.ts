@@ -30,16 +30,12 @@ export type AppLocale = (typeof languageOptions)[number]["locale"];
 
 type LanguageOption = (typeof languageOptions)[number];
 
-const optionByLocale = new Map<AppLocale, LanguageOption>(
+const optionByLocale = new Map<string, LanguageOption>(
   languageOptions.map((option) => [option.locale, option])
 );
 
-const supportedLocales: ReadonlySet<string> = new Set(
-  languageOptions.map((option) => option.locale)
-);
-
 export const isAppLocale = (value: string): value is AppLocale =>
-  supportedLocales.has(value);
+  optionByLocale.has(value);
 
 export const getLanguageOption = (locale: AppLocale): LanguageOption =>
   optionByLocale.get(locale) ?? languageOptions[0];

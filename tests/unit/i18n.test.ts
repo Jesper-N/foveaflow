@@ -2,13 +2,11 @@ import { expect, test } from "bun:test";
 
 import {
   formatDateForLocale,
-  formatDegreesForLocale,
-  formatSettingNumberForLocale,
+  formatNumberForLocale,
   getLoadedDictionary,
   loadDictionary,
 } from "../../src/lib/i18n/loader";
 import {
-  defaultLocale,
   getLanguageOption,
   isAppLocale,
   languageOptions,
@@ -42,12 +40,11 @@ test("locales resolve aliases and format/load dictionaries", async () => {
   }
 
   expect(isAppLocale("xx")).toBe(false);
-  expect(defaultLocale).toBe("en");
   expect(formatDateForLocale("2026-09-26", "en")).toContain("2026");
-  expect(formatDegreesForLocale(220, "de")).toContain("Grad");
-  expect(formatSettingNumberForLocale("px", 55, "en")).toBe("55 px");
-  expect(formatSettingNumberForLocale("percent", 0.7, "en")).toBe("70%");
-  expect(formatSettingNumberForLocale("scale", 1.25, "de")).toBe("1,25×");
+  expect(formatNumberForLocale("degree", 220, "de")).toContain("Grad");
+  expect(formatNumberForLocale("px", 55, "en")).toBe("55 px");
+  expect(formatNumberForLocale("percent", 0.7, "en")).toBe("70%");
+  expect(formatNumberForLocale("scale", 1.25, "de")).toBe("1,25×");
 
   await Promise.all([loadDictionary("de"), loadDictionary("de")]);
   expect(getLoadedDictionary("de")?.get("FoveaFlow guide")).toBe(

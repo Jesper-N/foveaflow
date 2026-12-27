@@ -89,23 +89,19 @@ export const patternRouteRefs: readonly (DrillRouteRef & {
   ];
 });
 
-const routeRefBySlug = new Map<string, DrillRouteRef>([
-  ...Object.values(mainRouteRefs).map(
-    (route): readonly [string, DrillRouteRef] => [route.slug, route]
-  ),
-  ...patternRouteRefs.map((route): readonly [string, DrillRouteRef] => [
+const routeRefBySlug = new Map<string, DrillRouteRef>(
+  [...Object.values(mainRouteRefs), ...patternRouteRefs].map((route) => [
     route.slug,
     route,
-  ]),
-]);
+  ])
+);
 
-const pursuitRouteRefByPattern = new Map<PatternId, DrillRouteRef>([
-  ...patternRouteRefs.map((route): readonly [PatternId, DrillRouteRef] => [
+const pursuitRouteRefByPattern = new Map<PatternId, DrillRouteRef>(
+  [mainRouteRefs.pursuit, ...patternRouteRefs].map((route) => [
     route.patternId,
     route,
-  ]),
-  [mainRouteRefs.pursuit.patternId, mainRouteRefs.pursuit],
-]);
+  ])
+);
 
 export const slugFromPath = (path: string) => {
   const segments = (path.split(/[?#]/u)[0] ?? "").split("/").filter(Boolean);

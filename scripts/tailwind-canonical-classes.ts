@@ -67,12 +67,7 @@ const files = [...new Glob("src/**/*.{astro,css,svelte,ts}").scanSync(root)]
   .flatMap((raw) => {
     const f = raw.replaceAll("\\", "/");
 
-    return f.endsWith(".svelte") ||
-      f.endsWith(".astro") ||
-      f.endsWith(".css") ||
-      STYLE_TS.test(f)
-      ? [f]
-      : [];
+    return !f.endsWith(".ts") || STYLE_TS.test(f) ? [f] : [];
   })
   .toSorted();
 
@@ -105,14 +100,13 @@ for (const { file, text } of loaded) {
   }
 
   for (const { start, tokens } of lists) {
-    const unique = [...new Set(tokens)];
+    const set = new Set(tokens);
+    const unique = [...set];
 
     const canonical = ds.canonicalizeCandidates(unique, {
       collapse: true,
       rem: 16,
     });
-
-    const set = new Set(unique);
 
     if (
       canonical.length !== unique.length ||

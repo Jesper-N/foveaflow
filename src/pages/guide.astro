@@ -10,7 +10,6 @@ import BaseLayout from "../layouts/base-layout.astro";
   title={guideMetadata.title}
   description={guideMetadata.description}
   canonicalPath="/guide/"
-  ogType="website"
   structuredData={guideStructuredData(getSiteOrigin(Astro.site))}
 >
   <GuidePage client:load />

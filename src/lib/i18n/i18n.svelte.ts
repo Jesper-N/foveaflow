@@ -2,17 +2,21 @@ import { SITE_NAME } from "$lib/content/route-paths";
 
 import {
   formatDateForLocale,
-  formatDegreesForLocale,
-  formatMinutesForLocale,
-  formatSettingNumberForLocale,
+  formatNumberForLocale,
   getLoadedDictionary,
   loadDictionary,
-  readStoredLocale,
-  writeStoredLocale,
 } from "./loader";
-import type { SettingNumberKind } from "./loader";
+import type { NumberFormatKind } from "./loader";
 import { defaultLocale, localeStorageKey, resolveLocale } from "./locales";
 import type { AppLocale } from "./locales";
+
+const readStoredLocale = () => {
+  try {
+    return globalThis.localStorage?.getItem(localeStorageKey) ?? null;
+  } catch {
+    return null;
+  }
+};
 
 const resolveCurrentLocale = (): AppLocale =>
   [
@@ -92,7 +96,11 @@ class LanguageState {
     const id = this.#requestId;
 
     if (persist) {
-      writeStoredLocale(locale);
+      try {
+        globalThis.localStorage?.setItem(localeStorageKey, locale);
+      } catch {
+        // Storage blocked.
+      }
     }
 
     try {
@@ -145,11 +153,5 @@ export const t = (message: string) =>
 export const formatDate = (isoDate: string) =>
   formatDateForLocale(isoDate, languageState.locale);
 
-export const formatDegrees = (degrees: number) =>
-  formatDegreesForLocale(degrees, languageState.locale);
-
-export const formatMinutes = (minutes: number) =>
-  formatMinutesForLocale(minutes, languageState.locale);
-
-export const formatSettingNumber = (kind: SettingNumberKind, value: number) =>
-  formatSettingNumberForLocale(kind, value, languageState.locale);
+export const formatNumber = (kind: NumberFormatKind, value: number) =>
+  formatNumberForLocale(kind, value, languageState.locale);

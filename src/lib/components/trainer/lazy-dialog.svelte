@@ -91,11 +91,9 @@
   let loader = $derived(loaders[kind]);
   let Body = $derived(loader.current);
 
-  let guideLabel = $derived(
-    trainer.route ? t("Open guide") : t("About FoveaFlow")
+  let label = $derived(
+    kind === "controls" ? t("Controls") : trainer.guideLabel
   );
-
-  let label = $derived(kind === "controls" ? t("Controls") : guideLabel);
 
   const ensureBody = async () => {
     try {

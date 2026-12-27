@@ -52,8 +52,6 @@ export const trainerShortcuts = [
   readonly repeat?: boolean;
 }[];
 
-export const isCharacterShortcut = (keys: string) => keys.length === 1;
-
 const keyCapturing =
   "input:not([type='hidden']),select,textarea,[contenteditable=''],[contenteditable='true'],dialog[open]:not([data-closed]),[role='alertdialog']:not([data-closed]),[role='combobox'],[role='dialog']:not([data-closed]),[role='listbox'],[role='menu'],[role='menuitem'],[role='option'],[role='slider'],[role='spinbutton'],[role='textbox']";
 

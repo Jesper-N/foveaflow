@@ -73,7 +73,7 @@
   class={["preview text-foreground forced-colors:text-[CanvasText]", className]}
   {@attach attachSvg}
   aria-hidden="true"
-  data-playing={playing === true ? "" : undefined}
+  data-playing={playing ? "" : undefined}
   fill="none"
   viewBox="0 0 32 24"
 >

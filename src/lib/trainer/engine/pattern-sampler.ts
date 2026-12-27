@@ -34,7 +34,7 @@ export interface PatternParams {
   rng: Rng;
 }
 
-export interface FrameSettings {
+interface FrameSettings {
   readonly patternId: PatternId;
   readonly baseRadiusPx: number;
   readonly sizeProfile: SizeProfile;
@@ -43,7 +43,7 @@ export interface FrameSettings {
   readonly distractorCount: number;
 }
 
-export interface ClockSample {
+interface ClockSample {
   readonly elapsedSec: number;
   readonly travelPx: number;
 }

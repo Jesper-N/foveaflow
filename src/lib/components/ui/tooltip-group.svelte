@@ -113,17 +113,9 @@
           ? 0
           : Math.sign(tr.left - lit.getBoundingClientRect().left);
 
-      const raw = getComputedStyle(item).borderTopLeftRadius;
-      const px = Number(raw.replace(/px$/u, ""));
-
-      const radius = Number.isFinite(px)
-        ? `${Math.min(px, Math.min(tr.width, tr.height) / 2)}px`
-        : raw;
-
       pill.dataset["travel"] = String(travel);
       pill.style.setProperty("left", `${tr.left - gr.left}px`);
       pill.style.setProperty("right", `${gr.right - tr.right}px`);
-      pill.style.setProperty("border-radius", radius);
       pill.toggleAttribute("data-open", true);
       lit = item;
     };
@@ -231,7 +223,6 @@
     transition:
       right var(--lead),
       left var(--trail),
-      border-radius var(--lead),
       opacity var(--pop);
   }
 
@@ -239,7 +230,6 @@
     transition:
       left var(--lead),
       right var(--trail),
-      border-radius var(--lead),
       opacity var(--pop);
   }
 

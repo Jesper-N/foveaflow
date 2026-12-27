@@ -1,15 +1,11 @@
 const CURVE_STEPS = 24;
 
-export type SegmentVisitor = (
-  fromX: number,
-  fromY: number,
-  toX: number,
-  toY: number
-) => void;
-
 export const isClosedRoute = (route: string) => /[Zz]\s*$/u.test(route);
 
-export const forEachSegment = (route: string, onSegment: SegmentVisitor) => {
+export const forEachSegment = (
+  route: string,
+  onSegment: (fromX: number, fromY: number, toX: number, toY: number) => void
+) => {
   let ax = 0;
   let ay = 0;
   let hx = 0;

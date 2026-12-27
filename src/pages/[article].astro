@@ -1,11 +1,18 @@
 ---
 import ArticlePage from "$lib/components/site/article-page.svelte";
-import { articleCatalog } from "$lib/content/pages";
+import { articles } from "$lib/content/pages";
 import { contentStructuredData, getSiteOrigin } from "$lib/seo/head";
 
 import BaseLayout from "../layouts/base-layout.astro";
 
-const page = articleCatalog["eyetrainer-gg-alternative"];
+interface Props {
+  page: (typeof articles)[number];
+}
+
+export const getStaticPaths = () =>
+  articles.map((page) => ({ params: { article: page.slug }, props: { page } }));
+
+const { page } = Astro.props;
 ---
 
 <BaseLayout

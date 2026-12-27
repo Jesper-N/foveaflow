@@ -2,8 +2,6 @@
 
 This document defines the visual tokens, component patterns, motion rules, audio cues, and page layouts used across FoveaFlow. Design tokens live in [`src/styles/global.css`](../../src/styles/global.css) using CSS `light-dark()`. Shared utility classes live in [`src/lib/components/ui/styles.ts`](../../src/lib/components/ui/styles.ts) (UI primitives and Controls cards) and [`src/lib/components/site/site-styles.ts`](../../src/lib/components/site/site-styles.ts) (content page layout and typography). Keep this reference in sync with those files.
 
-For visual and interaction references, see [`inspiration.md`](./inspiration.md).
-
 ## Contents
 
 - [Principles](#principles)

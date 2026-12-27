@@ -27,22 +27,21 @@
     host: new URL(r.url).hostname.replace(/^www\./u, ""),
   }));
 
-  const PATH_ROUTES = [
-    ...unpredictablePatterns.map((p) => ({ ...p, unpredictable: true })),
-    ...predictablePatterns.map((p) => ({ ...p, unpredictable: false })),
-  ].map(({ id, name, unpredictable }) => {
-    const route = patternGlyphs[id];
+  const PATH_ROUTES = [...unpredictablePatterns, ...predictablePatterns].map(
+    ({ id, name, predictable }) => {
+      const route = patternGlyphs[id];
 
-    return {
-      duration: routeLength(route) / 0.02,
-      href: routeRefForDrill("pursuit", id).path,
-      id,
-      isLoop: isClosedRoute(route),
-      label: name,
-      route,
-      unpredictable,
-    };
-  });
+      return {
+        duration: routeLength(route) / 0.02,
+        href: routeRefForDrill("pursuit", id).path,
+        id,
+        isLoop: isClosedRoute(route),
+        label: name,
+        route,
+        unpredictable: !predictable,
+      };
+    }
+  );
 
   const PLAYGROUND_ROUTE = patternGlyphs.lissajous;
   const DEFAULTS = createDefaultSettings();
@@ -188,7 +187,7 @@
   import { drillGuides } from "$lib/content/content";
   import { articles } from "$lib/content/pages";
   import { audiences } from "$lib/content/site-meta";
-  import { formatMinutes, t } from "$lib/i18n/i18n.svelte";
+  import { formatNumber, t } from "$lib/i18n/i18n.svelte";
   import type { DrillId } from "$lib/trainer/settings/settings";
   import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon";
   import { TooltipTrigger } from "@ui-sdk/svelte/tooltip";
@@ -819,7 +818,7 @@
                       <span
                         class="max-w-full truncate text-xs font-medium text-muted-foreground tabular-nums md:text-2xs lg:text-xs"
                       >
-                        {formatMinutes(step.minutes)}
+                        {formatNumber("minute", step.minutes)}
                       </span>
                     </span>
                   {/each}

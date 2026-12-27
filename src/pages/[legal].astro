@@ -1,0 +1,29 @@
+---
+import LegalPageView from "$lib/components/site/legal-page.svelte";
+import { legalPages } from "$lib/content/pages";
+import { contentStructuredData, getSiteOrigin } from "$lib/seo/head";
+
+import BaseLayout from "../layouts/base-layout.astro";
+
+interface Props {
+  kind: keyof typeof legalPages;
+}
+
+export const getStaticPaths = () =>
+  (["privacy", "terms"] as const).map((kind) => ({
+    params: { legal: legalPages[kind].slug },
+    props: { kind },
+  }));
+
+const { kind } = Astro.props;
+const page = legalPages[kind];
+---
+
+<BaseLayout
+  title={page.metaTitle}
+  description={page.description}
+  canonicalPath={page.path}
+  structuredData={contentStructuredData(page, getSiteOrigin(Astro.site))}
+>
+  <LegalPageView {kind} client:load />
+</BaseLayout>

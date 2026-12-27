@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { formatDegrees, formatSettingNumber, t } from "$lib/i18n/i18n.svelte";
-  import { cuePanel, cueSelect, cueType } from "$lib/sound/sound.svelte";
+  import { formatNumber, t } from "$lib/i18n/i18n.svelte";
+  import { cuePanel, isPersonChange, sound } from "$lib/sound/sound.svelte";
   import {
     ColorPicker,
     ColorPickerArea,
@@ -35,9 +35,8 @@
 
   let { label, value, presets, onValueChange }: Props = $props();
 
-  const uid = $props.id();
-  const triggerId = uid;
-  const valueId = `${uid}-value`;
+  const triggerId = $props.id();
+  const valueId = `${triggerId}-value`;
   const sideBySide = new MediaQuery("(min-width: 46rem)");
 
   let row = $state<HTMLDivElement>();
@@ -57,7 +56,7 @@
       !event.altKey &&
       (event.key.length === 1 || event.key === "Backspace")
     ) {
-      cueType();
+      sound.playCue("type");
     }
   };
 </script>
@@ -69,8 +68,8 @@
   onValueChange={(next, details) => {
     pickedPreset = details.reason === "item-press";
 
-    if (pickedPreset && next !== value) {
-      cueSelect(undefined, details);
+    if (pickedPreset && next !== value && isPersonChange(details)) {
+      sound.playCue("select");
     }
   }}
   space="hsv"
@@ -135,7 +134,7 @@
               <div
                 {...props}
                 aria-roledescription={t("2D slider")}
-                aria-valuetext={`${t("Saturation")} ${formatSettingNumber("percent", Math.round(state.color.coords[1] ?? 0) / 100)}, ${t("Brightness")} ${formatSettingNumber("percent", Math.round(state.color.coords[2] ?? 0) / 100)}`}
+                aria-valuetext={`${t("Saturation")} ${formatNumber("percent", Math.round(state.color.coords[1] ?? 0) / 100)}, ${t("Brightness")} ${formatNumber("percent", Math.round(state.color.coords[2] ?? 0) / 100)}`}
               ></div>
             {/snippet}
           </ColorPickerAreaThumb>
@@ -152,7 +151,10 @@
               {#snippet render({ props, state })}
                 <div
                   {...props}
-                  aria-valuetext={formatDegrees(Math.round(state.channelValue))}
+                  aria-valuetext={formatNumber(
+                    "degree",
+                    Math.round(state.channelValue)
+                  )}
                 ></div>
               {/snippet}
             </ColorPickerSliderThumb>

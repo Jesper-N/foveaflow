@@ -4,7 +4,7 @@ const LEVELS = 8;
 const LARGEST_DOT = 1.12;
 const REACH = Math.sqrt(Math.log(LEVELS * 2));
 
-export interface HalftoneResult {
+interface HalftoneResult {
   readonly dots: readonly { readonly d: string; readonly width: number }[];
   readonly unit: number;
 }

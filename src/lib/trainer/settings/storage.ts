@@ -228,13 +228,8 @@ const applyVisual = (
 };
 
 const applyProfiles = (next: Mutable<TrainerSettings>, r: JsonObject) => {
-  const sp =
-    r["speedProfile"] === undefined
-      ? null
-      : parseSpeedProfile(r["speedProfile"]);
-
-  const sz =
-    r["sizeProfile"] === undefined ? null : parseSizeProfile(r["sizeProfile"]);
+  const sp = parseSpeedProfile(r["speedProfile"]);
+  const sz = parseSizeProfile(r["sizeProfile"]);
 
   if (
     (r["speedProfile"] !== undefined && !sp) ||
@@ -309,14 +304,12 @@ export const loadSettings = (store?: Storage): TrainerSettings | null => {
 
 export class SettingsSaver {
   readonly #store: Storage | undefined;
-  readonly #ms: number;
   #timer: ReturnType<typeof setTimeout> | undefined;
   #pending: TrainerSettings | undefined;
   #cleaned = false;
 
-  constructor(store?: Storage, debounceMs = 250) {
+  constructor(store?: Storage) {
     this.#store = store;
-    this.#ms = debounceMs;
   }
 
   schedule(settings: TrainerSettings) {
@@ -324,7 +317,7 @@ export class SettingsSaver {
     globalThis.clearTimeout(this.#timer);
     this.#timer = globalThis.setTimeout(() => {
       this.flush();
-    }, this.#ms);
+    }, 250);
   }
 
   flush() {
