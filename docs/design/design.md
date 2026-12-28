@@ -16,7 +16,7 @@ This document defines the visual tokens, component patterns, motion rules, audio
 
 - Separate surfaces through flat tonal tiers and shared translucent hairlines (`shadow-card` and `shadow-inset` on `8%` hairlines, `border-border` for dividers), reserving soft ambient shadows for floating dialogs, popups, and menus. Avoid one-off inline border shadows or custom opacity shades inside components.
 - Follow the Bencho radius scale (`6`, `8`, `10`, `12`, `16`, `20`, `24 px`, plus `full`) with concentric nesting (`outer = inner + padding`). Use `rounded-full` for buttons, navigation links, section pills, segmented controls, tabs, inline triggers, sliders, switches, tooltips, badges, and circular controls.
-- Keep trainer chrome out of the drill's way. The canvas fills the viewport, controls sit in a centered top notch, and the notch fades out with the idle cursor while motion runs. The subtle dot lattice adds depth without gradients or glows behind the target.
+- Keep trainer chrome out of the drill's way. The canvas fills the viewport, controls sit in a centered top notch, and the notch fades out once idle while motion runs. The subtle dot lattice adds depth without gradients or glows behind the target.
 - Every transition needs a functional purpose and must honor `prefers-reduced-motion`. Never run decorative loops inside trainer chrome.
 
 ## Color and themes
@@ -107,7 +107,7 @@ Core durations are `100` (active press), `160`, `220`, `260`, and `300 ms`, alon
 - Menus and popovers scale from their trigger via `popup-grow` (`180 ms` in, `120 ms` out).
 - Toolbar triggers share one `@ui-sdk/svelte/tooltip` instance inside [`tooltip-group.svelte`](../../src/lib/components/ui/tooltip-group.svelte) (`300 ms` open delay, `280 ms` hide grace plus a hover bridge across `sideOffset`, `400 ms` warm reopen window, non-redundant `aria-describedby`, and optional sliding hover pill).
 - Page navigation uses native cross-document view transitions while `view-transition-name` holds the sticky header steady.
-- Under `prefers-reduced-motion`, animations and transitions collapse globally to `1 ms`, previews and the playground pause, the trainer opens paused, and the `3 s` notch intro is skipped.
+- Under `prefers-reduced-motion`, animations and transitions collapse globally to `1 ms`, previews and the playground pause, the trainer opens paused, and the `4 s` notch intro is skipped.
 
 Synthesized audio lives in [`src/lib/sound/sound.svelte.ts`](../../src/lib/sound/sound.svelte.ts), which lazily loads Cuelume's `bubble` theme on the first trainer gesture or first cue and lazily creates a Web Audio context on the first slider adjustment.
 
@@ -146,7 +146,7 @@ All state stays in `localStorage` on the current device; FoveaFlow sets no cooki
 
 ### Trainer pages (`/` and drill routes)
 
-- A full-screen canvas stage renders the drill. At rest, controls tuck into a top-center notch (`176 x 32 px` minimum, `184 x 36 px` on touch, widening automatically for long localized drill labels; `18 px` fallback or `22 px` squircle corners) with concave ears. The notch previews open for `3 s` after load (unless `prefers-reduced-motion` is set) and fades out once the pointer goes idle while motion runs.
+- A full-screen canvas stage renders the drill. At rest, controls tuck into a top-center notch (`176 x 32 px` minimum, `184 x 36 px` on touch, widening automatically for long localized drill labels; `18 px` fallback or `22 px` squircle corners) with concave ears. The notch opens on load for `4 s` (unless `prefers-reduced-motion` is set), collapses, and fades out on both desktop and touch once idle while motion runs (waking on pointer movement or tap).
 - Expanding the notch reveals drill tabs, utility actions, a still `DrillMotion` preview, the motion path picker or drill summary, Size and Speed sliders (or Lilac Chaser swatches and Scale slider), and a `48 px` play/pause button with a conditional reverse button beneath it.
 - Controls (`S`) opens as a content-fitted `416 px` right drawer with `Targets`, `Drill`, and `General` tabs (`General` holds Language, Theme, Sound, Keyboard shortcuts, and Reset to defaults). Guide (`G`) opens as a `704 px` dialog with a preview band and either a 4-drill link list with hover/focus previews (on `/`) or practice steps and FAQ accordion (on drill routes). Both wrap `LazyDialog` so their interiors (`controls-body.svelte`, `guide-body.svelte`) load on hover, focus, or first open and present as `85 dvh` bottom sheets on small touch screens.
 - On phones (`< sm`), Guide scrolls its preview and copy together above a compact footer, and Controls scales down its target preview (`max-sm:` and `short:`). On `short:` viewports, Controls compacts its header and hides its footer, while Guide scrolls its footer with the dialog body; on `sm:short:`, Guide places a sticky preview beside copy with a dedicated close row.

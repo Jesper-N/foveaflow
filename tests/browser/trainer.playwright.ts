@@ -750,6 +750,28 @@ test("navigator.modelContext registers all 5 tools on content pages", async ({
   );
 });
 
+test("island opens on load, closes after the intro, and fades out when idle", async ({
+  page,
+}) => {
+  await openPage(page, "/");
+  const controls = page.locator("#trainer-controls");
+  const island = page.locator("section.notch");
+
+  await expect(island).toHaveAttribute("data-expanded", "true");
+  await expect(controls).toHaveAttribute("data-idle", "false");
+  const openedAt = Date.now();
+
+  await expect(island).toHaveAttribute("data-expanded", "false", {
+    timeout: 6500,
+  });
+  expect(Date.now() - openedAt).toBeGreaterThanOrEqual(3000);
+
+  await expect(controls).toHaveAttribute("data-idle", "true", {
+    timeout: 4500,
+  });
+  await expect(controls).toHaveCSS("opacity", "0");
+});
+
 test.describe("with reduced motion", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
 
@@ -757,6 +779,10 @@ test.describe("with reduced motion", () => {
     await openPage(page, "/circle/");
     await expect(resumeBtn(page)).toBeVisible();
     await twoFrames(page);
+    await expect(page.locator("section.notch")).toHaveAttribute(
+      "data-expanded",
+      "false"
+    );
     const h = await canvasHash(page);
     await twoFrames(page);
     expect(await canvasHash(page)).toBe(h);

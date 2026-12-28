@@ -42,6 +42,8 @@
   import LilacColorSwatches from "./lilac-color-swatches.svelte";
   import { getTrainer } from "./trainer.svelte";
 
+  const INTRO_MS = 4000;
+
   const POPUP_SEL =
     "[data-slot='select-content'],[data-slot='popover-content'],[data-slot='tooltip-content']";
 
@@ -102,6 +104,10 @@
     hasOpenOverlay() ||
     island?.matches(":has(:focus-visible)") === true;
 
+  const isHovered = () =>
+    window.matchMedia("(hover: hover)").matches &&
+    island?.matches(":hover") === true;
+
   const clearIntroTimers = () => {
     cancelAnimationFrame(introFrame);
     introFrame = 0;
@@ -144,7 +150,7 @@
   const scheduleCollapse = (quiet = false, delay = 220) => {
     window.clearTimeout(collapseTimer);
     collapseTimer = window.setTimeout(() => {
-      if (!isBusy() && island?.matches(":hover") !== true) {
+      if (!isBusy() && !isHovered()) {
         setExpanded(false, quiet);
       }
     }, delay);
@@ -197,7 +203,7 @@
           if (active && !userInteracted) {
             scheduleCollapse(true, 0);
           }
-        }, 3000);
+        }, INTRO_MS);
       });
     });
 
@@ -244,7 +250,7 @@
       }
     };
 
-    readWidths();
+    untrack(readWidths);
     const ro = new ResizeObserver(readWidths);
 
     for (const el of labels) {
@@ -312,7 +318,6 @@
 
     return () => {
       ro.disconnect();
-      clearIntroTimers();
       window.clearTimeout(collapseTimer);
 
       for (const stop of stops) {
@@ -718,11 +723,9 @@
       );
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .notch-shadow[data-idle="true"]:not(:has(:focus-visible)) {
-      opacity: 0;
-      transition-duration: 700ms;
-    }
+  .notch-shadow[data-idle="true"]:not(:has(:focus-visible)) {
+    opacity: 0;
+    transition-duration: 700ms;
   }
 
   .notch-shadow[data-covered="true"] {

@@ -39,11 +39,8 @@
 
 <svelte:window
   onpagehide={trainer.flushSettings}
-  onpointermove={(event) => {
-    if (event.pointerType !== "touch") {
-      trainer.wakeCursor();
-    }
-  }}
+  onpointerdown={trainer.wakeCursor}
+  onpointermove={trainer.wakeCursor}
   onpopstate={trainer.handlePopState}
 />
 <svelte:document onvisibilitychange={trainer.handleVisibilityChange} />
