@@ -1,8 +1,14 @@
-import type { PatternId } from "$lib/trainer/engine/core";
-import { pursuitPatterns } from "$lib/trainer/settings/settings";
-import type { DrillId, PursuitPatternId } from "$lib/trainer/settings/settings";
+import { pursuitPatterns } from "$lib/trainer/catalog";
+import type {
+  DrillId,
+  PatternId,
+  PursuitPatternId,
+} from "$lib/trainer/catalog";
 
-export const SITE_NAME = "FoveaFlow";
+import { SITE_NAME } from "./brand";
+
+export { SITE_NAME } from "./brand";
+
 export const HOME_TITLE = "FoveaFlow - Free Online Eye Trainer & FPS Warmup";
 
 export const homeCopy = {

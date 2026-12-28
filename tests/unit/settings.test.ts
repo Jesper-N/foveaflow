@@ -20,19 +20,20 @@ test("clamping, drill/pattern transitions, route normalization, reset, and behav
   expect(clampSetting("distractorCount", -2)).toBe(0);
 
   const base = createDefaultSettings();
+  expect(base.distractorCount).toBe(10);
   expect(withDrill({ ...base, speed: 55 }, "reactionTime")).toMatchObject({
     drillId: "reactionTime",
     patternId: "teleport",
     speed: 55,
   });
+
+  const motWithThree = {
+    ...createDefaultSettings(getDrill("mot")),
+    distractorCount: 3,
+  };
+
   expect(
-    withDrill({ ...base, distractorCount: 3 }, "mot").distractorCount
-  ).toBe(10);
-  expect(
-    withDrill(
-      { ...createDefaultSettings(getDrill("mot")), distractorCount: 3 },
-      "mot"
-    ).distractorCount
+    withDrill(withDrill(motWithThree, "pursuit"), "mot").distractorCount
   ).toBe(3);
 
   const revCircle = {

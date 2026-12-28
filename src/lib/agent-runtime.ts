@@ -158,29 +158,33 @@ export const mountAgentRuntime = (mc: ModelContext) => {
 
   const ready = Promise.all([
     ...siteTools.map(register),
-    (async () => {
-      try {
-        const { agentTools: uiTools, createAgent: makeUiAgent } =
-          await import("@ui-sdk/svelte/agent");
+    ...(document.querySelector("[data-slot]") === null
+      ? []
+      : [
+          (async () => {
+            try {
+              const { agentTools: uiTools, createAgent: makeUiAgent } =
+                await import("@ui-sdk/svelte/agent");
 
-        if (signal.aborted) {
-          return;
-        }
+              if (signal.aborted) {
+                return;
+              }
 
-        sharedUiAgent ??= makeUiAgent({
-          allow: (step) => step.confirm === undefined,
-        });
+              sharedUiAgent ??= makeUiAgent({
+                allow: (step) => step.confirm === undefined,
+              });
 
-        const uiAgent = sharedUiAgent;
-        await Promise.all(
-          uiTools.map(async (t) => {
-            await register(toUiTool(uiAgent, t, signal));
-          })
-        );
-      } catch {
-        // Site tools remain active if UI agent chunk fails.
-      }
-    })(),
+              const uiAgent = sharedUiAgent;
+              await Promise.all(
+                uiTools.map(async (t) => {
+                  await register(toUiTool(uiAgent, t, signal));
+                })
+              );
+            } catch {
+              // Site tools remain active if UI agent chunk fails.
+            }
+          })(),
+        ]),
   ]);
 
   return {

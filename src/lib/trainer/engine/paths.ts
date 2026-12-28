@@ -72,7 +72,10 @@ const polygons = {
   cornerTour: [0, 0, 0.82, 0.18, 1, 1, 0.18, 0.82],
   diamondLoop: [0.5, 0, 1, 0.5, 0.5, 1, 0, 0.5],
   perimeterLoop: [0, 0, 1, 0, 1, 1, 0, 1],
-  stairStep: [0, 0.25, 0.5, 0.75, 1].flatMap((x) => [x, 0, x, 1]),
+  stairStep: [
+    0, 0, 0.25, 0, 0.25, 0.25, 0.5, 0.25, 0.5, 0.5, 0.75, 0.5, 0.75, 0.75, 1,
+    0.75, 1, 1, 0, 1,
+  ],
   zigZag: [0, 0, 1, 0.25, 0, 0.5, 1, 0.75, 0, 1],
 } as const satisfies Record<PolygonPatternId, readonly number[]>;
 

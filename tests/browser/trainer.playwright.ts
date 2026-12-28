@@ -282,6 +282,13 @@ test("controls redraw paused drill, persist, reset, and tune MOT and Lilac Chase
     });
   await page.keyboard.press("Escape");
 
+  await openDialog(page, "Open controls");
+  await openTab(page, "Drill");
+  await expect(page.getByRole("switch", { name: "Show trail" })).toBeVisible();
+  await openTab(page, "General");
+  await expect(page.getByText("Pause or resume motion")).toBeVisible();
+  await page.keyboard.press("Escape");
+
   await choose(page, "drill", "Multiple Distractions");
   await openDialog(page, "Open controls");
   await openTab(page, "Targets");
@@ -301,6 +308,16 @@ test("controls redraw paused drill, persist, reset, and tune MOT and Lilac Chase
       presetId: "mot",
       targetCount: mot.targetCount + 1,
     });
+  await page.keyboard.press("Escape");
+
+  // Switching away from MOT and back preserves custom distractorCount, and / resumes saved drill.
+  await choose(page, "drill", "Smooth Pursuit");
+  await choose(page, "drill", "Multiple Distractions");
+  await expect
+    .poll(async () => await readSettings(page))
+    .toMatchObject({ distractorCount: mot.distractorCount - 1 });
+  await openPage(page, "/");
+  await expectTrainer(page, "mot", "multipleObjectTracking");
 
   await openPage(page, "/lilac-chaser/");
   const lilacInit = await readSettings(page);
@@ -731,22 +748,15 @@ test("WebMCP exposes site and UI tools, expands collapsed notch, and blocks dest
   await expect(page).toHaveURL(/\/guide\/$/u);
 });
 
-test("navigator.modelContext registers all 5 tools on content pages", async ({
+test("navigator.modelContext registers site tools on static content pages", async ({
   page,
 }) => {
   await stubWebMcp(page, "navigator");
   await openPage(page, "/guide/");
   expect(await callTool(page, "get_foveaflow_resources")).toContain("/guide/");
-  expect(await callTool(page, "snapshot")).toContain('"label":"Language"');
   const keys = await page.evaluate(() => [...(window.__mcp?.keys() ?? [])]);
   expect(keys).toEqual(
-    expect.arrayContaining([
-      "open_foveaflow_route",
-      "get_foveaflow_resources",
-      "snapshot",
-      "query",
-      "act",
-    ])
+    expect.arrayContaining(["open_foveaflow_route", "get_foveaflow_resources"])
   );
 });
 

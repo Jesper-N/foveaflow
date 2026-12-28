@@ -16,6 +16,7 @@ import {
   getCanvasTheme,
 } from "$lib/trainer/canvas/render";
 import type { CanvasScene, ColorMode } from "$lib/trainer/canvas/render";
+import type { PatternId } from "$lib/trainer/catalog";
 import {
   behaviorFromProfiles,
   clampSetting,
@@ -36,6 +37,7 @@ import {
   withRoute,
 } from "$lib/trainer/settings/settings";
 import type {
+  DrillId,
   RangedSetting,
   TrainerSettings,
 } from "$lib/trainer/settings/settings";
@@ -92,6 +94,8 @@ export class Trainer {
   readonly controlsDialog = createDialogController();
 
   readonly #initialSlug: string;
+  #homeDrillId: DrillId = "pursuit";
+  #homePatternId: PatternId = "directionChange";
   #cursorHidden = $state(false);
   #idleTimer: number | undefined;
   #lastMoveMs = 0;
@@ -229,6 +233,8 @@ export class Trainer {
       pathname,
       slugFromPath(pathname) !== this.#initialSlug
     );
+    this.#homeDrillId = this.settings.drillId;
+    this.#homePatternId = this.settings.patternId;
 
     try {
       this.characterShortcutsEnabled =
@@ -428,7 +434,15 @@ export class Trainer {
   };
 
   handlePopState = () => {
-    this.#applyRoute(this.settings, window.location.pathname, true);
+    const { pathname } = window.location;
+    const slug = slugFromPath(pathname);
+
+    const base =
+      findRouteRef(slug) === null
+        ? withDrill(this.settings, this.#homeDrillId, this.#homePatternId)
+        : this.settings;
+
+    this.#applyRoute(base, pathname, true);
     this.#canvas.requestDraw(true);
   };
 

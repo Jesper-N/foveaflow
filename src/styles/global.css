@@ -9,6 +9,7 @@
 @source not "../lib/content";
 @source not "../lib/i18n";
 @source not "../lib/seo";
+@source not "../lib/site";
 @source not "../lib/sound";
 @source not "../lib/trainer";
 @source not "../pages/.well-known";
@@ -432,16 +433,6 @@ html[data-i18n-pending="true"] body > * {
     #000 calc(100% - 2.25rem),
     transparent
   );
-
-  &:dir(rtl) {
-    mask-image: linear-gradient(
-      to left,
-      transparent,
-      #000 1rem,
-      #000 calc(100% - 2.25rem),
-      transparent
-    );
-  }
 }
 
 @utility travel-dot {
@@ -456,5 +447,188 @@ html[data-i18n-pending="true"] body > * {
 
   to {
     offset-distance: 100%;
+  }
+}
+
+.hover-pill {
+  --pop: 80ms var(--ease-out);
+  --lead: 190ms var(--ease-edge-lead);
+  --trail: 300ms var(--ease-edge-trail);
+
+  transition: opacity var(--pop);
+}
+
+.hover-pill[data-open] {
+  --pop: 160ms var(--ease-out);
+}
+
+.hover-pill[data-travel="1"] {
+  transition:
+    right var(--lead),
+    left var(--trail),
+    opacity var(--pop);
+}
+
+.hover-pill[data-travel="-1"] {
+  transition:
+    left var(--lead),
+    right var(--trail),
+    opacity var(--pop);
+}
+
+.morph-tip {
+  transform-origin: var(--transform-origin);
+  transition:
+    left 190ms var(--ease-edge-lead),
+    top 190ms var(--ease-edge-lead),
+    opacity 160ms var(--ease-out),
+    scale 160ms var(--ease-out);
+}
+
+.morph-tip:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  scale: 0.85;
+}
+
+.morph-tip[data-ending-style] {
+  transition:
+    opacity 80ms var(--ease-out),
+    scale 80ms var(--ease-out);
+}
+
+.stage > .stage-layer {
+  transition:
+    opacity 300ms var(--ease-out),
+    scale 300ms var(--ease-out);
+}
+
+.stage > .stage-layer.is-idle {
+  opacity: 0;
+  scale: 0.96;
+  transition-duration: 160ms;
+}
+
+.preview .mover,
+.preview .lead circle,
+.preview .distractor {
+  offset-rotate: 0deg;
+  offset-distance: 0%;
+}
+
+.preview .mover {
+  offset-distance: 15%;
+}
+
+.preview .distractor {
+  fill: color-mix(in srgb, var(--foreground) 42%, var(--background));
+}
+
+.preview .lilac {
+  fill: color-mix(in oklab, #ff00fe 74%, #e6e6e9);
+}
+
+.preview .jump {
+  opacity: 0.2;
+}
+
+.preview .jump:last-of-type {
+  opacity: 1;
+}
+
+.preview .ripple {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .preview .mover {
+    animation: travel 6s linear -0.9s infinite;
+  }
+
+  .preview .there-and-back {
+    animation-direction: alternate;
+  }
+
+  .preview .jump {
+    animation: preview-jump 3.2s steps(1, end) infinite;
+  }
+
+  .preview .jump .ripple {
+    animation: preview-ripple 3.2s var(--ease-out) infinite;
+    animation-delay: inherit;
+  }
+
+  .preview .distractor,
+  .preview .lead circle {
+    animation: travel 9s linear infinite;
+  }
+
+  .preview .lilac {
+    animation: preview-lilac 1.2s steps(1, end) infinite;
+  }
+}
+
+.preview:not([data-playing]) .mover,
+.preview:not([data-playing]) .jump,
+.preview:not([data-playing]) .jump .ripple,
+.preview:not([data-playing]) .distractor,
+.preview:not([data-playing]) .lead circle,
+.preview:not([data-playing]) .lilac {
+  animation-play-state: paused;
+}
+
+@media (forced-colors: active) {
+  .preview .distractor {
+    fill: GrayText;
+  }
+
+  .preview .lilac {
+    fill: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .morph-tip:is([data-starting-style], [data-ending-style]),
+  .stage > .stage-layer,
+  .stage > .stage-layer.is-idle {
+    scale: 1;
+  }
+
+  .preview .lilac:first-child {
+    opacity: 0;
+  }
+}
+
+@keyframes preview-jump {
+  0% {
+    opacity: 1;
+  }
+
+  25% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes preview-ripple {
+  0% {
+    opacity: 0.7;
+    scale: 0.9;
+  }
+
+  22%,
+  100% {
+    opacity: 0;
+    scale: 2.6;
+  }
+}
+
+@keyframes preview-lilac {
+  0% {
+    opacity: 0;
+  }
+
+  8.33% {
+    opacity: 1;
   }
 }

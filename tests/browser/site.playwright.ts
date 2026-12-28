@@ -90,12 +90,19 @@ test("internal links, drill routes, headers, CSP ordering, and machine endpoints
       ?.groups?.["json"] ?? "{}";
 
   const chunks = z
-    .record(z.string(), z.string())
+    .record(z.string(), z.array(z.string()))
     .parse(JSON.parse(i18nRaw.replaceAll("&quot;", '"')));
 
   expect(Object.keys(chunks).toSorted()).toEqual(
-    languageOptions.map(({ locale }) => locale).toSorted()
+    languageOptions
+      .map(({ locale }) => locale)
+      .filter((locale) => locale !== "en")
+      .toSorted()
   );
+
+  for (const urls of Object.values(chunks)) {
+    expect(urls).toHaveLength(2);
+  }
 
   const asset = /href="(?<asset>\/_astro\/[^"]+\.js)"/u.exec(homeHtml)
     ?.groups?.["asset"];

@@ -1,0 +1,168 @@
+---
+import type { Article } from "$lib/content/pages";
+import { siteMetadata } from "$lib/content/site-meta";
+import { formatDateForLocale } from "$lib/i18n/loader";
+
+import BrandMark from "../icons/brand-mark.astro";
+import { textLink } from "./site-styles";
+
+interface Props {
+  lead: Extract<Article["lead"], { readonly kind: "comparison" }>;
+  lastModified: string;
+}
+
+const { lead, lastModified } = Astro.props;
+const { alternative, rows, source } = lead;
+
+const cellClass =
+  "border-border px-4 py-3.5 text-start wrap-break-word hyphens-auto md:px-6 md:py-4";
+
+const headCellClass = `${cellClass} align-middle`;
+const bodyCellClass = `${cellClass} align-baseline`;
+
+const CHECKED_KEY = "Checked against the public browser interface on {date}.";
+const [checkedBefore = "", checkedAfter = ""] = CHECKED_KEY.split("{date}");
+const formattedDate = formatDateForLocale(lastModified, "en");
+---
+
+<section class="grid gap-6" aria-labelledby="feature-comparison">
+  <h2 id="feature-comparison" class="sr-only" data-i18n="Feature comparison">
+    Feature comparison
+  </h2>
+  <div class="hidden overflow-x-auto rounded-3xl bg-card p-2 shadow-card sm:block forced-colors:border forced-colors:border-[CanvasText]">
+    <table class="w-full table-fixed border-separate border-spacing-0 text-md">
+      <caption class="sr-only">
+        {siteMetadata.name} / {alternative}:{" "}
+        <span data-i18n="Feature comparison">Feature comparison</span>
+      </caption>
+      <colgroup>
+        <col class="w-[26%]" />
+        <col class="w-[37%]" />
+        <col class="w-[37%]" />
+      </colgroup>
+      <thead>
+        <tr>
+          <th
+            class:list={[
+              headCellClass,
+              "border-b text-sm font-medium text-muted-foreground",
+            ]}
+            data-i18n="Feature"
+            scope="col"
+          >
+            Feature
+          </th>
+          <th
+            class:list={[
+              headCellClass,
+              "rounded-t-xl border-x border-t border-b bg-popover text-sm font-semibold",
+            ]}
+            scope="col"
+          >
+            <span class="inline-flex items-center gap-2 align-middle">
+              <BrandMark class="size-5" rounded="xs" />
+              {siteMetadata.name}
+            </span>
+          </th>
+          <th
+            class:list={[
+              headCellClass,
+              "border-b text-sm font-medium text-muted-foreground",
+            ]}
+            scope="col"
+          >
+            {alternative}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr class="group/row">
+            <th
+              class:list={[
+                bodyCellClass,
+                "font-medium group-not-last/row:border-b",
+              ]}
+              data-i18n={row.feature}
+              scope="row"
+            >
+              {row.feature}
+            </th>
+            <td
+              class:list={[
+                bodyCellClass,
+                "border-x bg-popover text-pretty group-not-last/row:border-b group-last/row:rounded-b-xl group-last/row:border-b",
+              ]}
+              data-i18n={row.foveaflow}
+            >
+              {row.foveaflow}
+            </td>
+            <td
+              class:list={[
+                bodyCellClass,
+                "text-pretty text-muted-foreground group-not-last/row:border-b",
+              ]}
+              data-i18n={row.alternative}
+            >
+              {row.alternative}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid gap-3 sm:hidden">
+    {rows.map((row) => (
+      <article class="grid gap-2 rounded-2xl bg-card p-2 shadow-card forced-colors:border forced-colors:border-[CanvasText]">
+        <h3 class="px-3.5 pt-2 text-md font-semibold" data-i18n={row.feature}>
+          {row.feature}
+        </h3>
+        <div class="grid gap-1 rounded-lg bg-popover p-3.5 shadow-inset forced-colors:border forced-colors:border-[CanvasText]">
+          <span class="flex items-center gap-2 text-xs font-semibold">
+            <BrandMark class="size-4" rounded="xs" />
+            {siteMetadata.name}
+          </span>
+          <p class="text-md text-pretty" data-i18n={row.foveaflow}>
+            {row.foveaflow}
+          </p>
+        </div>
+        <div class="grid gap-1 px-3.5 pt-1 pb-2.5">
+          <span class="text-xs font-medium text-muted-foreground">
+            {alternative}
+          </span>
+          <p
+            class="text-md text-pretty text-muted-foreground"
+            data-i18n={row.alternative}
+          >
+            {row.alternative}
+          </p>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <p
+    class="mx-auto max-w-2xl text-center text-sm text-pretty text-muted-foreground"
+    data-i18n-checked-date="Checked against the public browser interface on {date}."
+  >
+    <span data-i18n-before>{checkedBefore}</span>
+    <time
+      class="whitespace-nowrap"
+      data-i18n-date={lastModified}
+      datetime={lastModified}
+    >
+      {formattedDate}
+    </time>
+    <span data-i18n-after>{checkedAfter}</span>{" "}
+    <a
+      class={textLink}
+      data-i18n={source.label}
+      href={source.href}
+      rel="noopener noreferrer"
+      target="_blank"
+    >
+      {source.label}
+    </a>
+  </p>
+</section>

@@ -428,7 +428,7 @@
                 <DrillIcon class="size-4.5 shrink-0" drillId={drill.id} />
                 <span
                   class={[
-                    "drill-label pointer-events-none absolute ps-2 text-sm font-medium whitespace-nowrap max-sm:hidden",
+                    "drill-label pointer-events-none absolute ps-2 text-sm font-medium whitespace-nowrap in-[section[data-expanded=true]]:max-sm:hidden",
                     index !== drillIndex && "opacity-0",
                   ]}
                   aria-hidden="true"
@@ -750,7 +750,6 @@
     --body-height: 6.75rem;
     --tab-icon: 1.125rem;
     --lift: -1.1875rem;
-    --dir: 1;
     --body-width: calc(var(--open-width) - 2 * var(--pad));
     --spring: 400ms var(--ease-spring-soft) -16ms;
     --switch: 340ms var(--ease-spring-soft);
@@ -763,10 +762,6 @@
       width var(--fold),
       height var(--fold),
       border-radius var(--fold);
-  }
-
-  .notch:dir(rtl) {
-    --dir: -1;
   }
 
   .notch[data-expanded="true"] {
@@ -921,17 +916,20 @@
     background-color: transparent;
     box-shadow: none;
     translate: calc(
-        var(--dir) *
-          (
-            (var(--rest-width) - var(--pill-width)) / 2 - var(--pad) - 0.25rem -
-              var(--drill-index) * var(--tab-width)
-          )
+        (var(--rest-width) - var(--pill-width)) / 2 - var(--pad) - 0.25rem -
+          var(--drill-index) * var(--tab-width)
       )
       0;
     transition:
       translate var(--fold),
       background-color 80ms linear,
       box-shadow 80ms linear;
+  }
+
+  @media (width < 40rem) {
+    .notch[data-expanded="true"] :global(.drill-track) {
+      --pill-width: var(--tab-width);
+    }
   }
 
   .notch :global(.drill-tab) {

@@ -1,4 +1,5 @@
 <script lang="ts" module>
+  import { PREVIEW_RING_RADII } from "$lib/trainer/glyphs/artwork";
   import { quartOut } from "svelte/easing";
   import { prefersReducedMotion } from "svelte/motion";
 
@@ -8,7 +9,6 @@
     transparent: "",
   } as const;
 
-  const RING_RADII = [3.84, 7.44, 11.04] as const;
   const visibilityHandlers = new WeakMap<Element, (visible: boolean) => void>();
   let sharedObserver: IntersectionObserver | null = null;
 
@@ -94,7 +94,6 @@
 
   import DrillMotion from "./drill-motion.svelte";
   import FoveaRings from "./fovea-rings.svelte";
-  import HalftoneRoute from "./halftone-route.svelte";
 
   interface Props {
     drillId: DrillId;
@@ -149,8 +148,16 @@
   };
 </script>
 
-{#snippet halftoneTrack(route: string)}
-  <HalftoneRoute class="opacity-56" d={route} spread={1.5} />
+{#snippet dottedTrack(route: string)}
+  <path
+    class="opacity-56"
+    d={route}
+    stroke="currentColor"
+    stroke-dasharray="0 1.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="0.65"
+  />
 {/snippet}
 
 <DrillMotion
@@ -159,11 +166,11 @@
   {drillId}
   {patternId}
   playing={activePlaying}
-  pursuitTrack={halftoneTrack}
+  pursuitTrack={dottedTrack}
 >
   {#snippet backdropLayer()}
     {#if hasRings}
-      <FoveaRings cx={16} cy={12} radii={RING_RADII} />
+      <FoveaRings cx={16} cy={12} radii={PREVIEW_RING_RADII} />
     {/if}
   {/snippet}
 </DrillMotion>

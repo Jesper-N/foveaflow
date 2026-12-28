@@ -1,0 +1,24 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+import type { IconSvgElement } from "../ui/styles";
+import { renderSvgNodesHtml } from "./icon-paths";
+
+interface Props extends HTMLAttributes<"svg"> {
+  icon: IconSvgElement;
+  strokeWidth?: number;
+}
+
+const { icon, strokeWidth = 1.75, ...rest } = Astro.props;
+const inner = renderSvgNodesHtml(icon, strokeWidth);
+---
+
+<svg
+  aria-hidden="true"
+  fill="none"
+  height="24"
+  viewBox="0 0 24 24"
+  width="24"
+  {...rest}
+  set:html={inner}
+/>

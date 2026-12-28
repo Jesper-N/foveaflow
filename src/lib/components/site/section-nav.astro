@@ -1,0 +1,65 @@
+---
+import { pageWidth } from "./site-styles";
+
+interface Props {
+  links: readonly { readonly id: string; readonly label: string }[];
+}
+
+const { links } = Astro.props;
+
+const CHIP =
+  "flex h-9 items-center rounded-full px-3.5 text-sm font-medium whitespace-nowrap pointer-coarse:h-11";
+---
+
+<nav
+  class="sticky top-16 z-9 bg-background after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-4 after:bg-linear-to-b after:from-background after:to-transparent short:top-0"
+  aria-labelledby="page-toc"
+>
+  <div class:list={[pageWidth, "flex items-center gap-3"]}>
+    <h2
+      id="page-toc"
+      class="shrink-0 text-xs font-medium text-muted-foreground max-md:sr-only"
+      data-i18n="On this page"
+    >
+      On this page
+    </h2>
+    <span
+      class="h-3.5 shrink-0 border-s border-border max-md:hidden"
+      aria-hidden="true"
+    ></span>
+    <ul
+      class="relative flex min-w-0 flex-1 snap-x scroll-px-4 scrollbar-none gap-1 overflow-x-auto scroll-fade-x py-2.5 ps-4 pe-6 max-md:-mx-4 sm:scroll-px-6 sm:ps-6 sm:max-md:-mx-6 md:-ms-6"
+      data-section-nav
+    >
+      {links.map((link) => (
+        <li class="snap-start">
+          <a
+            class:list={[
+              CHIP,
+              "text-muted-foreground transition-colors duration-160 ease-out hover:text-foreground not-aria-[current=location]:hover:bg-fill focus-visible:outline-offset-1 forced-colors:border forced-colors:border-[Canvas] aria-[current=location]:forced-colors:border-[Highlight]",
+            ]}
+            data-i18n={link.label}
+            href={`#${link.id}`}
+          >
+            {link.label}
+          </a>
+        </li>
+      ))}
+      <li
+        class="pointer-events-none absolute inset-s-4 top-2.25 select-none sm:inset-s-6 forced-colors:hidden"
+        aria-hidden="true"
+      >
+        <div
+          class="flex w-max gap-1 bg-secondary py-px text-foreground opacity-0 transition-[clip-path,opacity] duration-330 ease-edge-lead data-snap:transition-opacity"
+          data-pill
+        >
+          {links.map((link) => (
+            <span class:list={[CHIP, "shadow-inset"]} data-i18n={link.label}>
+              {link.label}
+            </span>
+          ))}
+        </div>
+      </li>
+    </ul>
+  </div>
+</nav>

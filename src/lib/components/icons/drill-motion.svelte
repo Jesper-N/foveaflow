@@ -1,45 +1,13 @@
-<script lang="ts" module>
-  import { TAU } from "$lib/trainer/engine/core";
-  import { patternGlyphs } from "$lib/trainer/glyphs/pattern-glyphs";
-
-  const JUMPS = [
-    { delay: -2.4, x: 22.63, y: 15.38 },
-    { delay: -1.6, x: 10.56, y: 17.07 },
-    { delay: -0.8, x: 25.44, y: 6.18 },
-    { delay: 0, x: 6.84, y: 5.84 },
-  ] as const;
-
-  const SWARM = [
-    { at: 0.514, duration: 11, path: patternGlyphs.clover, reverse: false },
-    { at: 0.209, duration: 13, path: patternGlyphs.lissajous, reverse: false },
-    { at: 0.884, duration: 8, path: patternGlyphs.ellipse, reverse: true },
-    { at: 0.073, duration: 7, path: patternGlyphs.wave, reverse: false },
-    { at: 0.407, duration: 10, path: patternGlyphs.diamondLoop, reverse: true },
-    { at: 0.919, duration: 12, path: patternGlyphs.hourglass, reverse: false },
-  ].map(({ at, duration, path, reverse }) => ({
-    delay: `${((reverse ? at - 1 : -at) * duration).toFixed(2)}s`,
-    duration: `${duration}s`,
-    path,
-    rest: `${at * 100}%`,
-    reverse,
-  }));
-
-  const LILAC_DOTS = Array.from({ length: 12 }, (_, index) => {
-    const angle = (index / 12) * TAU - Math.PI / 2;
-
-    return {
-      cx: Math.round((16 + Math.cos(angle) * 7.5) * 100) / 100,
-      cy: Math.round((12 + Math.sin(angle) * 7.5) * 100) / 100,
-      delay: `${(-1.2 + index * 0.1).toFixed(1)}s`,
-      index,
-    };
-  });
-</script>
-
 <script lang="ts">
+  import { isPursuitPattern } from "$lib/trainer/catalog";
+  import type { DrillId } from "$lib/trainer/catalog";
+  import {
+    PREVIEW_JUMPS,
+    PREVIEW_LILAC_DOTS,
+    PREVIEW_SWARM,
+  } from "$lib/trainer/glyphs/artwork";
+  import { patternGlyphs } from "$lib/trainer/glyphs/pattern-glyphs";
   import { isClosedRoute } from "$lib/trainer/glyphs/route";
-  import { isPursuitPattern } from "$lib/trainer/settings/settings";
-  import type { DrillId } from "$lib/trainer/settings/settings";
   import type { Snippet } from "svelte";
   import type { Attachment } from "svelte/attachments";
   import type { ClassValue } from "svelte/elements";
@@ -97,7 +65,7 @@
       r="1.5"
     />
   {:else if drillId === "reactionTime"}
-    {#each JUMPS as jump (jump.x)}
+    {#each PREVIEW_JUMPS as jump (jump.x)}
       <circle
         class="fill-(--background) forced-colors:fill-[Canvas]"
         cx={jump.x}
@@ -116,7 +84,7 @@
       </g>
     {/each}
   {:else if drillId === "mot"}
-    {#each SWARM as distractor (distractor.path)}
+    {#each PREVIEW_SWARM as distractor (distractor.path)}
       <circle
         class="distractor"
         style:animation-delay={distractor.delay}
@@ -142,7 +110,7 @@
       />
     </g>
   {:else}
-    {#each LILAC_DOTS as dot (dot.index)}
+    {#each PREVIEW_LILAC_DOTS as dot (dot.index)}
       <circle
         class="lilac"
         style:animation-delay={dot.delay}
@@ -159,124 +127,3 @@
     />
   {/if}
 </svg>
-
-<style>
-  .mover,
-  .lead circle,
-  .distractor {
-    offset-rotate: 0deg;
-    offset-distance: 0%;
-  }
-
-  .mover {
-    offset-distance: 15%;
-  }
-
-  .distractor {
-    fill: color-mix(in srgb, var(--foreground) 42%, var(--background));
-  }
-
-  .lilac {
-    fill: color-mix(in oklab, #ff00fe 74%, #e6e6e9);
-  }
-
-  .jump {
-    opacity: 0.2;
-  }
-
-  .jump:last-of-type {
-    opacity: 1;
-  }
-
-  .ripple {
-    opacity: 0;
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .mover {
-      animation: travel 6s linear -0.9s infinite;
-    }
-
-    .there-and-back {
-      animation-direction: alternate;
-    }
-
-    .jump {
-      animation: jump 3.2s steps(1, end) infinite;
-    }
-
-    .jump .ripple {
-      animation: ripple 3.2s var(--ease-out) infinite;
-      animation-delay: inherit;
-    }
-
-    .distractor,
-    .lead circle {
-      animation: travel 9s linear infinite;
-    }
-
-    .lilac {
-      animation: lilac 1.2s steps(1, end) infinite;
-    }
-  }
-
-  .preview:not([data-playing]) .mover,
-  .preview:not([data-playing]) .jump,
-  .preview:not([data-playing]) .jump .ripple,
-  .preview:not([data-playing]) .distractor,
-  .preview:not([data-playing]) .lead circle,
-  .preview:not([data-playing]) .lilac {
-    animation-play-state: paused;
-  }
-
-  @media (forced-colors: active) {
-    .distractor {
-      fill: GrayText;
-    }
-
-    .lilac {
-      fill: Highlight;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .lilac:first-child {
-      opacity: 0;
-    }
-  }
-
-  @keyframes jump {
-    0% {
-      opacity: 1;
-    }
-
-    25% {
-      opacity: 0.2;
-    }
-  }
-
-  @keyframes ripple {
-    0% {
-      opacity: 0.7;
-      scale: 0.9;
-    }
-
-    22%,
-    100% {
-      opacity: 0;
-      scale: 2.6;
-    }
-  }
-
-  @keyframes lilac {
-    0% {
-      opacity: 0;
-    }
-
-    8.33% {
-      opacity: 1;
-    }
-  }
-</style>

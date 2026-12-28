@@ -5,10 +5,14 @@ import { fileURLToPath } from "node:url";
 
 import type { AstroIntegration } from "astro";
 
-import { languageOptions } from "../src/lib/i18n/locales";
+import { defaultLocale, languageOptions } from "../src/lib/i18n/locales";
 
 const ISLAND_RE = /<astro-island\b(?:[^>"']|"[^"]*"|'[^']*')*>/gu;
 const URL_RE = /\s(?:component|renderer)-url="(?<url>\/_astro\/[^"]+\.js)"/gu;
+
+const MODULE_SCRIPT_RE =
+  /<script\b[^>]*\btype="module"[^>]*\bsrc="(?<url>\/_astro\/[^"]+\.js)"[^>]*>/giu;
+
 const PRELOAD_RE = /<link\b[^>]*\brel="modulepreload"[^>]*>/giu;
 const STYLE_RE = /<link\b[^>]*\brel="stylesheet"[^>]*>/giu;
 const FONT_RE = /<link\b[^>]*\bas="font"[^>]*>/iu;
@@ -20,11 +24,20 @@ const SCRIPT_SRC_RE = /(?<prefix>script-src-elem\s+)(?<sources>[^;"]+)/iu;
 const TOUCH_RE = /\/sheet-presentation(?:\.[cm]?js)?$/u;
 const TRAINER_SUFFIX = "/src/lib/components/trainer/trainer-app.svelte";
 
-const DICT_SUFFIXES = languageOptions.map(
-  ({ locale }): readonly [string, string] => [
-    `/src/lib/i18n/dictionaries/${locale.toLowerCase()}.json`,
+const NAMESPACES = ["common", "trainer", "site"] as const;
+
+type Namespace = (typeof NAMESPACES)[number];
+
+const NON_DEFAULT_LOCALES = languageOptions
+  .map(({ locale }) => locale)
+  .filter((locale) => locale !== defaultLocale);
+
+const DICT_SUFFIXES = NAMESPACES.flatMap((ns) =>
+  NON_DEFAULT_LOCALES.map((locale): readonly [string, Namespace, string] => [
+    `/src/lib/i18n/dictionaries/${ns}/${locale.toLowerCase()}.json`,
+    ns,
     locale,
-  ]
+  ])
 );
 
 interface ChunkMeta {
@@ -131,7 +144,13 @@ const walkGraph = (
 const indexChunks = (chunks: readonly ChunkMeta[]) => {
   const imports = new Map<string, readonly string[]>();
   const dynamicImports = new Map<string, readonly string[]>();
-  const i18nChunks: Record<string, string> = {};
+
+  const dictUrls: Record<Namespace, Record<string, string>> = {
+    common: {},
+    site: {},
+    trainer: {},
+  };
+
   let touchUrl = "";
   let trainerUrl = "";
 
@@ -145,7 +164,7 @@ const indexChunks = (chunks: readonly ChunkMeta[]) => {
       const dict = DICT_SUFFIXES.find(([s]) => id.endsWith(s));
 
       if (dict) {
-        i18nChunks[dict[1]] = url;
+        dictUrls[dict[1]][dict[2]] = url;
       }
 
       if (TOUCH_RE.test(id)) {
@@ -158,12 +177,48 @@ const indexChunks = (chunks: readonly ChunkMeta[]) => {
     }
   }
 
-  return { dynamicImports, i18nChunks, imports, touchUrl, trainerUrl };
+  return { dictUrls, dynamicImports, imports, touchUrl, trainerUrl };
+};
+
+const buildI18nMeta = (
+  dictUrls: Record<Namespace, Record<string, string>>,
+  scope: "site" | "trainer"
+) => {
+  const map: Record<string, readonly string[]> = {};
+
+  for (const locale of NON_DEFAULT_LOCALES) {
+    const urls = [dictUrls.common[locale], dictUrls[scope][locale]].filter(
+      (u): u is string => u !== undefined
+    );
+
+    if (urls.length > 0) {
+      map[locale] = urls;
+    }
+  }
+
+  return `<meta name="ff-i18n-chunks" content="${JSON.stringify(map).replaceAll('"', "&quot;")}">`;
+};
+
+const findStartupRoots = (html: string) => {
+  const islandRoots = [...html.matchAll(ISLAND_RE)]
+    .filter(([t]) => /\bclient="load"/u.test(t))
+    .flatMap(([t]) =>
+      [...t.matchAll(URL_RE)].flatMap(({ groups }) =>
+        groups?.["url"] === undefined ? [] : [groups["url"]]
+      )
+    );
+
+  const scriptRoots = [...html.matchAll(MODULE_SCRIPT_RE)].flatMap(
+    ({ groups }) => (groups?.["url"] === undefined ? [] : [groups["url"]])
+  );
+
+  return [...new Set([...islandRoots, ...scriptRoots])];
 };
 
 const finalizeDist = async (distDir: string, chunks: readonly ChunkMeta[]) => {
   const idx = indexChunks(chunks);
-  const i18nTag = `<meta name="ff-i18n-chunks" content="${JSON.stringify(idx.i18nChunks).replaceAll('"', "&quot;")}">`;
+  const trainerI18nTag = buildI18nMeta(idx.dictUrls, "trainer");
+  const siteI18nTag = buildI18nMeta(idx.dictUrls, "site");
 
   const astroFiles = await readdir(path.join(distDir, "_astro"));
   const emitted = new Set(astroFiles.map((n) => `/_astro/${n}`));
@@ -178,14 +233,7 @@ const finalizeDist = async (distDir: string, chunks: readonly ChunkMeta[]) => {
       .map(async (rel) => {
         const filePath = path.join(distDir, rel);
         const html = await readFile(filePath, "utf-8");
-
-        const roots = [...html.matchAll(ISLAND_RE)]
-          .filter(([t]) => /\bclient="load"/u.test(t))
-          .flatMap(([t]) =>
-            [...t.matchAll(URL_RE)].flatMap(({ groups }) =>
-              groups?.["url"] === undefined ? [] : [groups["url"]]
-            )
-          );
+        const roots = findStartupRoots(html);
 
         if (roots.length === 0) {
           await writeFile(
@@ -202,9 +250,10 @@ const finalizeDist = async (distDir: string, chunks: readonly ChunkMeta[]) => {
         }
 
         const startup = walkGraph(idx.imports, roots);
+        const isTrainer = startup.has(idx.trainerUrl);
 
         const needsTouch =
-          startup.has(idx.trainerUrl) &&
+          isTrainer &&
           [...startup].some((u) =>
             (idx.dynamicImports.get(u) ?? []).includes(idx.touchUrl)
           );
@@ -223,7 +272,10 @@ const finalizeDist = async (distDir: string, chunks: readonly ChunkMeta[]) => {
             : []),
         ].join("");
 
-        await writeFile(filePath, rewriteHtml(html, tags, i18nTag, rel));
+        await writeFile(
+          filePath,
+          rewriteHtml(html, tags, isTrainer ? trainerI18nTag : siteI18nTag, rel)
+        );
         updated += 1;
       })
   );

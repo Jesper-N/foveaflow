@@ -1,61 +1,123 @@
 import { defaultLocale } from "./locales";
 import type { AppLocale } from "./locales";
 
+export type I18nScope = "site" | "trainer";
+
+export type I18nNamespace = "common" | I18nScope;
+
+type NonDefaultLocale = Exclude<AppLocale, typeof defaultLocale>;
+
 interface DictMod {
-  readonly default: readonly string[];
+  readonly default: Readonly<Record<string, string>>;
 }
 
-const loaders: Record<
-  Exclude<AppLocale, typeof defaultLocale>,
-  () => Promise<DictMod>
-> = {
-  bn: async () => await import("./dictionaries/bn.json"),
-  de: async () => await import("./dictionaries/de.json"),
-  "es-419": async () => await import("./dictionaries/es-419.json"),
-  fil: async () => await import("./dictionaries/fil.json"),
-  fr: async () => await import("./dictionaries/fr.json"),
-  hi: async () => await import("./dictionaries/hi.json"),
-  "pt-BR": async () => await import("./dictionaries/pt-br.json"),
-  "zh-CN": async () => await import("./dictionaries/zh-cn.json"),
-  "zh-HK": async () => await import("./dictionaries/zh-hk.json"),
+type LoaderMap = Readonly<Record<NonDefaultLocale, () => Promise<DictMod>>>;
+
+const loaders: Readonly<Record<I18nNamespace, LoaderMap>> = {
+  common: {
+    bn: async () => await import("./dictionaries/common/bn.json"),
+    de: async () => await import("./dictionaries/common/de.json"),
+    "es-419": async () => await import("./dictionaries/common/es-419.json"),
+    fil: async () => await import("./dictionaries/common/fil.json"),
+    fr: async () => await import("./dictionaries/common/fr.json"),
+    hi: async () => await import("./dictionaries/common/hi.json"),
+    "pt-BR": async () => await import("./dictionaries/common/pt-br.json"),
+    "zh-CN": async () => await import("./dictionaries/common/zh-cn.json"),
+    "zh-HK": async () => await import("./dictionaries/common/zh-hk.json"),
+  },
+  site: {
+    bn: async () => await import("./dictionaries/site/bn.json"),
+    de: async () => await import("./dictionaries/site/de.json"),
+    "es-419": async () => await import("./dictionaries/site/es-419.json"),
+    fil: async () => await import("./dictionaries/site/fil.json"),
+    fr: async () => await import("./dictionaries/site/fr.json"),
+    hi: async () => await import("./dictionaries/site/hi.json"),
+    "pt-BR": async () => await import("./dictionaries/site/pt-br.json"),
+    "zh-CN": async () => await import("./dictionaries/site/zh-cn.json"),
+    "zh-HK": async () => await import("./dictionaries/site/zh-hk.json"),
+  },
+  trainer: {
+    bn: async () => await import("./dictionaries/trainer/bn.json"),
+    de: async () => await import("./dictionaries/trainer/de.json"),
+    "es-419": async () => await import("./dictionaries/trainer/es-419.json"),
+    fil: async () => await import("./dictionaries/trainer/fil.json"),
+    fr: async () => await import("./dictionaries/trainer/fr.json"),
+    hi: async () => await import("./dictionaries/trainer/hi.json"),
+    "pt-BR": async () => await import("./dictionaries/trainer/pt-br.json"),
+    "zh-CN": async () => await import("./dictionaries/trainer/zh-cn.json"),
+    "zh-HK": async () => await import("./dictionaries/trainer/zh-hk.json"),
+  },
 };
 
-const loaded = new Map<AppLocale, ReadonlyMap<string, string>>();
-const pending = new Map<AppLocale, Promise<void>>();
-let enKeys: Promise<DictMod> | null = null;
+const loadedNamespaces = new Map<string, Readonly<Record<string, string>>>();
+const loadedScopes = new Map<string, ReadonlyMap<string, string>>();
 
-export const getLoadedDictionary = (locale: AppLocale) =>
-  loaded.get(locale) ?? null;
+const pendingNamespaces = new Map<
+  string,
+  Promise<Readonly<Record<string, string>>>
+>();
 
-export const loadDictionary = async (locale: AppLocale) => {
-  if (locale === defaultLocale || loaded.has(locale)) {
+const loadNamespace = async (
+  locale: NonDefaultLocale,
+  namespace: I18nNamespace
+): Promise<Readonly<Record<string, string>>> => {
+  const key = `${locale}:${namespace}`;
+  const hit = loadedNamespaces.get(key);
+
+  if (hit !== undefined) {
+    return hit;
+  }
+
+  let task = pendingNamespaces.get(key);
+
+  if (!task) {
+    task = (async () => {
+      try {
+        const { default: entries } = await loaders[namespace][locale]();
+        loadedNamespaces.set(key, entries);
+
+        return entries;
+      } finally {
+        pendingNamespaces.delete(key);
+      }
+    })();
+    pendingNamespaces.set(key, task);
+  }
+
+  return await task;
+};
+
+export const getLoadedDictionary = (
+  locale: AppLocale,
+  scope: I18nScope = "trainer"
+) =>
+  locale === defaultLocale
+    ? null
+    : (loadedScopes.get(`${locale}:${scope}`) ?? null);
+
+export const loadDictionary = async (
+  locale: AppLocale,
+  scope: I18nScope = "trainer"
+) => {
+  if (locale === defaultLocale) {
     return;
   }
 
-  let task = pending.get(locale);
+  const scopeKey = `${locale}:${scope}`;
 
-  if (!task) {
-    enKeys ??= import("./dictionaries/en.json");
-
-    task = (async () => {
-      try {
-        const [{ default: keys }, { default: values }] = await Promise.all([
-          enKeys,
-          loaders[locale](),
-        ]);
-
-        loaded.set(
-          locale,
-          new Map(keys.map((key, index) => [key, values[index] ?? key]))
-        );
-      } finally {
-        pending.delete(locale);
-      }
-    })();
-    pending.set(locale, task);
+  if (loadedScopes.has(scopeKey)) {
+    return;
   }
 
-  await task;
+  const [common, scoped] = await Promise.all([
+    loadNamespace(locale, "common"),
+    loadNamespace(locale, scope),
+  ]);
+
+  loadedScopes.set(
+    scopeKey,
+    new Map([...Object.entries(common), ...Object.entries(scoped)])
+  );
 };
 
 const dateFormatters = new Map<AppLocale, Intl.DateTimeFormat>();
@@ -89,6 +151,9 @@ const NUMBER_OPTIONS = {
 } as const satisfies Record<string, Intl.NumberFormatOptions>;
 
 export type NumberFormatKind = keyof typeof NUMBER_OPTIONS;
+
+export const isNumberFormatKind = (value: string): value is NumberFormatKind =>
+  Object.hasOwn(NUMBER_OPTIONS, value);
 
 export const formatNumberForLocale = (
   kind: NumberFormatKind,

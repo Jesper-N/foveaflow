@@ -46,9 +46,19 @@ test("locales resolve aliases and format/load dictionaries", async () => {
   expect(formatNumberForLocale("percent", 0.7, "en")).toBe("70%");
   expect(formatNumberForLocale("scale", 1.25, "de")).toBe("1,25×");
 
-  await Promise.all([loadDictionary("de"), loadDictionary("de")]);
-  expect(getLoadedDictionary("de")?.get("FoveaFlow guide")).toBe(
+  await Promise.all([
+    loadDictionary("de", "site"),
+    loadDictionary("de", "site"),
+    loadDictionary("de", "trainer"),
+  ]);
+  expect(getLoadedDictionary("de", "site")?.get("FoveaFlow guide")).toBe(
     "FoveaFlow-Anleitung"
   );
-  expect(getLoadedDictionary("en")).toBeNull();
+  expect(getLoadedDictionary("de", "trainer")?.get("Pause motion")).toBe(
+    "Bewegung pausieren"
+  );
+  expect(getLoadedDictionary("de", "trainer")?.has("Privacy policy")).toBe(
+    false
+  );
+  expect(getLoadedDictionary("en", "trainer")).toBeNull();
 });

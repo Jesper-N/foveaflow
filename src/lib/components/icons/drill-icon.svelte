@@ -1,24 +1,6 @@
-<script lang="ts" module>
-  const MOT_DOTS = [
-    [5, 6],
-    [19, 6.5],
-    [5.5, 18.5],
-    [18.5, 18],
-  ] as const;
-
-  const LILAC_DOTS = [
-    [17.66, 6.34],
-    [20, 12],
-    [17.66, 17.66],
-    [12, 20],
-    [6.34, 17.66],
-    [4, 12],
-    [6.34, 6.34],
-  ] as const;
-</script>
-
 <script lang="ts">
-  import type { DrillId } from "$lib/trainer/settings/settings";
+  import type { DrillId } from "$lib/trainer/catalog";
+  import { LILAC_ICON_DOTS, MOT_ICON_DOTS } from "$lib/trainer/glyphs/artwork";
   import type { SVGAttributes } from "svelte/elements";
 
   interface Props extends SVGAttributes<SVGSVGElement> {
@@ -56,7 +38,7 @@
       r="2.5"
     />
   {:else if drillId === "mot"}
-    {#each MOT_DOTS as [cx, cy] (cx)}
+    {#each MOT_ICON_DOTS as [cx, cy] (cx)}
       <circle {cx} {cy} r="1.9" />
     {/each}
     <circle
@@ -66,7 +48,7 @@
       r="2.75"
     />
   {:else}
-    {#each LILAC_DOTS as [cx, cy] (`${cx},${cy}`)}
+    {#each LILAC_ICON_DOTS as [cx, cy] (`${cx},${cy}`)}
       <circle class="fill-current" {cx} {cy} r="1.65" stroke="none" />
     {/each}
     <circle

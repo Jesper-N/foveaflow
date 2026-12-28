@@ -44,7 +44,7 @@ The site combines [Astro](https://astro.build/), [Svelte 5](https://svelte.dev/)
 
 - Git hooks run automatically after `bun install` (via `prepare`): `pre-commit` lints staged files, and `pre-push` runs verification on non-delete pushes. Merges to `main` deploy to Cloudflare Workers once CI is green.
 - Playwright browser tests (`tests/browser/`) need Chromium (`bunx playwright install chromium`) and serve `dist/` on port `4323` (`TEST_PORT` overrides the port).
-- Interface copy uses English source strings (from `t("...")` call sites and content or settings catalogs) backed by 10 index-aligned JSON arrays in `src/lib/i18n/dictionaries/` (including `en.json`), verified by `bun run check:i18n`.
+- Interface copy uses English source strings backed by keyed, namespace-split JSON dictionaries (`common`, `trainer`, `site`) for 9 translated locales in `src/lib/i18n/dictionaries/`, verified by `bun run check:i18n`.
 - Motion paths have snapshot tests in `tests/unit/`. Run `bun test --update-snapshots` only when changing a path on purpose.
 - Visual tokens, components, and motion rules live in [`docs/design/design.md`](docs/design/design.md).
 

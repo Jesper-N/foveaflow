@@ -32,7 +32,6 @@
     "@ui-sdk/core": "0.1.0-beta.26",
     "@ui-sdk/svelte": "0.1.0-beta.26",
     "astro": "7.5.3",
-    "cuelume": "0.2.10",
     "svelte": "5.63.0",
     "tailwindcss": "4.3.5"
   },

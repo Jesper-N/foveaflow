@@ -1,0 +1,22 @@
+---
+interface Props {
+  steps: readonly string[];
+  class?: string;
+}
+
+const { steps, class: className = "gap-3 text-base text-pretty" } = Astro.props;
+---
+
+<ol class:list={["grid", className]}>
+  {steps.map((step, index) => (
+    <li class="flex gap-3">
+      <span
+        class="mt-0.5 grid size-5.5 shrink-0 place-items-center rounded-full bg-secondary text-xs font-semibold text-foreground tabular-nums shadow-inset forced-colors:border forced-colors:border-[CanvasText]"
+        aria-hidden="true"
+      >
+        {index + 1}
+      </span>
+      <span data-i18n={step}>{step}</span>
+    </li>
+  ))}
+</ol>

@@ -1,6 +1,17 @@
 ---
-import ArticlePage from "$lib/components/site/article-page.svelte";
+import ComparisonLead from "$lib/components/site/comparison-lead.astro";
+import DocSectionBody from "$lib/components/site/doc-section-body.astro";
+import PageCta from "$lib/components/site/page-cta.astro";
+import PageHero from "$lib/components/site/page-hero.astro";
+import PageSection from "$lib/components/site/page-section.astro";
+import RoutineLead from "$lib/components/site/routine-lead.astro";
+import SectionNav from "$lib/components/site/section-nav.astro";
+import SiteShell from "$lib/components/site/site-shell.astro";
+import { pageWidth } from "$lib/components/site/site-styles";
+import { buttonClass } from "$lib/components/ui/styles";
 import { articles } from "$lib/content/pages";
+import { siteMetadata } from "$lib/content/site-meta";
+import { formatDateForLocale } from "$lib/i18n/loader";
 import { contentStructuredData, getSiteOrigin } from "$lib/seo/head";
 
 import BaseLayout from "../layouts/base-layout.astro";
@@ -13,6 +24,19 @@ export const getStaticPaths = () =>
   articles.map((page) => ({ params: { article: page.slug }, props: { page } }));
 
 const { page } = Astro.props;
+
+const contents = page.sections.map(({ id, heading }) => ({
+  id,
+  label: heading,
+}));
+
+const breadcrumb = [
+  { href: "/", label: siteMetadata.name },
+  { href: "/guide/", label: "Guide" },
+  { label: page.kicker },
+];
+
+const formattedDate = formatDateForLocale(page.lastModified, "en");
 ---
 
 <BaseLayout
@@ -24,5 +48,50 @@ const { page } = Astro.props;
   lastModified={page.lastModified}
   structuredData={contentStructuredData(page, getSiteOrigin(Astro.site))}
 >
-  <ArticlePage slug={page.slug} client:load />
+  <SiteShell path={page.path}>
+    <PageHero {breadcrumb} lede={page.summary} title={page.heading}>
+      <Fragment slot="actions">
+        <a
+          class={buttonClass("primary", "lg")}
+          data-i18n={page.primaryCta.label}
+          href={page.primaryCta.href}
+        >
+          {page.primaryCta.label}
+        </a>
+        <a
+          class={buttonClass("secondary", "lg")}
+          data-i18n={page.secondaryCta.label}
+          href={page.secondaryCta.href}
+        >
+          {page.secondaryCta.label}
+        </a>
+      </Fragment>
+      <Fragment slot="meta">
+        <span data-i18n="Updated">Updated</span>{" "}
+        <time data-i18n-date={page.lastModified} datetime={page.lastModified}>
+          {formattedDate}
+        </time>
+      </Fragment>
+
+      {page.lead.kind === "comparison" ? (
+        <ComparisonLead lastModified={page.lastModified} lead={page.lead} />
+      ) : (
+        <RoutineLead steps={page.lead.steps} />
+      )}
+    </PageHero>
+
+    <SectionNav links={contents} />
+    <div class:list={[pageWidth, "grid gap-16 pt-12 lg:gap-24 lg:pt-16"]}>
+      {page.sections.map((section) => (
+        <PageSection id={section.id} heading={section.heading}>
+          <DocSectionBody {section} />
+        </PageSection>
+      ))}
+      <PageCta
+        href={page.primaryCta.href}
+        label={page.primaryCta.label}
+        title="Try it with your settings"
+      />
+    </div>
+  </SiteShell>
 </BaseLayout>

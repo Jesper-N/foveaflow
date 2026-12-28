@@ -10,8 +10,14 @@ const STYLE_TS = /(?:^|\/)(?:[\w-]+-)?styles\.ts$/u;
 const STRING_RE = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`/gu;
 const APPLY_RE = /@apply\s+(?<classes>[^;}]+)/gu;
 
-const CLASS_RE =
+const ATTR_STRING_RE =
   /\b(?:class|className|[a-z][a-zA-Z]*Class)\s*=\s*(?:"(?<dq>[^"]*)"|'(?<sq>[^']*)')/gu;
+
+const EXPR_ATTR_RE =
+  /\b(?:class(?::list)?|className|[a-z][a-zA-Z]*Class)\s*=\s*\{/gu;
+
+const CLASS_CONST_RE =
+  /\bconst\s+[a-zA-Z0-9_]*(?:Class|Surface|Item|Label|Trigger|Link|Chip|Layer|Btn|Style)\s*=\s*(?<expr>[^;]+)/gu;
 
 const resolveCss = (id: string, base: string) => {
   if (id.startsWith(".") || id.startsWith("/")) {
@@ -42,25 +48,94 @@ interface TokenList {
   readonly tokens: readonly string[];
 }
 
-const add = (
+const pushTokens = (lists: TokenList[], raw: string, start: number) => {
+  if (raw.includes("${")) {
+    return;
+  }
+
+  const tokens = raw.trim().split(/\s+/u).filter(Boolean);
+
+  if (tokens.length > 0) {
+    lists.push({ start, tokens });
+  }
+};
+
+const addStringsFromSlice = (
   lists: TokenList[],
-  text: string,
-  re: RegExp,
-  pick: (m: RegExpExecArray) => readonly [string, number]
+  slice: string,
+  offset: number
 ) => {
-  for (const m of text.matchAll(re)) {
-    const [raw, start] = pick(m);
+  for (const m of slice.matchAll(STRING_RE)) {
+    pushTokens(lists, m[0].slice(1, -1), offset + m.index + 1);
+  }
+};
 
-    if (raw.includes("${")) {
-      continue;
-    }
+const findMatchingBrace = (text: string, openIdx: number) => {
+  let depth = 0;
 
-    const tokens = raw.trim().split(/\s+/u).filter(Boolean);
+  for (let i = openIdx; i < text.length; i += 1) {
+    const ch = text[i];
 
-    if (tokens.length > 0) {
-      lists.push({ start, tokens });
+    if (ch === "{") {
+      depth += 1;
+    } else if (ch === "}") {
+      depth -= 1;
+
+      if (depth === 0) {
+        return i;
+      }
     }
   }
+
+  return -1;
+};
+
+const extractExprAttrs = (text: string, lists: TokenList[]) => {
+  for (const m of text.matchAll(EXPR_ATTR_RE)) {
+    const openIdx = m.index + m[0].length - 1;
+    const closeIdx = findMatchingBrace(text, openIdx);
+
+    if (closeIdx > openIdx) {
+      addStringsFromSlice(
+        lists,
+        text.slice(openIdx + 1, closeIdx),
+        openIdx + 1
+      );
+    }
+  }
+};
+
+const extractTemplateLists = (text: string, lists: TokenList[]) => {
+  for (const m of text.matchAll(ATTR_STRING_RE)) {
+    pushTokens(lists, m.groups?.["dq"] ?? m.groups?.["sq"] ?? "", m.index);
+  }
+
+  extractExprAttrs(text, lists);
+
+  for (const m of text.matchAll(CLASS_CONST_RE)) {
+    const expr = m.groups?.["expr"] ?? "";
+    addStringsFromSlice(lists, expr, m.index + m[0].indexOf(expr));
+  }
+};
+
+const extractLists = (file: string, text: string) => {
+  const lists: TokenList[] = [];
+
+  if (STYLE_TS.test(file)) {
+    addStringsFromSlice(lists, text, 0);
+
+    return lists;
+  }
+
+  for (const m of text.matchAll(APPLY_RE)) {
+    pushTokens(lists, m.groups?.["classes"] ?? "", m.index + 7);
+  }
+
+  if (file.endsWith(".astro") || file.endsWith(".svelte")) {
+    extractTemplateLists(text, lists);
+  }
+
+  return lists;
 };
 
 const files = [...new Glob("src/**/*.{astro,css,svelte,ts}").scanSync(root)]
@@ -81,25 +156,7 @@ const loaded = await Promise.all(
 const diagnostics: string[] = [];
 
 for (const { file, text } of loaded) {
-  const lists: TokenList[] = [];
-
-  if (!STYLE_TS.test(file)) {
-    add(lists, text, APPLY_RE, (m) => [
-      m.groups?.["classes"] ?? "",
-      m.index + 7,
-    ]);
-  }
-
-  if (file.endsWith(".astro")) {
-    add(lists, text, CLASS_RE, (m) => [
-      m.groups?.["dq"] ?? m.groups?.["sq"] ?? "",
-      m.index,
-    ]);
-  } else if (file.endsWith(".svelte") || STYLE_TS.test(file)) {
-    add(lists, text, STRING_RE, (m) => [m[0].slice(1, -1), m.index + 1]);
-  }
-
-  for (const { start, tokens } of lists) {
+  for (const { start, tokens } of extractLists(file, text)) {
     const set = new Set(tokens);
     const unique = [...set];
 

@@ -1,0 +1,158 @@
+---
+import { isPursuitPattern } from "$lib/trainer/catalog";
+import type { DrillId } from "$lib/trainer/catalog";
+import {
+  PREVIEW_JUMPS,
+  PREVIEW_LILAC_DOTS,
+  PREVIEW_RING_RADII,
+  PREVIEW_SWARM,
+} from "$lib/trainer/glyphs/artwork";
+import { patternGlyphs } from "$lib/trainer/glyphs/pattern-glyphs";
+import { isClosedRoute } from "$lib/trainer/glyphs/route";
+
+const BACKGROUNDS = {
+  clear: "in-[html.dark]:[--background:var(--color-card)]",
+  fovea: "[--background:var(--color-well)] bg-background",
+  transparent: "",
+} as const;
+
+interface Props {
+  drillId: DrillId;
+  patternId?: string;
+  backdrop: keyof typeof BACKGROUNDS;
+  observe?: boolean;
+  class?: string;
+}
+
+const {
+  drillId,
+  patternId,
+  backdrop,
+  observe = false,
+  class: className = "",
+} = Astro.props;
+
+const route =
+  patternGlyphs[isPursuitPattern(patternId) ? patternId : "figureEight"];
+
+const hasRings = drillId === "reactionTime" || drillId === "mot";
+---
+
+<svg
+  class:list={[
+    "preview text-foreground forced-colors:text-[CanvasText]",
+    BACKGROUNDS[backdrop],
+    className,
+  ]}
+  aria-hidden="true"
+  data-drill-preview={drillId}
+  data-observe-preview={observe ? "" : undefined}
+  fill="none"
+  viewBox="0 0 32 24"
+>
+  {hasRings && (
+    <g
+      class="stroke-foreground/28 forced-colors:stroke-[GrayText]"
+      fill="none"
+      stroke-dasharray="0 7"
+      stroke-linecap="round"
+      stroke-width="2"
+    >
+      {PREVIEW_RING_RADII.map((r) => (
+        <circle cx="16" cy="12" {r} vector-effect="non-scaling-stroke" />
+      ))}
+    </g>
+  )}
+  {drillId === "pursuit" ? (
+    <>
+      <path
+        class="opacity-56"
+        d={route}
+        stroke="currentColor"
+        stroke-dasharray="0 1.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="0.65"
+      />
+      <circle
+        class:list={[
+          "mover fill-target",
+          !isClosedRoute(route) && "there-and-back",
+        ]}
+        style={`offset-path: path("${route}");`}
+        r="1.5"
+      />
+    </>
+  ) : drillId === "reactionTime" ? (
+    PREVIEW_JUMPS.map((jump) => (
+      <>
+        <circle
+          class="fill-(--background) forced-colors:fill-[Canvas]"
+          cx={jump.x}
+          cy={jump.y}
+          r="2"
+        />
+        <g class="jump" style={`animation-delay: ${jump.delay}s;`}>
+          <circle
+            class="ripple stroke-target"
+            cx={jump.x}
+            cy={jump.y}
+            r="1.6"
+            stroke-width="0.3"
+          />
+          <circle class="fill-target" cx={jump.x} cy={jump.y} r="1.6" />
+        </g>
+      </>
+    ))
+  ) : drillId === "mot" ? (
+    <>
+      {PREVIEW_SWARM.map((distractor) => (
+        <circle
+          class="distractor"
+          style={[
+            `animation-delay: ${distractor.delay}`,
+            distractor.reverse ? "animation-direction: reverse" : "",
+            `animation-duration: ${distractor.duration}`,
+            `offset-distance: ${distractor.rest}`,
+            `offset-path: path("${distractor.path}")`,
+          ]
+            .filter(Boolean)
+            .join("; ")}
+          r="1.35"
+        />
+      ))}
+      <g class="lead">
+        <circle
+          class="fill-target"
+          style={`offset-path: path("${patternGlyphs.figureEight}");`}
+          r="1.5"
+        />
+        <circle
+          class="stroke-target"
+          style={`offset-path: path("${patternGlyphs.figureEight}");`}
+          r="2.7"
+          stroke-opacity="0.55"
+          stroke-width="0.25"
+        />
+      </g>
+    </>
+  ) : (
+    <>
+      {PREVIEW_LILAC_DOTS.map((dot) => (
+        <circle
+          class="lilac"
+          style={`animation-delay: ${dot.delay};`}
+          cx={dot.cx}
+          cy={dot.cy}
+          r="1.25"
+        />
+      ))}
+      <path
+        d="M16 11v2M15 12h2"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-width="0.35"
+      />
+    </>
+  )}
+</svg>

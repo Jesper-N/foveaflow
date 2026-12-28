@@ -18,7 +18,6 @@ import type { Arena, TargetForm, TargetFrame } from "../engine/core";
 import { createFrameSampler } from "../engine/pattern-sampler";
 import type { FrameSample } from "../engine/pattern-sampler";
 import { MotionClock } from "../engine/profiles";
-import { isReversible } from "../settings/settings";
 import type { TrainerSettings } from "../settings/settings";
 import { TrailHistory } from "./trail";
 
@@ -58,6 +57,7 @@ interface CanvasView {
   readonly canvas: HTMLCanvasElement;
   readonly ctx: CanvasRenderingContext2D;
   readonly fontFamily: string;
+  font: string;
   arena: Arena;
   w: number;
   h: number;
@@ -71,6 +71,7 @@ const applyDefaults = (v: CanvasView) => {
   v.ctx.textAlign = "center";
   v.ctx.textBaseline = "middle";
   v.ctx.lineCap = "round";
+  v.font = "";
 };
 
 const readDpr = () =>
@@ -226,6 +227,41 @@ const drawForm = (
   }
 };
 
+const drawLetter = (
+  v: CanvasView,
+  scene: CanvasScene,
+  f: Readonly<TargetFrame>,
+  text: string
+) => {
+  const { settings } = scene;
+
+  const size =
+    Math.round(
+      Math.max(
+        6,
+        f.radiusPx *
+          letterScaleByForm[settings.targetForm] *
+          settings.letterScale
+      ) * 4
+    ) / 4;
+
+  const font = `${settings.letterWeight} ${size}px ${v.fontFamily}`;
+
+  if (v.font !== font) {
+    v.ctx.font = font;
+    v.font = font;
+  }
+
+  const ringColor =
+    f.role === "target" ? scene.targetColor : scene.distractorColor;
+
+  v.ctx.fillStyle =
+    settings.letterColor === null && settings.targetForm === "ring"
+      ? ringColor
+      : scene.letterColor;
+  v.ctx.fillText(text, f.x, f.y + size * 0.04);
+};
+
 const drawTargets = (
   v: CanvasView,
   sample: FrameSample,
@@ -252,26 +288,7 @@ const drawTargets = (
     drawForm(ctx, settings.targetForm, color, f);
 
     if (settings.letterEnabled) {
-      const size =
-        Math.round(
-          Math.max(
-            6,
-            f.radiusPx *
-              letterScaleByForm[settings.targetForm] *
-              settings.letterScale
-          ) * 4
-        ) / 4;
-
-      ctx.font = `${settings.letterWeight} ${size}px ${v.fontFamily}`;
-      ctx.fillStyle =
-        settings.letterColor === null && settings.targetForm === "ring"
-          ? color
-          : scene.letterColor;
-      ctx.fillText(
-        letterAt(sample.seed, i, sample.letterBucket),
-        f.x,
-        f.y + size * 0.04
-      );
+      drawLetter(v, scene, f, letterAt(sample.seed, i, sample.letterBucket));
     }
   }
 
@@ -361,8 +378,7 @@ export const createTrainerCanvas = (getScene: () => CanvasScene) => {
       return;
     }
 
-    const useTrail =
-      s.drillId === "pursuit" && s.showTrail && isReversible(s.patternId);
+    const useTrail = s.drillId === "pursuit" && s.showTrail;
 
     const sample = sampler.sample(s, v.arena, clock, rng);
     v.ctx.clearRect(0, 0, v.arena.width, v.arena.height);
@@ -498,6 +514,7 @@ export const createTrainerCanvas = (getScene: () => CanvasScene) => {
         canvas,
         collapsed: true,
         ctx,
+        font: "",
         fontFamily: getComputedStyle(canvas).fontFamily || "sans-serif",
         h: 0,
         sx: 0,

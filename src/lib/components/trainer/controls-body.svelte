@@ -142,6 +142,7 @@
     settingsGroup,
   } from "../ui/styles";
   import LilacColorSwatches from "./lilac-color-swatches.svelte";
+  import { shortcutReference } from "./shortcuts";
   import { getTrainer, toGroup } from "./trainer.svelte";
 
   const AFTER_MENU = { delay: 100 };
@@ -189,9 +190,7 @@
   );
 
   let resetDescription = $derived(
-    t(
-      "Reset this drill's motion, visuals, and saved settings to their defaults."
-    )
+    t("Reset all saved motion, visual, and drill settings to their defaults.")
   );
 </script>
 
@@ -244,7 +243,7 @@
       }}
     >
       <SwitchThumb
-        class="size-4.5 rounded-full bg-primary-foreground shadow-knob transition-[translate,width,scale,background-color] delay-[0ms,0ms,0ms,40ms] duration-[300ms,240ms,200ms,50ms] ease-spring not-data-checked:bg-muted-foreground data-checked:translate-x-4.5 motion-safe:group-hover/row:scale-104 motion-safe:group-active/row:w-5.5 motion-safe:group-active/row:scale-y-94 motion-safe:group-active/row:data-checked:translate-x-3.5 rtl:data-checked:-translate-x-4.5 rtl:motion-safe:group-active/row:data-checked:-translate-x-3.5 forced-colors:border forced-colors:border-[CanvasText] forced-colors:not-data-checked:bg-[CanvasText] forced-colors:data-checked:bg-[Highlight]"
+        class="size-4.5 rounded-full bg-primary-foreground shadow-knob transition-[translate,width,scale,background-color] delay-[0ms,0ms,0ms,40ms] duration-[300ms,240ms,200ms,50ms] ease-spring not-data-checked:bg-muted-foreground data-checked:translate-x-4.5 motion-safe:group-hover/row:scale-104 motion-safe:group-active/row:w-5.5 motion-safe:group-active/row:scale-y-94 motion-safe:group-active/row:data-checked:translate-x-3.5 forced-colors:border forced-colors:border-[CanvasText] forced-colors:not-data-checked:bg-[CanvasText] forced-colors:data-checked:bg-[Highlight]"
       />
     </Switch>
   </label>
@@ -567,6 +566,8 @@
                     )}
                   </Field>
                 </div>
+              {/if}
+              {#if trainer.isPursuit}
                 <div data-setting-row out:leaveInPlace={AFTER_MENU}>
                   {@render switchRow(
                     t("Show trail"),
@@ -601,6 +602,29 @@
           trainer.characterShortcutsEnabled,
           trainer.setCharacterShortcuts
         )}
+        <dl class="grid gap-1.5" data-setting-row>
+          {#each shortcutReference as item (item.keys)}
+            <div
+              class={[
+                "flex items-center justify-between gap-3 text-xs transition-opacity duration-160 ease-out",
+                item.singleKey &&
+                  !trainer.characterShortcutsEnabled &&
+                  "opacity-45",
+              ]}
+            >
+              <dt class="min-w-0 truncate text-muted-foreground">
+                {t(item.label)}
+              </dt>
+              <dd class="shrink-0">
+                <kbd
+                  class="inline-grid h-5 min-w-5 place-items-center rounded-full bg-popover px-1.5 font-sans text-2xs font-semibold text-foreground shadow-inset forced-colors:border forced-colors:border-[CanvasText]"
+                >
+                  {item.keys}
+                </kbd>
+              </dd>
+            </div>
+          {/each}
+        </dl>
       </div>
 
       <AlertDialog onOpenChange={cuePanel}>

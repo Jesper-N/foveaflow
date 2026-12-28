@@ -52,6 +52,17 @@ export const trainerShortcuts = [
   readonly repeat?: boolean;
 }[];
 
+export const shortcutReference = [
+  { keys: "Space", label: "Pause or resume motion", singleKey: false },
+  { keys: "↑ / ↓", label: "Adjust target size", singleKey: false },
+  { keys: "← / →", label: "Adjust target speed", singleKey: false },
+  { keys: "D", label: "Switch theme", singleKey: true },
+  { keys: "G", label: "Open guide", singleKey: true },
+  { keys: "M", label: "Select drill", singleKey: true },
+  { keys: "P", label: "Select motion path", singleKey: true },
+  { keys: "S", label: "Open controls", singleKey: true },
+] as const;
+
 const keyCapturing =
   "input:not([type='hidden']),select,textarea,[contenteditable=''],[contenteditable='true'],dialog[open]:not([data-closed]),[role='alertdialog']:not([data-closed]),[role='combobox'],[role='dialog']:not([data-closed]),[role='listbox'],[role='menu'],[role='menuitem'],[role='option'],[role='slider'],[role='spinbutton'],[role='textbox']";
 

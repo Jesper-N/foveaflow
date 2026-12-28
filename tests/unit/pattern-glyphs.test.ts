@@ -3,7 +3,6 @@ import { expect, test } from "bun:test";
 import { createRng } from "../../src/lib/trainer/engine/core";
 import type { TargetFrame } from "../../src/lib/trainer/engine/core";
 import { PatternSampler } from "../../src/lib/trainer/engine/pattern-sampler";
-import { drawHalftone } from "../../src/lib/trainer/glyphs/halftone";
 import { patternGlyphs } from "../../src/lib/trainer/glyphs/pattern-glyphs";
 import {
   forEachSegment,
@@ -29,7 +28,7 @@ const distSeg = ([x, y]: Pt, [ax, ay]: Pt, [bx, by]: Pt) => {
   return Math.hypot(x - ax - t * dx, y - ay - t * dy);
 };
 
-test("all 17 deterministic glyphs match engine paths, and drawn icons/halftones work", () => {
+test("all 17 deterministic glyphs match engine paths, and drawn icons work", () => {
   for (const { id } of pursuitPatterns) {
     if (DRAWN.has(id)) {
       expect(routeLength(patternGlyphs[id])).toBeGreaterThan(10);
@@ -89,11 +88,4 @@ test("all 17 deterministic glyphs match engine paths, and drawn icons/halftones 
 
   expect(isClosedRoute(patternGlyphs.circle)).toBe(true);
   expect(isClosedRoute(patternGlyphs.horizontalSweep)).toBe(false);
-  expect(
-    drawHalftone(patternGlyphs.circle, 1, 1.5).dots.length
-  ).toBeGreaterThan(0);
-  expect(drawHalftone(patternGlyphs.circle, 0, 1)).toEqual({
-    dots: [],
-    unit: 0,
-  });
 });

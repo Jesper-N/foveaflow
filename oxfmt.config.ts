@@ -10,7 +10,7 @@ export default defineConfig({
   ],
   sortTailwindcss: {
     ...ultracite.sortTailwindcss,
-    attributes: ["backdropClass", "contentClass"],
+    attributes: ["contentClass"],
     stylesheet: "./src/styles/global.css",
   },
 });

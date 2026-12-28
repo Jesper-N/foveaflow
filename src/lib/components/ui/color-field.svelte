@@ -43,7 +43,7 @@
   let pickedPreset = $state(false);
 
   let colorThumb = $derived([
-    "group-active/plane:scale-115 shadow-color-thumb size-3.5 -translate-1/2 rounded-full duration-220 ease-out focus-visible:outline-offset-1 rtl:translate-x-1/2 forced-colors:border forced-colors:border-[CanvasText]",
+    "group-active/plane:scale-115 shadow-color-thumb size-3.5 -translate-1/2 rounded-full duration-220 ease-out focus-visible:outline-offset-1 forced-colors:border forced-colors:border-[CanvasText]",
     pickedPreset
       ? "transition-[inset-inline-start,top,scale,background-color]"
       : "transition-[scale]",
@@ -145,7 +145,7 @@
         >
           <div class="relative mx-1.5 h-full">
             <ColorPickerSliderThumb
-              class="top-1/2 h-3.5 w-1.5 -translate-1/2 rounded-full bg-white shadow-knob ring-1 ring-black/65 transition-[scale] duration-160 ease-out group-active/plane:scale-y-115 rtl:translate-x-1/2"
+              class="top-1/2 h-3.5 w-1.5 -translate-1/2 rounded-full bg-white shadow-knob ring-1 ring-black/65 transition-[scale] duration-160 ease-out group-active/plane:scale-y-115"
               aria-label={t("Hue")}
             >
               {#snippet render({ props, state })}

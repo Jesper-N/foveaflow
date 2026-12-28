@@ -1,9 +1,74 @@
 ---
-import GuidePage from "$lib/components/site/guide-page.svelte";
-import { guideMetadata } from "$lib/content/site-meta";
+import BrandMark from "$lib/components/icons/brand-mark.astro";
+import DrillIcon from "$lib/components/icons/drill-icon.astro";
+import DrillPreview from "$lib/components/icons/drill-preview.astro";
+import SvgIcon from "$lib/components/icons/svg-icon.astro";
+import PageCta from "$lib/components/site/page-cta.astro";
+import PageHero from "$lib/components/site/page-hero.astro";
+import PageSection from "$lib/components/site/page-section.astro";
+import SectionNav from "$lib/components/site/section-nav.astro";
+import SiteShell from "$lib/components/site/site-shell.astro";
+import {
+  bodyText,
+  pageWidth,
+  screen,
+  screenFrame,
+  sectionHeading,
+  subHeading,
+} from "$lib/components/site/site-styles";
+import StepList from "$lib/components/site/step-list.astro";
+import { shortcutReference } from "$lib/components/trainer/shortcuts";
+import { buttonClass, pressable } from "$lib/components/ui/styles";
+import { drillGuides } from "$lib/content/content";
+import { articles } from "$lib/content/pages";
+import { mainRouteRefs, routeRefForDrill } from "$lib/content/route-paths";
+import {
+  audiences,
+  guideMetadata,
+  referenceLinks,
+} from "$lib/content/site-meta";
+import { formatNumberForLocale } from "$lib/i18n/loader";
 import { getSiteOrigin, guideStructuredData } from "$lib/seo/head";
+import {
+  predictablePatterns,
+  unpredictablePatterns,
+} from "$lib/trainer/catalog";
+import { patternGlyphs } from "$lib/trainer/glyphs/pattern-glyphs";
+import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon";
 
 import BaseLayout from "../layouts/base-layout.astro";
+
+const CONTENTS = [
+  { id: "drills", label: "Choose a drill" },
+  { id: "practice", label: "How to practice" },
+  { id: "patterns", label: "Motion paths" },
+  { id: "audiences", label: "Who FoveaFlow is for" },
+  { id: "controls", label: "Controls" },
+  { id: "more-guides", label: "More guides" },
+  { id: "references", label: "References" },
+] as const;
+
+const REFERENCE_ITEMS = referenceLinks.map((r) => ({
+  ...r,
+  host: new URL(r.url).hostname.replace(/^www\./u, ""),
+}));
+
+const PATH_ROUTES = [...unpredictablePatterns, ...predictablePatterns].map(
+  ({ id, name, predictable }) => ({
+    href: routeRefForDrill("pursuit", id).path,
+    id,
+    label: name,
+    route: patternGlyphs[id],
+    unpredictable: !predictable,
+  })
+);
+
+const PLAYGROUND_ROUTE = patternGlyphs.lissajous;
+const DEFAULT_SPEED = 25;
+const DEFAULT_SIZE = 55;
+const SPEED_PCT = `${((DEFAULT_SPEED - 1) / 99) * 100}%`;
+const SIZE_PCT = `${((DEFAULT_SIZE - 4) / 96) * 100}%`;
+const TICK_COUNT = 11;
 ---
 
 <BaseLayout
@@ -12,5 +77,612 @@ import BaseLayout from "../layouts/base-layout.astro";
   canonicalPath="/guide/"
   structuredData={guideStructuredData(getSiteOrigin(Astro.site))}
 >
-  <GuidePage client:load />
+  <SiteShell path="/guide/">
+    <PageHero
+      layout="split"
+      lede="Pick a drill for visual tracking, quick refocus, distraction control, or peripheral awareness, then tune it to your pace."
+      title="FoveaFlow guide"
+    >
+      <Fragment slot="actions">
+        <a
+          class={buttonClass("primary", "lg")}
+          data-i18n="Try Smooth Pursuit"
+          data-point-drill="pursuit"
+          href="/smooth-pursuit/"
+        >
+          Try Smooth Pursuit
+        </a>
+        <a
+          class={buttonClass("secondary", "lg")}
+          data-i18n="How to practice"
+          href="#practice"
+        >
+          How to practice
+        </a>
+      </Fragment>
+
+      <nav
+        id="drills"
+        class="scroll-mt-36 short:scroll-mt-16"
+        aria-label="Choose a drill"
+        data-i18n-aria="Choose a drill"
+      >
+        <ul class="grid gap-4 sm:grid-cols-2">
+          {drillGuides.map((guide) => (
+            <li class="grid">
+              <a
+                class="group/tile grid content-start rounded-3xl bg-card p-2 shadow-card transition-[box-shadow,scale] duration-220 ease-out select-none hover:shadow-card-hover active:duration-100 motion-safe:active:scale-98 forced-colors:border forced-colors:border-[CanvasText]"
+                data-drill-tile={guide.drillId}
+                data-point-drill={guide.drillId}
+                href={`#${guide.drillId}`}
+              >
+                <DrillPreview
+                  class="aspect-4/3 w-full rounded-xl transition-[background-color] duration-160 ease-out group-data-active/tile:[--background:var(--color-well-hover)]"
+                  backdrop="fovea"
+                  drillId={guide.drillId}
+                />
+                <span class="flex items-center gap-2 p-3 pt-4 text-base font-medium tracking-tight">
+                  <DrillIcon
+                    class="size-4.5 shrink-0 text-muted-foreground transition-colors duration-160 ease-out not-forced-colors:group-data-active/tile:text-foreground forced-colors:text-inherit"
+                    drillId={guide.drillId}
+                  />
+                  <span data-i18n={guide.title}>{guide.title}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </PageHero>
+
+    <SectionNav links={CONTENTS} />
+
+    <div class:list={[pageWidth, "grid gap-20 pt-12 lg:gap-28 lg:pt-16"]}>
+      <section
+        id="practice"
+        class="@container grid scroll-mt-36 gap-6 sm:gap-10 short:scroll-mt-16"
+      >
+        <h2 class={sectionHeading} data-i18n="How to practice">
+          How to practice
+        </h2>
+        <div
+          class="lg:grid lg:grid-cols-3 lg:gap-x-2 lg:[--stage:min(42cqw,100dvh-11rem)] lg:short:[--stage:min(42cqw,100dvh-5rem)]"
+          data-practice-root
+        >
+          <div class="col-span-2 col-start-2 row-start-1 max-lg:hidden">
+            <div
+              class:list={[
+                screenFrame,
+                "sticky top-34 h-(--stage) short:top-16",
+              ]}
+              data-practice-stage
+            >
+              <div class:list={[screen, "stage h-full"]}>
+                {drillGuides.map((guide, index) => (
+                  <DrillPreview
+                    class:list={[
+                      "stage-layer absolute inset-0 size-full pb-12",
+                      index !== 0 && "is-idle",
+                    ]}
+                    backdrop="clear"
+                    drillId={guide.drillId}
+                  />
+                ))}
+                <nav
+                  class="absolute inset-x-0 bottom-4 flex justify-center"
+                  aria-label="How to practice"
+                  data-i18n-aria="How to practice"
+                >
+                  <div
+                    class="relative isolate flex rounded-full bg-popover/90 p-1 shadow-menu backdrop-blur-md forced-colors:border forced-colors:border-[CanvasText]"
+                    data-site-tips
+                    data-tip-side="top"
+                  >
+                    <span
+                      class="pointer-events-none absolute inset-y-1 inset-s-1 w-10 translate-x-[calc(var(--index)*100%)] rounded-full bg-thumb shadow-thumb transition-[translate] duration-330 ease-edge-lead forced-colors:border forced-colors:border-[Highlight] pointer-coarse:w-11"
+                      style="--index: 0"
+                      aria-hidden="true"
+                      data-stage-thumb
+                    ></span>
+                    {drillGuides.map((guide, index) => (
+                      <a
+                        class:list={[
+                          "relative grid size-10 place-items-center rounded-full text-muted-foreground hover:text-foreground aria-[current]:text-foreground pointer-coarse:size-11",
+                          pressable,
+                        ]}
+                        aria-current={index === 0 ? "location" : undefined}
+                        aria-label={guide.title}
+                        data-i18n-aria={guide.title}
+                        data-stage-pill={guide.drillId}
+                        data-tooltip={guide.title}
+                        href={`#${guide.drillId}`}
+                      >
+                        <DrillIcon class="size-5" drillId={guide.drillId} />
+                      </a>
+                    ))}
+                    <div
+                      class="morph-tip pointer-events-none fixed m-0 flex h-6.5 items-center gap-1.5 overflow-visible rounded-full border-0 bg-primary px-2.5 text-xs font-medium whitespace-nowrap text-primary-foreground shadow-menu forced-colors:border forced-colors:border-[CanvasText]"
+                      data-site-tooltip
+                      hidden
+                      popover="manual"
+                      role="tooltip"
+                    >
+                      <span data-tip-text></span>
+                    </div>
+                  </div>
+                </nav>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid gap-20 lg:row-start-1 lg:gap-24 lg:pe-10">
+            {drillGuides.map((guide, index) => (
+              <article
+                id={guide.drillId}
+                class:list={[
+                  "grid scroll-mt-36 content-start gap-8 transition-colors duration-300 ease-out lg:min-h-(--stage) lg:scroll-mt-34 lg:content-center short:scroll-mt-16",
+                  index !== 0 && "lg:text-muted-foreground",
+                ]}
+                data-drill-article
+              >
+                <div class:list={[screenFrame, "lg:hidden"]}>
+                  <div class:list={[screen, "aspect-4/3 sm:aspect-2/1"]}>
+                    <DrillPreview
+                      class="absolute inset-0 size-full"
+                      backdrop="clear"
+                      drillId={guide.drillId}
+                      observe
+                    />
+                  </div>
+                </div>
+                <div class="grid gap-3">
+                  <h3 class="text-lg font-semibold" data-i18n={guide.title}>
+                    {guide.title}
+                  </h3>
+                  <p class={bodyText} data-i18n={guide.summary}>
+                    {guide.summary}
+                  </p>
+                </div>
+                <StepList steps={guide.steps} />
+                <p
+                  class="text-pretty text-muted-foreground"
+                  data-i18n={guide.benefits}
+                >
+                  {guide.benefits}
+                </p>
+                <a
+                  class:list={[
+                    buttonClass("primary", "lg"),
+                    "justify-self-start",
+                  ]}
+                  data-i18n="Try this drill"
+                  href={mainRouteRefs[guide.drillId].path}
+                >
+                  Try this drill
+                </a>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="patterns"
+        class="grid scroll-mt-36 gap-6 sm:gap-10 short:scroll-mt-16"
+      >
+        <div class="grid max-w-2xl gap-3">
+          <h2
+            id="patterns-heading"
+            class={sectionHeading}
+            data-i18n="Motion paths"
+          >
+            Motion paths
+          </h2>
+          <p
+            class={bodyText}
+            data-i18n="Start with a predictable path for steady tracking. Try Random or Hard turns when you want unpredictable movement."
+          >
+            Start with a predictable path for steady tracking. Try Random or
+            Hard turns when you want unpredictable movement.
+          </p>
+        </div>
+        <nav aria-labelledby="patterns-heading">
+          <ul
+            class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5"
+            data-pattern-grid
+          >
+            {PATH_ROUTES.map((item) => (
+              <li class="grid">
+                <a
+                  class="group/path grid gap-3 rounded-2xl bg-card p-2 pb-3 shadow-card transition-[box-shadow,scale] duration-220 ease-out select-none hover:shadow-card-hover active:duration-100 motion-safe:active:scale-98 forced-colors:border forced-colors:border-[CanvasText]"
+                  data-route-d={item.route}
+                  data-route-slug={item.id}
+                  href={item.href}
+                >
+                  <span class="relative block aspect-4/3 overflow-hidden rounded-lg bg-well transition-colors duration-160 ease-out group-hover/path:bg-well-hover group-focus-visible/path:bg-well-hover">
+                    {item.unpredictable && (
+                      <span
+                        class="absolute inset-s-2 top-2 max-w-[calc(100%-1rem)] truncate rounded-full bg-popover px-2.5 py-0.5 text-xs font-medium shadow-thumb forced-colors:border forced-colors:border-[CanvasText]"
+                        data-i18n="Unpredictable"
+                      >
+                        Unpredictable
+                      </span>
+                    )}
+                    <svg
+                      class="size-full p-2 text-foreground forced-colors:text-[CanvasText]"
+                      aria-hidden="true"
+                      fill="none"
+                      viewBox="0 0 32 24"
+                    >
+                      <path
+                        class="opacity-48 transition-opacity duration-220 ease-out group-hover/path:opacity-80 group-focus-visible/path:opacity-80"
+                        d={item.route}
+                        stroke="currentColor"
+                        stroke-dasharray="0 1.4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="0.65"
+                      />
+                      <circle
+                        class="fill-target travel-dot"
+                        style={`offset-path: path("${item.route}");`}
+                        r="1.3"
+                      />
+                    </svg>
+                  </span>
+                  <span
+                    class="truncate px-2 text-md font-medium"
+                    data-i18n={item.label}
+                  >
+                    {item.label}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </section>
+
+      <PageSection
+        id="audiences"
+        heading="Who FoveaFlow is for"
+        intro="Runs in your browser with no account or install. Practice for as long as you want."
+      >
+        <ul class="grid divide-y divide-border border-y border-border">
+          {audiences.map((audience) => (
+            <li class="grid gap-1.5 py-5">
+              <h3 class={subHeading} data-i18n={audience.title}>
+                {audience.title}
+              </h3>
+              <p class:list={[bodyText, "max-w-xl"]} data-i18n={audience.body}>
+                {audience.body}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </PageSection>
+
+      <section
+        id="controls"
+        class="grid scroll-mt-36 gap-6 sm:gap-10 short:scroll-mt-16"
+      >
+        <div class="grid max-w-2xl gap-3">
+          <h2 class={sectionHeading} data-i18n="Controls">
+            Controls
+          </h2>
+          <p
+            class={bodyText}
+            data-i18n="Start with speed and target size. They change difficulty the most."
+          >
+            Start with speed and target size. They change difficulty the most.
+          </p>
+        </div>
+        <div class="grid items-stretch gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+          <div class="grid content-center gap-5 rounded-3xl bg-card p-6 shadow-card forced-colors:border forced-colors:border-[CanvasText]">
+            <div
+              class="group/slider grid grid-cols-[1fr_auto] gap-x-3 select-none"
+              style={`--percent: ${SPEED_PCT};`}
+              data-range-field
+            >
+              <label
+                class="min-w-0 cursor-pointer truncate text-md font-medium text-foreground"
+                data-i18n="Speed"
+                for="guide-speed"
+              >
+                Speed
+              </label>
+              <output
+                class="text-md font-medium text-foreground tabular-nums"
+                data-range-output
+                for="guide-speed"
+              >
+                {formatNumberForLocale("int", DEFAULT_SPEED, "en")}
+              </output>
+              <div class="group/track relative col-span-2 -mb-2 flex h-10 cursor-pointer items-center pointer-coarse:mb-0 pointer-coarse:h-11">
+                <div class="relative h-4.5 w-full overflow-hidden rounded-full bg-fill px-3 outline-offset-2 outline-ring after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-inset has-focus-visible:outline-2 forced-colors:border forced-colors:border-[CanvasText] pointer-coarse:h-8">
+                  <div class="relative h-full">
+                    <span
+                      class="pointer-events-none absolute inset-0 flex items-center justify-between opacity-0 transition-opacity duration-160 ease-out group-hover/track:opacity-100"
+                      aria-hidden="true"
+                    >
+                      {Array.from({ length: TICK_COUNT }).map(() => (
+                        <span class="h-2 w-px bg-foreground/22" />
+                      ))}
+                    </span>
+                    <span
+                      class="pointer-events-none absolute inset-y-0 inset-s-0 w-(--percent) before:absolute before:-inset-x-3 before:inset-y-0 before:rounded-full before:bg-track-fill before:transition-colors before:duration-160 before:ease-out not-forced-colors:group-hover/track:before:bg-track-fill-hover forced-colors:before:bg-[Highlight]"
+                      aria-hidden="true"
+                    ></span>
+                    <span
+                      class="pointer-events-none absolute inset-s-(--percent) top-1/2 h-3 w-1.25 -translate-1/2 rounded-full bg-primary-foreground shadow-knob ring-1 ring-foreground/65 transition-[scale] duration-160 ease-spring motion-safe:group-hover/track:scale-y-114 dark:bg-primary dark:ring-0 forced-colors:border forced-colors:border-[CanvasText] forced-colors:bg-[HighlightText] pointer-coarse:h-4.5 pointer-coarse:w-1.5"
+                      aria-hidden="true"
+                    ></span>
+                  </div>
+                  <input
+                    id="guide-speed"
+                    class="absolute inset-0 size-full cursor-pointer opacity-0"
+                    data-playground-slider="speed"
+                    max="100"
+                    min="1"
+                    step="1"
+                    type="range"
+                    value={DEFAULT_SPEED}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="group/slider grid grid-cols-[1fr_auto] gap-x-3 select-none"
+              style={`--percent: ${SIZE_PCT};`}
+              data-range-field
+            >
+              <label
+                class="min-w-0 cursor-pointer truncate text-md font-medium text-foreground"
+                for="guide-size"
+              >
+                <span class="sr-only" data-i18n="Target size">
+                  Target size
+                </span>
+                <span aria-hidden="true" data-i18n="Size">
+                  Size
+                </span>
+              </label>
+              <output
+                class="text-md font-medium text-foreground tabular-nums"
+                data-range-output
+                for="guide-size"
+              >
+                {formatNumberForLocale("px", DEFAULT_SIZE, "en")}
+              </output>
+              <div class="group/track relative col-span-2 -mb-2 flex h-10 cursor-pointer items-center pointer-coarse:mb-0 pointer-coarse:h-11">
+                <div class="relative h-4.5 w-full overflow-hidden rounded-full bg-fill px-3 outline-offset-2 outline-ring after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-inset has-focus-visible:outline-2 forced-colors:border forced-colors:border-[CanvasText] pointer-coarse:h-8">
+                  <div class="relative h-full">
+                    <span
+                      class="pointer-events-none absolute inset-0 flex items-center justify-between opacity-0 transition-opacity duration-160 ease-out group-hover/track:opacity-100"
+                      aria-hidden="true"
+                    >
+                      {Array.from({ length: TICK_COUNT }).map(() => (
+                        <span class="h-2 w-px bg-foreground/22" />
+                      ))}
+                    </span>
+                    <span
+                      class="pointer-events-none absolute inset-y-0 inset-s-0 w-(--percent) before:absolute before:-inset-x-3 before:inset-y-0 before:rounded-full before:bg-track-fill before:transition-colors before:duration-160 before:ease-out not-forced-colors:group-hover/track:before:bg-track-fill-hover forced-colors:before:bg-[Highlight]"
+                      aria-hidden="true"
+                    ></span>
+                    <span
+                      class="pointer-events-none absolute inset-s-(--percent) top-1/2 h-3 w-1.25 -translate-1/2 rounded-full bg-primary-foreground shadow-knob ring-1 ring-foreground/65 transition-[scale] duration-160 ease-spring motion-safe:group-hover/track:scale-y-114 dark:bg-primary dark:ring-0 forced-colors:border forced-colors:border-[CanvasText] forced-colors:bg-[HighlightText] pointer-coarse:h-4.5 pointer-coarse:w-1.5"
+                      aria-hidden="true"
+                    ></span>
+                  </div>
+                  <input
+                    id="guide-size"
+                    class="absolute inset-0 size-full cursor-pointer opacity-0"
+                    data-playground-slider="size"
+                    max="100"
+                    min="4"
+                    step="1"
+                    type="range"
+                    value={DEFAULT_SIZE}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class={screenFrame}>
+            <div
+              class:list={[
+                screen,
+                "aspect-4/3 sm:aspect-video lg:aspect-auto lg:h-56",
+              ]}
+            >
+              <svg
+                class="absolute inset-0 size-full py-5 forced-colors:text-[CanvasText]"
+                aria-hidden="true"
+                fill="none"
+                viewBox="0 0 32 24"
+              >
+                <path
+                  class="opacity-48"
+                  d={PLAYGROUND_ROUTE}
+                  stroke="currentColor"
+                  stroke-dasharray="0 1.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="0.65"
+                ></path>
+                <circle
+                  class="fill-target travel-dot"
+                  style={`offset-path: path("${PLAYGROUND_ROUTE}");`}
+                  data-playground-dot
+                  r={Math.max(0.35, DEFAULT_SIZE * (1.5 / 40))}
+                ></circle>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid gap-4 rounded-3xl bg-card p-6 shadow-card forced-colors:border forced-colors:border-[CanvasText]">
+          <h3 class={subHeading} data-i18n="Keyboard shortcuts">
+            Keyboard shortcuts
+          </h3>
+          <dl class="grid gap-x-8 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            {shortcutReference.map((item) => (
+              <div class="flex items-center justify-between gap-3 py-1">
+                <dt
+                  class="min-w-0 text-sm text-muted-foreground"
+                  data-i18n={item.label}
+                >
+                  {item.label}
+                </dt>
+                <dd class="shrink-0">
+                  <kbd class="inline-grid h-6 min-w-6 place-items-center rounded-full bg-fill px-2 font-sans text-xs font-semibold text-foreground shadow-inset forced-colors:border forced-colors:border-[CanvasText]">
+                    {item.keys}
+                  </kbd>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <section
+        id="more-guides"
+        class="grid scroll-mt-36 gap-6 sm:gap-10 short:scroll-mt-16"
+        aria-labelledby="more-guides-heading"
+      >
+        <h2
+          id="more-guides-heading"
+          class={sectionHeading}
+          data-i18n="More guides"
+        >
+          More guides
+        </h2>
+        <div class="grid gap-4 md:grid-cols-3">
+          {articles.map((article) => (
+            <a
+              class="group/article grid content-start gap-4 rounded-3xl bg-card p-2 pb-5 shadow-card transition-[box-shadow,scale] duration-220 ease-out select-none hover:shadow-card-hover active:duration-100 motion-safe:active:scale-99 forced-colors:border forced-colors:border-[CanvasText]"
+              href={article.path}
+            >
+              <span
+                class="grid aspect-2/1 place-items-center overflow-hidden rounded-xl bg-well px-5 md:px-2 lg:px-5"
+                aria-hidden="true"
+              >
+                {article.lead.kind === "comparison" ? (
+                  <span class="grid w-full max-w-68 grid-cols-2 gap-2.5 md:gap-2 lg:gap-2.5">
+                    <span class="grid justify-items-center gap-2.5 rounded-lg bg-menu px-3 py-3.5 shadow-thumb transition-[translate] duration-260 ease-spring group-hover/article:-translate-x-1 md:px-1.5 lg:px-3">
+                      <BrandMark class="size-8" />
+                      {article.lead.illustration === "drills" ? (
+                        <span class="flex items-center gap-1.5 md:gap-1 lg:gap-1.5">
+                          {drillGuides.map((guide) => (
+                            <DrillIcon
+                              class="size-3.5 text-foreground/85 forced-colors:text-inherit"
+                              drillId={guide.drillId}
+                            />
+                          ))}
+                        </span>
+                      ) : (
+                        <span class="grid w-full gap-1.5 px-1">
+                          <span class="relative block h-1.5 w-full overflow-hidden rounded-full bg-foreground/12">
+                            <span class="block h-full w-3/4 rounded-full bg-foreground/70" />
+                          </span>
+                          <span class="relative block h-1.5 w-full overflow-hidden rounded-full bg-foreground/12">
+                            <span class="block h-full w-1/2 rounded-full bg-foreground/70" />
+                          </span>
+                        </span>
+                      )}
+                    </span>
+                    <span class="grid justify-items-center gap-2.5 rounded-lg bg-menu/80 px-3 py-3.5 shadow-inset transition-[translate] duration-260 ease-spring group-hover/article:translate-x-1 md:px-1.5 lg:px-3">
+                      <span class="grid size-8 place-items-center rounded-full bg-fill text-sm font-semibold text-foreground">
+                        {article.lead.alternative.charAt(0)}
+                      </span>
+                      {article.lead.illustration === "drills" ? (
+                        <span class="flex items-center gap-2">
+                          <span class="size-2 rounded-full bg-foreground/45" />
+                          <span class="size-1.5 rounded-full bg-foreground/15" />
+                          <span class="size-1.5 rounded-full bg-foreground/15" />
+                        </span>
+                      ) : (
+                        <span class="grid w-full gap-1.5 px-1">
+                          <span class="block h-1.5 w-full rounded-full bg-foreground/10" />
+                          <span class="block h-1.5 w-2/3 rounded-full bg-foreground/10" />
+                        </span>
+                      )}
+                    </span>
+                  </span>
+                ) : (
+                  <span class="flex w-full gap-1.5 md:gap-1 lg:gap-1.5">
+                    {article.lead.steps.map((step) => (
+                      <span
+                        class="flex h-16 min-w-0 grow-(--span) basis-auto flex-col items-center justify-center gap-1 overflow-hidden rounded-lg bg-menu px-1 shadow-thumb lg:min-w-13 lg:px-1.5"
+                        style={`--span: ${step.minutes === 1 ? 1.25 : step.minutes * 0.78};`}
+                      >
+                        <DrillIcon class="size-4.5" drillId={step.drillId} />
+                        <span
+                          class="max-w-full truncate text-xs font-medium text-muted-foreground tabular-nums md:text-2xs lg:text-xs"
+                          data-i18n-num={`minute:${step.minutes}`}
+                        >
+                          {formatNumberForLocale("minute", step.minutes, "en")}
+                        </span>
+                      </span>
+                    ))}
+                  </span>
+                )}
+              </span>
+              <div class="grid gap-1.5 px-3">
+                <h3 class={subHeading} data-i18n={article.heading}>
+                  {article.heading}
+                </h3>
+                <p
+                  class="line-clamp-3 text-sm text-pretty text-muted-foreground"
+                  data-i18n={article.description}
+                >
+                  {article.description}
+                </p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <PageSection
+        id="references"
+        heading="References"
+        intro="Background reading only. These sources don't prove FoveaFlow improves eyesight or game performance."
+      >
+        <ul class="grid divide-y divide-border border-b border-border lg:-mt-3.5">
+          {REFERENCE_ITEMS.map((ref) => (
+            <li>
+              <a
+                class="group/ref -mx-3 flex items-center gap-4 rounded-xl px-3 py-4 text-md transition-colors duration-160 ease-out hover:bg-fill"
+                href={ref.url}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <span class="grid flex-1 gap-0.5">
+                  <span class="text-pretty" data-i18n={ref.label}>
+                    {ref.label}
+                  </span>
+                  <span class="text-xs text-muted-foreground">{ref.host}</span>
+                </span>
+                <SvgIcon
+                  class="size-4 shrink-0 text-muted-foreground transition-[translate,color] duration-260 ease-spring group-hover/ref:translate-x-0.5 group-hover/ref:-translate-y-0.5 not-forced-colors:group-hover/ref:text-foreground forced-colors:text-inherit"
+                  icon={ArrowUpRight01Icon}
+                />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </PageSection>
+
+      <PageCta href="/" label="Open FoveaFlow" title="Ready to try a drill?" />
+    </div>
+  </SiteShell>
 </BaseLayout>
+
+<script>
+  import { initGuidePage } from "$lib/site/guide-runtime";
+
+  initGuidePage();
+</script>

@@ -312,7 +312,7 @@
                         </span>
                       </span>
                       <Icon
-                        class="size-4 shrink-0 text-muted-foreground transition-[translate,color] duration-200 ease-spring group-hover/drill:translate-x-0.5 not-forced-colors:group-hover/drill:text-foreground rtl:rotate-180 rtl:group-hover/drill:-translate-x-0.5 forced-colors:text-inherit"
+                        class="size-4 shrink-0 text-muted-foreground transition-[translate,color] duration-200 ease-spring group-hover/drill:translate-x-0.5 not-forced-colors:group-hover/drill:text-foreground forced-colors:text-inherit"
                         icon={ChevronRightIcon}
                       />
                     </a>

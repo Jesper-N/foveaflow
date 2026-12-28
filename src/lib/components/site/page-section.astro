@@ -1,0 +1,34 @@
+---
+import { bodyText, sectionHeading } from "./site-styles";
+
+interface Props {
+  id: string;
+  heading: string;
+  intro?: string;
+  class?: string;
+}
+
+const { id, heading, intro, class: className = "" } = Astro.props;
+---
+
+<section
+  {id}
+  class:list={[
+    "grid scroll-mt-36 gap-6 lg:grid-cols-3 lg:gap-x-2 short:scroll-mt-16",
+    className,
+  ]}
+>
+  <div class="grid content-start gap-3 lg:sticky lg:top-36 lg:pe-14 lg:short:top-16">
+    <h2 class={sectionHeading} data-i18n={heading}>
+      {heading}
+    </h2>
+    {intro && (
+      <p class={bodyText} data-i18n={intro}>
+        {intro}
+      </p>
+    )}
+  </div>
+  <div class="grid min-w-0 content-start gap-5 lg:col-span-2 lg:has-[>p:first-child]:pt-2.75">
+    <slot />
+  </div>
+</section>

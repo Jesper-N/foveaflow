@@ -77,6 +77,10 @@ test("all drill routes, slugs, footer links, and home defaults stay in sync", ()
   expect(
     withRoute(createDefaultSettings(getDrill("lilacChaser")), null)
   ).toMatchObject({
+    drillId: "lilacChaser",
+    patternId: "circle",
+  });
+  expect(withRoute(createDefaultSettings(), null)).toMatchObject({
     drillId: "pursuit",
     patternId: "directionChange",
   });

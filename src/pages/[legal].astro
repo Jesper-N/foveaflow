@@ -1,6 +1,13 @@
 ---
-import LegalPageView from "$lib/components/site/legal-page.svelte";
+import DocSectionBody from "$lib/components/site/doc-section-body.astro";
+import PageHero from "$lib/components/site/page-hero.astro";
+import PageSection from "$lib/components/site/page-section.astro";
+import SectionNav from "$lib/components/site/section-nav.astro";
+import SiteShell from "$lib/components/site/site-shell.astro";
+import { pageWidth } from "$lib/components/site/site-styles";
 import { legalPages } from "$lib/content/pages";
+import { SITE_NAME } from "$lib/content/route-paths";
+import { formatDateForLocale } from "$lib/i18n/loader";
 import { contentStructuredData, getSiteOrigin } from "$lib/seo/head";
 
 import BaseLayout from "../layouts/base-layout.astro";
@@ -17,6 +24,14 @@ export const getStaticPaths = () =>
 
 const { kind } = Astro.props;
 const page = legalPages[kind];
+const breadcrumb = [{ href: "/", label: SITE_NAME }, { label: page.label }];
+
+const contents = page.sections.map(({ id, heading }) => ({
+  id,
+  label: heading,
+}));
+
+const formattedDate = formatDateForLocale(page.lastModified, "en");
 ---
 
 <BaseLayout
@@ -25,5 +40,23 @@ const page = legalPages[kind];
   canonicalPath={page.path}
   structuredData={contentStructuredData(page, getSiteOrigin(Astro.site))}
 >
-  <LegalPageView {kind} client:load />
+  <SiteShell path={page.path}>
+    <PageHero {breadcrumb} lede={page.summary} title={page.heading}>
+      <Fragment slot="meta">
+        <span data-i18n="Updated">Updated</span>{" "}
+        <time data-i18n-date={page.lastModified} datetime={page.lastModified}>
+          {formattedDate}
+        </time>
+      </Fragment>
+    </PageHero>
+
+    <SectionNav links={contents} />
+    <div class:list={[pageWidth, "grid gap-16 pt-16 lg:gap-24 lg:pt-20"]}>
+      {page.sections.map((section) => (
+        <PageSection id={section.id} heading={section.heading}>
+          <DocSectionBody {section} />
+        </PageSection>
+      ))}
+    </div>
+  </SiteShell>
 </BaseLayout>

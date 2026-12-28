@@ -1,46 +1,17 @@
+import type { TargetForm } from "../catalog";
+
+export type {
+  CurvePatternId,
+  PathPatternId,
+  PatternId,
+  PolygonPatternId,
+  TargetForm,
+} from "../catalog";
+
 export interface Arena {
   readonly width: number;
   readonly height: number;
 }
-
-export type TargetForm =
-  | "circle"
-  | "ring"
-  | "square"
-  | "diamond"
-  | "triangle"
-  | "cross";
-
-export type CurvePatternId =
-  | "clover"
-  | "ellipse"
-  | "figureEight"
-  | "hourglass"
-  | "lissajous"
-  | "wave";
-
-export type PolygonPatternId =
-  | "cornerTour"
-  | "diamondLoop"
-  | "perimeterLoop"
-  | "stairStep"
-  | "zigZag";
-
-export type PathPatternId = CurvePatternId | PolygonPatternId;
-
-export type PatternId =
-  | PathPatternId
-  | "circle"
-  | "diagonal"
-  | "bounce"
-  | "randomWalk"
-  | "directionChange"
-  | "horizontalSweep"
-  | "verticalSweep"
-  | "downRightSweep"
-  | "downLeftSweep"
-  | "teleport"
-  | "multipleObjectTracking";
 
 export type MotionDirection = 1 | -1;
 

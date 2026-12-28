@@ -28,12 +28,8 @@ export default defineConfig({
         "connect-src 'self' https://cloudflareinsights.com",
         "frame-src 'none'",
         "media-src 'none'",
-        "object-src 'none'",
-        "base-uri 'none'",
-        "form-action 'none'",
         "manifest-src 'self'",
         "worker-src 'none'",
-        "upgrade-insecure-requests",
       ],
       scriptDirective: {
         resources: [

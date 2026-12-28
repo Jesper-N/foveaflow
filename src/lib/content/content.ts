@@ -1,6 +1,8 @@
-import type { PatternId } from "$lib/trainer/engine/core";
-import { isReversible } from "$lib/trainer/settings/settings";
-import type { DrillId, PursuitPatternId } from "$lib/trainer/settings/settings";
+import type {
+  DrillId,
+  PatternId,
+  PursuitPatternId,
+} from "$lib/trainer/catalog";
 
 import { drillSummaries, mainRouteRefs, patternRouteRefs } from "./route-paths";
 import type { DrillRouteRef } from "./route-paths";
@@ -128,7 +130,7 @@ const patternSummaries: Record<PatternRouteId, string> = {
     "Sharp, back-and-forth turns that demand quicker eye adjustments than Wave or Diagonal.",
 };
 
-const reversiblePatternFaq = [
+const patternFaq = [
   {
     answer:
       "Slow it down, make the target bigger, and turn on the trail until it feels comfortable.",
@@ -136,37 +138,23 @@ const reversiblePatternFaq = [
   },
 ] as const;
 
-const nonReversiblePatternFaq = [
-  {
-    answer:
-      "Slow it down and make the target bigger until it feels comfortable.",
-    question: "How do I make this path easier?",
-  },
-] as const;
-
 const patternDrillRoutes = patternRouteRefs.map(
-  (ref): DrillRoute & { readonly patternId: PatternRouteId } => {
-    const supportsTrail = isReversible(ref.patternId);
-
-    return {
-      copy: {
-        faq: supportsTrail ? reversiblePatternFaq : nonReversiblePatternFaq,
-        heading: ref.heading,
-        hero: patternSummaries[ref.patternId],
-      },
-      description: supportsTrail
-        ? `Practice the ${ref.label} Smooth Pursuit path in your browser. Adjust speed, target size, color, and trail.`
-        : `Practice the ${ref.label} Smooth Pursuit path in your browser. Adjust speed, target size, and color.`,
-      drillId: "pursuit",
-      indexable: false,
-      label: ref.label,
-      lastModified: LAST_MODIFIED,
-      path: ref.path,
-      patternId: ref.patternId,
-      slug: ref.slug,
-      title: ref.title,
-    };
-  }
+  (ref): DrillRoute & { readonly patternId: PatternRouteId } => ({
+    copy: {
+      faq: patternFaq,
+      heading: ref.heading,
+      hero: patternSummaries[ref.patternId],
+    },
+    description: `Practice the ${ref.label} Smooth Pursuit path in your browser. Adjust speed, target size, color, and trail.`,
+    drillId: "pursuit",
+    indexable: false,
+    label: ref.label,
+    lastModified: LAST_MODIFIED,
+    path: ref.path,
+    patternId: ref.patternId,
+    slug: ref.slug,
+    title: ref.title,
+  })
 );
 
 const createMainRoute = (

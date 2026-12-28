@@ -1,0 +1,85 @@
+---
+import type { Article } from "$lib/content/pages";
+import { mainRouteRefs } from "$lib/content/route-paths";
+import { formatNumberForLocale } from "$lib/i18n/loader";
+import { getDrill } from "$lib/trainer/catalog";
+
+import DrillIcon from "../icons/drill-icon.astro";
+import DrillPreview from "../icons/drill-preview.astro";
+
+interface Props {
+  steps: Extract<Article["lead"], { readonly kind: "routine" }>["steps"];
+}
+
+const { steps } = Astro.props;
+---
+
+<nav aria-label="Choose a drill" data-i18n-aria="Choose a drill">
+  <ol
+    class="group/routine grid gap-1.5 rounded-3xl bg-card p-2 shadow-card lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1.75fr)_minmax(0,1.35fr)_minmax(0,1.35fr)] forced-colors:border forced-colors:border-[CanvasText]"
+    data-routine-list
+  >
+    {steps.map((step, index) => {
+      const drillName = getDrill(step.drillId).name;
+      const formattedMin = formatNumberForLocale("minute", step.minutes, "en");
+
+      return (
+        <li class="grid">
+          <a
+            class="group/step grid rounded-xl bg-well outline-offset-2 transition-[background-color,box-shadow,scale] duration-160 ease-out select-none active:duration-100 data-active:bg-menu data-active:shadow-thumb motion-safe:active:scale-98 lg:pb-3.5 forced-colors:border forced-colors:border-[CanvasText] forced-colors:data-active:border-[Highlight]"
+            aria-label={`${drillName}, ${formattedMin}`}
+            data-i18n-step={`${drillName}|${step.minutes}`}
+            data-step-idx={index}
+            href={mainRouteRefs[step.drillId].path}
+          >
+            <span class="relative isolate flex min-h-12 items-center gap-3 overflow-hidden px-4 py-2.5 lg:h-58 lg:items-start lg:py-0 lg:pt-3.5">
+              <span
+                class="pointer-events-none absolute inset-x-3 top-12 bottom-2 -z-1 flex items-center justify-center max-lg:hidden"
+                aria-hidden="true"
+              >
+                <DrillPreview
+                  class="size-full max-h-full max-w-full transition-opacity duration-160 ease-out [--background:var(--color-well)] group-data-active/step:[--background:var(--color-menu)] group-data-has-active/routine:group-not-data-active/step:opacity-55"
+                  backdrop="transparent"
+                  drillId={step.drillId}
+                />
+              </span>
+              <DrillIcon
+                class="size-5 shrink-0 lg:hidden"
+                drillId={step.drillId}
+              />
+              <span
+                class="min-w-0 text-base font-medium tracking-tight lg:truncate lg:text-md"
+                data-i18n={drillName}
+              >
+                {drillName}
+              </span>
+              <span
+                class="ms-auto shrink-0 text-md whitespace-nowrap text-muted-foreground lg:hidden forced-colors:text-inherit"
+                data-i18n-num={`minute:${step.minutes}`}
+              >
+                {formattedMin}
+              </span>
+            </span>
+            <span class="grid gap-2 px-4 pt-2 max-lg:hidden">
+              <span class="relative h-0.5 rounded-full bg-fill-active forced-colors:bg-[CanvasText]">
+                <span class="absolute inset-0 origin-left scale-x-0 rounded-full bg-foreground/85 transition-[scale] duration-330 ease-out group-data-active/step:scale-x-100 forced-colors:bg-[Highlight]" />
+              </span>
+              <span
+                class="text-sm font-medium tabular-nums transition-colors duration-160 ease-out not-forced-colors:text-muted-foreground group-data-active/step:text-foreground"
+                data-i18n-num={`minute:${step.minutes}`}
+              >
+                {formattedMin}
+              </span>
+            </span>
+          </a>
+        </li>
+      );
+    })}
+  </ol>
+</nav>
+
+<script>
+  import { initRoutineLead } from "$lib/site/routine-runtime";
+
+  initRoutineLead();
+</script>

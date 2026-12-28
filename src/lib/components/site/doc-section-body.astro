@@ -1,0 +1,57 @@
+---
+import type { DocSection } from "$lib/content/pages";
+
+import { bodyText, textLink } from "./site-styles";
+import StepList from "./step-list.astro";
+
+interface Props {
+  section: DocSection;
+}
+
+const { section } = Astro.props;
+---
+
+{(section.body ?? []).map((paragraph) => (
+  <p class:list={[bodyText, "max-w-xl"]} data-i18n={paragraph}>
+    {paragraph}
+  </p>
+))}
+{section.orderedList && (
+  <StepList
+    class="max-w-xl gap-3 text-base text-pretty text-muted-foreground"
+    steps={section.orderedList}
+  />
+)}
+{section.list && (
+  <ul class="grid max-w-xl gap-3 text-muted-foreground">
+    {section.list.map((item) => (
+      <li class="flex gap-3 text-base text-pretty">
+        <span
+          class="mt-2.5 size-1.5 shrink-0 rounded-full bg-current"
+          aria-hidden="true"
+        />
+        <span data-i18n={item}>{item}</span>
+      </li>
+    ))}
+  </ul>
+)}
+{section.links && (
+  <ul class="grid gap-2 pointer-coarse:gap-0">
+    {section.links.map((link) => (
+      <li>
+        <a
+          class:list={[
+            textLink,
+            "inline-flex items-center pointer-coarse:min-h-11",
+          ]}
+          data-i18n={link.label}
+          href={link.url}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          {link.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+)}
